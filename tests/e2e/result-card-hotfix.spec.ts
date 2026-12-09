@@ -122,6 +122,16 @@ for (const lang of ["", "de/", "ur/"]) {
             // Same line: horizontal gap; stacked: vertical gap.
             return dx >= 4 || dy >= 4 || (dx > 0 && dy > 0);
           };
+          // Label column must never collapse (live defect: one letter per
+          // line, label ~0px wide, hundreds of px tall, yet no overlap).
+          document.querySelectorAll(".score-label").forEach((label, li) => {
+            const r = rect(label);
+            const lineHeight = parseFloat(getComputedStyle(label).lineHeight) || 20;
+            if (r.width <= 80) bad.push(`label${li} width ${Math.round(r.width)} <= 80`);
+            if (r.height > lineHeight * 3.2) {
+              bad.push(`label${li} height ${Math.round(r.height)} > ~3 lines (${Math.round(lineHeight * 3.2)})`);
+            }
+          });
           document.querySelectorAll(".score-row, .result-confidence").forEach((row, ri) => {
             const parts = [...row.querySelectorAll(".score-label, .score-value, .chip-strength")]
               .filter((el) => (el as HTMLElement).offsetParent !== null || el.getClientRects().length > 0);
@@ -143,3 +153,44 @@ for (const lang of ["", "de/", "ur/"]) {
     });
   }
 }
+
+// Real sample flow (real models): the seeded-run geometry above passed
+// even while the live label column collapsed, so assert label geometry
+// on an actual analysed sample result too.
+test("real sample result: label column does not collapse", async ({ page }) => {
+  test.setTimeout(240_000);
+  await page.goto("/detector/");
+  await expect(page.locator("#detector-status")).toContainText("1.0.0-converted", {
+    timeout: 120_000,
+  });
+  await page.locator("details.sample-row > summary").click();
+  await page.locator("[data-sample-url]").first().click();
+  const card = page.locator(".result-card").first();
+  await expect(card).toBeVisible({ timeout: 120_000 });
+  await expect(card.locator(".other-possibilities .score-label").first()).toBeVisible();
+  for (const width of [1280, 768, 390, 360]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.waitForTimeout(150);
+    const geo = await card.evaluate((el) => {
+      const label = el.querySelector(".other-possibilities .score-label") as HTMLElement;
+      const value = el.querySelector(".other-possibilities .score-value") as HTMLElement;
+      const badge = el.querySelector(".other-possibilities .chip-strength") as HTMLElement;
+      const r = (n: HTMLElement) => n.getBoundingClientRect();
+      const intersects = (a: DOMRect, b: DOMRect) =>
+        a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
+      return {
+        labelText: label.textContent,
+        labelW: r(label).width,
+        labelH: r(label).height,
+        lineHeight: parseFloat(getComputedStyle(label).lineHeight) || 20,
+        rowDisplay: getComputedStyle(el.querySelector(".score-row") as HTMLElement).display,
+        overlap:
+          intersects(r(label), r(value)) || intersects(r(label), r(badge)) || intersects(r(value), r(badge)),
+      };
+    });
+    expect(geo.rowDisplay, `width ${width}`).toBe("grid");
+    expect(geo.labelW, `width ${width} label "${geo.labelText}"`).toBeGreaterThan(80);
+    expect(geo.labelH, `width ${width}`).toBeLessThanOrEqual(geo.lineHeight * 3.2);
+    expect(geo.overlap, `width ${width}`).toBe(false);
+  }
+});
