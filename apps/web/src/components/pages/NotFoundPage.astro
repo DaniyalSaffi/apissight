@@ -1,8 +1,13 @@
 ---
 import { href, type LangCode } from "../../site.config";
-import { localizePath } from "../../i18n/index";
+import { dictionaries, localizePath } from "../../i18n/index";
 
-const { lang = "en" } = Astro.props as { lang?: LangCode };
+const { lang = "en", root404 = false } = Astro.props as {
+  lang?: LangCode;
+  /** True only for the root 404 GitHub Pages serves for unknown URLs:
+   * it reads the /de/ or /ur/ path prefix and switches language. */
+  root404?: boolean;
+};
 const lh = (path: string) => localizePath(path, lang);
 void href;
 
@@ -38,15 +43,85 @@ const copy = {
 } as const;
 
 const t = copy[lang];
+
+/**
+ * Exact-match chrome translation maps for the root 404: English dictionary
+ * string -> German/Urdu string, so the header/footer switch language too.
+ */
+function chromeMap(target: "de" | "ur"): Record<string, string> {
+  const map: Record<string, string> = {};
+  const walk = (enNode: unknown, targetNode: unknown) => {
+    if (typeof enNode === "string" && typeof targetNode === "string") {
+      if (enNode.trim() && enNode !== targetNode) map[enNode] = targetNode;
+      return;
+    }
+    if (enNode && targetNode && typeof enNode === "object" && typeof targetNode === "object") {
+      for (const key of Object.keys(enNode as Record<string, unknown>)) {
+        walk(
+          (enNode as Record<string, unknown>)[key],
+          (targetNode as Record<string, unknown>)[key],
+        );
+      }
+    }
+  };
+  walk(dictionaries.en, dictionaries[target]);
+  return map;
+}
+const root404Data = root404
+  ? { copy, chrome: { de: chromeMap("de"), ur: chromeMap("ur") } }
+  : null;
 ---
-  <div class="container" style="padding-top:3rem;">
-    <h1>{t.title}</h1>
-    <p>{t.intro}</p>
+  <div class="container" style="padding-top:3rem;" id="not-found">
+    <h1 data-nf="title">{t.title}</h1>
+    <p data-nf="intro">{t.intro}</p>
     <ul>
-      <li><a href={lh("/")}>{t.home}</a></li>
-      <li><a href={lh("/project")}>{t.project}</a></li>
-      <li><a href={lh("/detector")}>{t.detector}</a></li>
-      <li><a href={lh("/faq")}>{t.faq}</a></li>
-      <li><a href={lh("/contact")}>{t.contact}</a></li>
+      <li><a data-nf-link="/" href={lh("/")}>{t.home}</a></li>
+      <li><a data-nf-link="/project" href={lh("/project")}>{t.project}</a></li>
+      <li><a data-nf-link="/detector" href={lh("/detector")}>{t.detector}</a></li>
+      <li><a data-nf-link="/faq" href={lh("/faq")}>{t.faq}</a></li>
+      <li><a data-nf-link="/contact" href={lh("/contact")}>{t.contact}</a></li>
     </ul>
   </div>
+  {root404Data && (
+    <script define:vars={{ root404Data }}>
+      // GitHub Pages serves this one 404 for every unknown URL. When the
+      // path is under /de/ or /ur/, show that language and direction.
+      (function () {
+        var match = location.pathname.match(/\/(de|ur)(\/|$)/);
+        if (!match) return;
+        var lang = match[1];
+        var copy = root404Data.copy[lang];
+        document.documentElement.lang = lang;
+        document.documentElement.dir = lang === "ur" ? "rtl" : "ltr";
+        document.title = copy.title;
+        var base = location.pathname.slice(0, match.index);
+        document.querySelectorAll("[data-nf]").forEach(function (el) {
+          var key = el.getAttribute("data-nf");
+          if (copy[key]) el.textContent = copy[key];
+        });
+        var labels = { "/": copy.home, "/project": copy.project, "/detector": copy.detector, "/faq": copy.faq, "/contact": copy.contact };
+        document.querySelectorAll("[data-nf-link]").forEach(function (el) {
+          var path = el.getAttribute("data-nf-link");
+          el.setAttribute("href", base + "/" + lang + (path === "/" ? "/" : path + "/"));
+          if (labels[path]) el.textContent = labels[path];
+        });
+        // Header/footer chrome: swap exact English dictionary strings and
+        // point internal links at the same language.
+        var chrome = root404Data.chrome[lang] || {};
+        var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        var nodes = [];
+        while (walker.nextNode()) nodes.push(walker.currentNode);
+        nodes.forEach(function (node) {
+          var text = node.nodeValue.trim();
+          if (chrome[text]) node.nodeValue = node.nodeValue.replace(text, chrome[text]);
+        });
+        document.querySelectorAll("a[href]").forEach(function (el) {
+          var href = el.getAttribute("href");
+          if (!href || href.indexOf(base + "/") !== 0) return;
+          var rest = href.slice(base.length);
+          if (/^\/(de|ur)(\/|$)/.test(rest)) return;
+          el.setAttribute("href", base + "/" + lang + rest);
+        });
+      })();
+    </script>
+  )}

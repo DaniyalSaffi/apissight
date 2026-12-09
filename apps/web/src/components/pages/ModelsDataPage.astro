@@ -38,8 +38,8 @@ const copy = {
     headerP:
       "Header inspection (read-only, files unmodified) confirms: Keras format, a MobileNet-style backbone, input 224 by 224 by 3, and output counts matching the labels files (2 and 4). The models are never retrained, modified, or replaced. Conversion for the browser is the only permitted change, and only with a passing parity test.",
     publishedBefore:
-      "No counting model was supplied. The converted Stage 1 and Stage 2 models are published in this repository under",
-    publishedMid: "(model version",
+      "No counting model was supplied. The converted Stage 1 and Stage 2 models run on your device in the detector (model version",
+    publishedMid: "",
     publishedAfter:
       ") by the project lead's decision on 9 December 2026. The original",
     publishedEnd: "files are not published.",
@@ -130,8 +130,8 @@ const copy = {
     headerP:
       "Die Header-Prüfung (schreibgeschützt, Dateien unverändert) bestätigt: Keras-Format, ein Backbone im MobileNet-Stil, Eingabe 224 mal 224 mal 3 und Ausgabeanzahlen, die zu den Label-Dateien passen (2 und 4). Die Modelle werden niemals neu trainiert, verändert oder ersetzt. Die Konvertierung für den Browser ist die einzige erlaubte Änderung, und nur mit bestandenem Paritätstest.",
     publishedBefore:
-      "Es wurde kein Zählmodell bereitgestellt. Die konvertierten Modelle der Stufe 1 und Stufe 2 sind in diesem Repository unter",
-    publishedMid: "veröffentlicht (Modellversion",
+      "Es wurde kein Zählmodell bereitgestellt. Die konvertierten Modelle der Stufe 1 und Stufe 2 laufen auf Ihrem Gerät im Detektor (Modellversion",
+    publishedMid: "",
     publishedAfter:
       "), gemäß der Entscheidung der Projektleitung vom 9. Dezember 2026. Die ursprünglichen",
     publishedEnd: "Dateien werden nicht veröffentlicht.",
@@ -231,8 +231,8 @@ const copy = {
     headerP:
       "ہیڈر معائنہ (صرف پڑھنے کے لیے، فائلیں غیر تبدیل شدہ) تصدیق کرتا ہے: Keras فارمیٹ، MobileNet طرز کا بیک بون، ان پٹ 224 ضرب 224 ضرب 3، اور آؤٹ پٹ تعداد لیبل فائلوں سے میل کھاتی ہے (2 اور 4)۔ ماڈلز کو کبھی دوبارہ تربیت نہیں دی جاتی، تبدیل نہیں کیا جاتا، یا بدلا نہیں جاتا۔ براؤزر کے لیے تبدیلی واحد اجازت یافتہ تبدیلی ہے، اور صرف پاس ہونے والی پیریٹی جانچ کے ساتھ۔",
     publishedBefore:
-      "کوئی گنتی ماڈل فراہم نہیں کیا گیا۔ تبدیل شدہ مرحلہ 1 اور مرحلہ 2 ماڈلز اس ذخیرے میں",
-    publishedMid: "کے تحت شائع ہیں (ماڈل ورژن",
+      "کوئی گنتی ماڈل فراہم نہیں کیا گیا۔ تبدیل شدہ مرحلہ 1 اور مرحلہ 2 ماڈلز ڈیٹیکٹر میں آپ کے آلے پر چلتے ہیں (ماڈل ورژن",
+    publishedMid: "",
     publishedAfter:
       ")، پراجیکٹ لیڈ کے 9 دسمبر 2026 کے فیصلے سے۔ اصل",
     publishedEnd: "فائلیں شائع نہیں کی جاتیں۔",
@@ -348,8 +348,7 @@ const tabIds = ["overview", "labels", "limitations", "parity", "versions"];
           </div>
           <p>{t.headerP}</p>
           <p>
-            {t.publishedBefore} <code>apps/web/public/models/</code> {t.publishedMid}
-            <code>1.0.0-converted</code>{t.publishedAfter} <code>.h5</code> {t.publishedEnd}
+            {t.publishedBefore} <code>1.0.0-converted</code>{t.publishedAfter} <code>.h5</code> {t.publishedEnd}
           </p>
           <div class="notice" aria-label={t.rightsLabel}>
             <p><strong>{t.rights}</strong></p>

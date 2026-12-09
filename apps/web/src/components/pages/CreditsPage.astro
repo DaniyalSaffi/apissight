@@ -28,7 +28,10 @@ const copy = {
     notUsedHeading: "What is not used",
     notUsedPara:
       "No logos (SAWiE, NARC, HBRI, Namal University, competition organisers), no photos of identifiable people, no event or competition photos, no project poster, and nothing copied from other websites without a free licence. Field-visit, team, award, and partner sections keep placeholders until the team supplies real photos with permission.",
-    fullFile: "Full credit file, as kept in the repository:",
+    fullFile: "Full credit file:",
+    fontsHeading: "Fonts",
+    fontsPara:
+      "Self-hosted open fonts: Inter, Fraunces, Noto Naskh Arabic (Urdu body text) and Noto Nastaliq Urdu (Urdu headings), each under the SIL Open Font License 1.1.",
   },
   de: {
     title: "Bildnachweise",
@@ -47,7 +50,10 @@ const copy = {
     notUsedHeading: "Was nicht verwendet wird",
     notUsedPara:
       "Keine Logos (SAWiE, NARC, HBRI, Namal University, Wettbewerbsveranstalter), keine Fotos identifizierbarer Personen, keine Veranstaltungs- oder Wettbewerbsfotos, kein Projektposter und nichts, das ohne freie Lizenz von anderen Websites kopiert wurde. Die Abschnitte zu Feldbesuchen, Team, Auszeichnungen und Partner behalten Platzhalter, bis das Team echte Fotos mit Erlaubnis bereitstellt.",
-    fullFile: "Vollständige Nachweisdatei, wie sie im Repository geführt wird:",
+    fullFile: "Vollständige Nachweisdatei:",
+    fontsHeading: "Schriften",
+    fontsPara:
+      "Selbst gehostete offene Schriften: Inter, Fraunces, Noto Naskh Arabic (Urdu-Fließtext) und Noto Nastaliq Urdu (Urdu-Überschriften), jeweils unter der SIL Open Font License 1.1.",
   },
   ur: {
     title: "تصویری کریڈٹ",
@@ -66,7 +72,10 @@ const copy = {
     notUsedHeading: "جو استعمال نہیں ہوتا",
     notUsedPara:
       "کوئی لوگو نہیں (SAWiE، NARC، HBRI، Namal University، مقابلے کے منتظمین)، قابل شناخت افراد کی کوئی تصاویر نہیں، تقریب یا مقابلے کی کوئی تصاویر نہیں، کوئی پراجیکٹ پوسٹر نہیں، اور مفت لائسنس کے بغیر دیگر ویب سائٹس سے نقل شدہ کچھ بھی نہیں۔ فیلڈ وزٹ، ٹیم، ایوارڈ، اور شراکت دار کے حصے اس وقت تک پلیس ہولڈرز رکھتے ہیں جب تک ٹیم اجازت کے ساتھ اصل تصاویر فراہم نہ کرے۔",
-    fullFile: "مکمل کریڈٹ فائل، جیسا کہ ریپوزٹری میں رکھی گئی ہے:",
+    fullFile: "مکمل کریڈٹ فائل:",
+    fontsHeading: "فونٹس",
+    fontsPara:
+      "خود میزبانی شدہ کھلے فونٹس: Inter، Fraunces، Noto Naskh Arabic (اردو متن) اور Noto Nastaliq Urdu (اردو سرخیاں)، ہر ایک SIL Open Font License 1.1 کے تحت۔",
   },
 } as const;
 
@@ -98,6 +107,8 @@ const imageCredits = imageCreditsByLang[lang];
     </div>
     <h2>{t.artworkHeading}</h2>
     <p>{t.artworkPara}</p>
+    <h2>{t.fontsHeading}</h2>
+    <p>{t.fontsPara}</p>
     <h2>{t.notUsedHeading}</h2>
     <p>{t.notUsedPara}</p>
     <p>
