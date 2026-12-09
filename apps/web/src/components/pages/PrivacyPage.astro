@@ -1,34 +1,184 @@
 ---
 import PageHeader from "../PageHeader.astro";
-import PlaceholderBox from "../PlaceholderBox.astro";
 import { SITE, type LangCode } from "../../site.config";
 import { localizePath } from "../../i18n/index";
 
 const { lang = "en" } = Astro.props as { lang?: LangCode };
 const lh = (path: string) => localizePath(path, lang);
+void lh;
+
+// D3: copy keyed by lang. Placeholder boxes are rendered inline (same
+// class/role/data-placeholder as PlaceholderBox) so their "To be added:"
+// prefix translates too; PlaceholderBox itself is outside this slice.
+// The English privacy note still comes from site.config; DE/UR translate it.
+const copy = {
+  en: {
+    title: "Privacy",
+    intro:
+      "Draft notice for this site. It needs review by the team and, where needed, the university. That review is still pending.",
+    draftStrong: "Draft.",
+    draft:
+      "This notice describes this site only. It is not legal advice. Review by the team and, where needed, the university is still pending.",
+    collectsHeading: "What this site collects",
+    collects: [
+      {
+        strong: "Nothing you type.",
+        text: "The contact form is not connected and sends nothing. No accounts or comments exist on this site.",
+      },
+      {
+        strong: "Detector uploads stay on your device.",
+        text: "Photos added to the detector are processed in your browser and are never uploaded. Detector history and settings are stored in your browser only (IndexedDB and local storage). Exports are generated in your browser. No photo leaves the device.",
+      },
+      {
+        strong: "Theme choice.",
+        text: "If you switch the light/dark theme, the choice is stored in your browser (local storage) on your device only. It is never sent anywhere.",
+      },
+      {
+        strong: "No analytics, no tracking cookies",
+        text: "on this site. If analytics are added later, they must be cookieless and disclosed here first.",
+      },
+      {
+        strong: "Fonts.",
+        text: "Page fonts load from Google Fonts, which means your browser requests font files from Google's servers. The plan is to self-host fonts before the full launch so no third-party font request is needed.",
+      },
+      {
+        strong: "Hosting logs.",
+        text: "The hosting provider (GitHub Pages, once deployed) may log standard request data such as IP address, date, and pages requested, under its own policies. This site does not control those logs.",
+      },
+    ],
+    detectorHeading: "Detector (interface built, models not loaded)",
+    privacyNote: SITE.privacyNote,
+    detectorPara:
+      "Photos never leave the device, no photo is stored on a server, and location data in photo files is not included in exports. Because the models are not loaded yet, no analysis runs yet. The on-device behaviour still needs testing on a deployed build.",
+    externalHeading: "External links and contact channels",
+    externalPara:
+      "Links to external sites (partner, university, organiser pages) open other websites with their own privacy practices. This notice does not cover them. Contact by email, LinkedIn, or WhatsApp goes through those providers under their own terms; the WhatsApp chat link opens WhatsApp/Meta services.",
+    contactHeading: "Contact for privacy questions",
+    toBeAdded: "To be added:",
+    placeholders: [
+      "privacy contact name and email, and the data controller identity, as confirmed by the team and university",
+      "last-updated date and version of this notice",
+    ],
+  },
+  de: {
+    title: "Datenschutz",
+    intro:
+      "Entwurf einer Mitteilung für diese Website. Sie muss vom Team und, wo nötig, von der Universität geprüft werden. Diese Prüfung steht noch aus.",
+    draftStrong: "Entwurf.",
+    draft:
+      "Diese Mitteilung beschreibt nur diese Website. Sie ist keine Rechtsberatung. Die Prüfung durch das Team und, wo nötig, die Universität steht noch aus.",
+    collectsHeading: "Was diese Website erhebt",
+    collects: [
+      {
+        strong: "Nichts von dem, was Sie eingeben.",
+        text: "Das Kontaktformular ist nicht verbunden und sendet nichts. Auf dieser Website gibt es keine Konten oder Kommentare.",
+      },
+      {
+        strong: "Uploads in den Detektor bleiben auf Ihrem Gerät.",
+        text: "Fotos, die zum Detektor hinzugefügt werden, werden in Ihrem Browser verarbeitet und niemals hochgeladen. Verlauf und Einstellungen des Detektors werden nur in Ihrem Browser gespeichert (IndexedDB und lokaler Speicher). Exporte werden in Ihrem Browser erstellt. Kein Foto verlässt das Gerät.",
+      },
+      {
+        strong: "Designwahl.",
+        text: "Wenn Sie das helle/dunkle Design wechseln, wird die Wahl in Ihrem Browser (lokaler Speicher) nur auf Ihrem Gerät gespeichert. Sie wird niemals irgendwohin gesendet.",
+      },
+      {
+        strong: "Keine Analyse, keine Tracking-Cookies",
+        text: "auf dieser Website. Wenn später eine Analyse hinzugefügt wird, muss sie ohne Cookies auskommen und hier zuerst offengelegt werden.",
+      },
+      {
+        strong: "Schriftarten.",
+        text: "Die Schriftarten der Seiten werden von Google Fonts geladen, was bedeutet, dass Ihr Browser Schriftdateien von den Servern von Google anfordert. Der Plan ist, die Schriftarten vor dem vollständigen Start selbst zu hosten, sodass keine Schriftanfrage an Dritte nötig ist.",
+      },
+      {
+        strong: "Hosting-Protokolle.",
+        text: "Der Hosting-Anbieter (GitHub Pages, sobald bereitgestellt) kann nach seinen eigenen Richtlinien standardmäßige Anfragedaten wie IP-Adresse, Datum und angeforderte Seiten protokollieren. Diese Website kontrolliert diese Protokolle nicht.",
+      },
+    ],
+    detectorHeading: "Detektor (Oberfläche gebaut, Modelle nicht geladen)",
+    privacyNote: "Ihre Bilder werden auf Ihrem Gerät analysiert und nicht hochgeladen.",
+    detectorPara:
+      "Fotos verlassen das Gerät nie, kein Foto wird auf einem Server gespeichert, und Standortdaten in Fotodateien werden nicht in Exporte aufgenommen. Da die Modelle noch nicht geladen sind, läuft noch keine Analyse. Das Verhalten auf dem Gerät muss noch an einer bereitgestellten Version getestet werden.",
+    externalHeading: "Externe Links und Kontaktkanäle",
+    externalPara:
+      "Links zu externen Websites (Seiten von Partner, Universität, Veranstaltern) öffnen andere Websites mit ihren eigenen Datenschutzpraktiken. Diese Mitteilung deckt sie nicht ab. Kontakt per E-Mail, LinkedIn oder WhatsApp läuft zu deren eigenen Bedingungen über diese Anbieter; der WhatsApp-Chat-Link öffnet Dienste von WhatsApp/Meta.",
+    contactHeading: "Kontakt für Datenschutzfragen",
+    toBeAdded: "Wird ergänzt:",
+    placeholders: [
+      "Name und E-Mail des Datenschutz-Kontakts sowie die Identität des für die Daten Verantwortlichen, wie vom Team und der Universität bestätigt",
+      "Datum der letzten Aktualisierung und Version dieser Mitteilung",
+    ],
+  },
+  ur: {
+    title: "پرائیویسی",
+    intro:
+      "اس سائٹ کے لیے مسودہ نوٹس۔ اسے ٹیم اور، جہاں ضروری ہو، یونیورسٹی کے جائزے کی ضرورت ہے۔ وہ جائزہ ابھی زیر التوا ہے۔",
+    draftStrong: "مسودہ۔",
+    draft:
+      "یہ نوٹس صرف اس سائٹ کو بیان کرتا ہے۔ یہ قانونی مشورہ نہیں ہے۔ ٹیم اور، جہاں ضروری ہو، یونیورسٹی کا جائزہ ابھی زیر التوا ہے۔",
+    collectsHeading: "یہ سائٹ کیا جمع کرتی ہے",
+    collects: [
+      {
+        strong: "آپ جو ٹائپ کرتے ہیں اس میں سے کچھ نہیں۔",
+        text: "رابطہ فارم منسلک نہیں ہے اور کچھ نہیں بھیجتا۔ اس سائٹ پر کوئی اکاؤنٹس یا تبصرے موجود نہیں ہیں۔",
+      },
+      {
+        strong: "ڈیٹیکٹر اپ لوڈز آپ کے آلے پر رہتے ہیں۔",
+        text: "ڈیٹیکٹر میں شامل کی گئی تصاویر آپ کے براؤزر میں پروسیس ہوتی ہیں اور کبھی اپ لوڈ نہیں ہوتیں۔ ڈیٹیکٹر کی ہسٹری اور ترتیبات صرف آپ کے براؤزر میں محفوظ ہوتی ہیں (IndexedDB اور مقامی اسٹوریج)۔ ایکسپورٹس آپ کے براؤزر میں بنتے ہیں۔ کوئی تصویر آلے سے باہر نہیں جاتی۔",
+      },
+      {
+        strong: "تھیم کا انتخاب۔",
+        text: "اگر آپ ہلکی/گہری تھیم تبدیل کرتے ہیں تو انتخاب آپ کے براؤزر (مقامی اسٹوریج) میں صرف آپ کے آلے پر محفوظ ہوتا ہے۔ یہ کبھی کہیں نہیں بھیجا جاتا۔",
+      },
+      {
+        strong: "کوئی تجزیات نہیں، کوئی ٹریکنگ کوکیز نہیں",
+        text: "اس سائٹ پر۔ اگر بعد میں تجزیات شامل کیے جائیں تو وہ کوکیز کے بغیر ہونے چاہئیں اور پہلے یہاں ظاہر کیے جانے چاہئیں۔",
+      },
+      {
+        strong: "فونٹس۔",
+        text: "صفحے کے فونٹس Google Fonts سے لوڈ ہوتے ہیں، جس کا مطلب ہے کہ آپ کا براؤزر Google کے سرورز سے فونٹ فائلیں طلب کرتا ہے۔ منصوبہ یہ ہے کہ مکمل آغاز سے پہلے فونٹس خود ہوسٹ کیے جائیں تاکہ کسی تیسرے فریق کی فونٹ درخواست کی ضرورت نہ پڑے۔",
+      },
+      {
+        strong: "ہوسٹنگ لاگز۔",
+        text: "ہوسٹنگ فراہم کنندہ (GitHub Pages، تعینات ہونے کے بعد) اپنی پالیسیوں کے تحت معیاری درخواست کا ڈیٹا جیسے IP ایڈریس، تاریخ، اور طلب کردہ صفحات لاگ کر سکتا ہے۔ یہ سائٹ ان لاگز کو کنٹرول نہیں کرتی۔",
+      },
+    ],
+    detectorHeading: "ڈیٹیکٹر (انٹرفیس بنا ہوا ہے، ماڈلز لوڈ نہیں ہوئے)",
+    privacyNote: "آپ کی تصاویر کا تجزیہ آپ کے آلے پر ہوتا ہے اور وہ اپ لوڈ نہیں ہوتیں۔",
+    detectorPara:
+      "تصاویر کبھی آلے سے باہر نہیں جاتیں، کوئی تصویر سرور پر محفوظ نہیں ہوتی، اور تصویر فائلوں میں مقام کا ڈیٹا ایکسپورٹس میں شامل نہیں ہوتا۔ چونکہ ماڈلز ابھی لوڈ نہیں ہوئے، ابھی کوئی تجزیہ نہیں چلتا۔ آلے پر رویے کی جانچ ابھی تعینات شدہ بلڈ پر ضروری ہے۔",
+    externalHeading: "بیرونی لنکس اور رابطے کے ذرائع",
+    externalPara:
+      "بیرونی سائٹس (شراکت دار، یونیورسٹی، منتظم کے صفحات) کے لنکس دیگر ویب سائٹس کھولتے ہیں جن کے اپنے پرائیویسی طریقے ہیں۔ یہ نوٹس ان کا احاطہ نہیں کرتا۔ ای میل، LinkedIn، یا WhatsApp کے ذریعے رابطہ ان فراہم کنندگان کے ذریعے ان کی اپنی شرائط کے تحت ہوتا ہے؛ WhatsApp چیٹ لنک WhatsApp/Meta سروسز کھولتا ہے۔",
+    contactHeading: "پرائیویسی سوالات کے لیے رابطہ",
+    toBeAdded: "شامل کیا جائے گا:",
+    placeholders: [
+      "پرائیویسی رابطے کا نام اور ای میل، اور ڈیٹا کنٹرولر کی شناخت، جیسا کہ ٹیم اور یونیورسٹی نے تصدیق کی ہو",
+      "اس نوٹس کی آخری تازہ کاری کی تاریخ اور ورژن",
+    ],
+  },
+} as const;
+
+const t = copy[lang];
 ---
-  <PageHeader
-    title="Privacy"
-    intro="Draft notice for this site. It needs review by the team and, where needed, the university. That review is still pending."
-  />
+  <PageHeader title={t.title} intro={t.intro} />
   <div class="container">
     <div class="notice">
-      <p><strong>Draft.</strong> This notice describes this site only. It is not legal advice. Review by the team and, where needed, the university is still pending.</p>
+      <p><strong>{t.draftStrong}</strong> {t.draft}</p>
     </div>
-    <h2>What this site collects</h2>
+    <h2>{t.collectsHeading}</h2>
     <ul>
-      <li><strong>Nothing you type.</strong> The contact form is not connected and sends nothing. No accounts or comments exist on this site.</li>
-      <li><strong>Detector uploads stay on your device.</strong> Photos added to the detector are processed in your browser and are never uploaded. Detector history and settings are stored in your browser only (IndexedDB and local storage). Exports are generated in your browser. No photo leaves the device.</li>
-      <li><strong>Theme choice.</strong> If you switch the light/dark theme, the choice is stored in your browser (local storage) on your device only. It is never sent anywhere.</li>
-      <li><strong>No analytics, no tracking cookies</strong> on this site. If analytics are added later, they must be cookieless and disclosed here first.</li>
-      <li><strong>Fonts.</strong> Page fonts load from Google Fonts, which means your browser requests font files from Google's servers. The plan is to self-host fonts before the full launch so no third-party font request is needed.</li>
-      <li><strong>Hosting logs.</strong> The hosting provider (GitHub Pages, once deployed) may log standard request data such as IP address, date, and pages requested, under its own policies. This site does not control those logs.</li>
+      {t.collects.map((item) => (
+        <li><strong>{item.strong}</strong> {item.text}</li>
+      ))}
     </ul>
-    <h2>Detector (interface built, models not loaded)</h2>
-    <p>{SITE.privacyNote} Photos never leave the device, no photo is stored on a server, and location data in photo files is not included in exports. Because the models are not loaded yet, no analysis runs yet. The on-device behaviour still needs testing on a deployed build.</p>
-    <h2>External links and contact channels</h2>
-    <p>Links to external sites (partner, university, organiser pages) open other websites with their own privacy practices. This notice does not cover them. Contact by email, LinkedIn, or WhatsApp goes through those providers under their own terms; the WhatsApp chat link opens WhatsApp/Meta services.</p>
-    <h2>Contact for privacy questions</h2>
-    <PlaceholderBox text="privacy contact name and email, and the data controller identity, as confirmed by the team and university" />
-    <PlaceholderBox text="last-updated date and version of this notice" />
+    <h2>{t.detectorHeading}</h2>
+    <p>{t.privacyNote} {t.detectorPara}</p>
+    <h2>{t.externalHeading}</h2>
+    <p>{t.externalPara}</p>
+    <h2>{t.contactHeading}</h2>
+    {t.placeholders.map((text) => (
+      <div class="placeholder-box" role="note" data-placeholder={text}>
+        <strong>{t.toBeAdded}</strong> {text}
+      </div>
+    ))}
   </div>

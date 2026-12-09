@@ -1,28 +1,81 @@
 ---
 import PageHeader from "../PageHeader.astro";
-import PlaceholderBox from "../PlaceholderBox.astro";
 import { localizePath } from "../../i18n/index";
 import type { LangCode } from "../../site.config";
 
 const { lang = "en" } = Astro.props as { lang?: LangCode };
 const lh = (path: string) => localizePath(path, lang);
+void lh;
+
+// D3: copy keyed by lang. Placeholder boxes are rendered inline (same
+// class/role/data-placeholder as PlaceholderBox) so their prefix
+// translates too; PlaceholderBox itself is outside this slice.
+const copy = {
+  en: {
+    title: "Imprint",
+    intro:
+      "Operator details for this site. All details are placeholders until the team supplies and confirms them. This page blocks production launch until completed.",
+    noticeStrong: "Launch-blocking.",
+    notice:
+      "A public site aimed at international visitors, including Germany, needs a complete and correct imprint. Do not launch with placeholders here. The team should confirm with the university whether a university imprint applies.",
+    toBeAdded: "To be added:",
+    placeholders: [
+      "operator / responsible person or organisation name",
+      "postal address",
+      "email address",
+      "telephone number, if required",
+      "responsible person for content, if required",
+      "any registration, VAT, or professional details, if applicable",
+    ],
+  },
+  de: {
+    title: "Impressum",
+    intro:
+      "Angaben zum Betreiber dieser Website. Alle Angaben sind Platzhalter, bis das Team sie bereitstellt und bestätigt. Diese Seite blockiert den Produktionsstart, bis sie vervollständigt ist.",
+    noticeStrong: "Startblockierend.",
+    notice:
+      "Eine öffentliche Website für internationale Besucherinnen und Besucher, einschließlich Deutschland, braucht ein vollständiges und korrektes Impressum. Starten Sie nicht mit Platzhaltern hier. Das Team sollte mit der Universität klären, ob ein Impressum der Universität gilt.",
+    toBeAdded: "Wird ergänzt:",
+    placeholders: [
+      "Name des Betreibers / der verantwortlichen Person oder Organisation",
+      "Postanschrift",
+      "E-Mail-Adresse",
+      "Telefonnummer, falls erforderlich",
+      "für den Inhalt verantwortliche Person, falls erforderlich",
+      "etwaige Registrierungs-, Umsatzsteuer- oder Berufsangaben, falls zutreffend",
+    ],
+  },
+  ur: {
+    title: "امپرنٹ",
+    intro:
+      "اس سائٹ کے آپریٹر کی تفصیلات۔ تمام تفصیلات اس وقت تک پلیس ہولڈرز ہیں جب تک ٹیم انہیں فراہم اور تصدیق نہ کرے۔ یہ صفحہ مکمل ہونے تک پروڈکشن آغاز کو روکتا ہے۔",
+    noticeStrong: "آغاز میں رکاوٹ۔",
+    notice:
+      "بین الاقوامی زائرین، بشمول جرمنی، کے لیے عوامی سائٹ کو مکمل اور درست امپرنٹ کی ضرورت ہے۔ یہاں پلیس ہولڈرز کے ساتھ آغاز نہ کریں۔ ٹیم کو یونیورسٹی سے تصدیق کرنی چاہیے کہ آیا یونیورسٹی کا امپرنٹ لاگو ہوتا ہے۔",
+    toBeAdded: "شامل کیا جائے گا:",
+    placeholders: [
+      "آپریٹر / ذمہ دار شخص یا تنظیم کا نام",
+      "ڈاک کا پتہ",
+      "ای میل ایڈریس",
+      "ٹیلیفون نمبر، اگر ضروری ہو",
+      "مواد کے لیے ذمہ دار شخص، اگر ضروری ہو",
+      "کوئی رجسٹریشن، VAT، یا پیشہ ورانہ تفصیلات، اگر لاگو ہوں",
+    ],
+  },
+} as const;
+
+const t = copy[lang];
 ---
-  <PageHeader
-    title="Imprint"
-    intro="Operator details for this site. All details are placeholders until the team supplies and confirms them. This page blocks production launch until completed."
-  />
+  <PageHeader title={t.title} intro={t.intro} />
   <div class="container">
     <div class="notice">
       <p>
-        <strong>Launch-blocking.</strong> A public site aimed at international visitors, including
-        Germany, needs a complete and correct imprint. Do not launch with placeholders here. The
-        team should confirm with the university whether a university imprint applies.
+        <strong>{t.noticeStrong}</strong> {t.notice}
       </p>
     </div>
-    <PlaceholderBox text="operator / responsible person or organisation name" />
-    <PlaceholderBox text="postal address" />
-    <PlaceholderBox text="email address" />
-    <PlaceholderBox text="telephone number, if required" />
-    <PlaceholderBox text="responsible person for content, if required" />
-    <PlaceholderBox text="any registration, VAT, or professional details, if applicable" />
+    {t.placeholders.map((text) => (
+      <div class="placeholder-box" role="note" data-placeholder={text}>
+        <strong>{t.toBeAdded}</strong> {text}
+      </div>
+    ))}
   </div>

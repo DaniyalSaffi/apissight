@@ -1,28 +1,85 @@
 ---
 import PageHeader from "../PageHeader.astro";
-import { imageCredits } from "../../data/imageCredits";
+import { imageCreditsByLang } from "../../data/imageCredits";
 import { href, type LangCode } from "../../site.config";
 import { localizePath } from "../../i18n/index";
 
 const { lang = "en" } = Astro.props as { lang?: LangCode };
 const lh = (path: string) => localizePath(path, lang);
+void lh;
+
+// D3: copy keyed by lang. Author names, licence names, and URLs in the
+// table are unchanged; only captions and page wording translate.
+const copy = {
+  en: {
+    title: "Image credits",
+    intro:
+      "Every photograph on this site, with its source, author, and licence. All photos are illustrative only.",
+    para1:
+      'All site photographs come from Wikimedia Commons under free licences (CC0, public domain, CC BY, or CC BY-SA). Each file\'s licence was checked against its Commons metadata when collected. Photos are decorative or illustrative only and are captioned "Illustrative image" wherever they appear. None of them shows this project\'s field work, team, events, or partner.',
+    colPhoto: "Photo",
+    colCaption: "Caption",
+    colAuthor: "Author",
+    colLicence: "Licence",
+    colSource: "Source",
+    artworkHeading: "Original artwork",
+    artworkPara:
+      "The SVG illustrations on this site (honeycomb pattern, bee, hive, pipeline diagram) and the placeholder images were created for this site and are original work. They are not photographs and need no external credit.",
+    notUsedHeading: "What is not used",
+    notUsedPara:
+      "No logos (SAWiE, NARC, HBRI, Namal University, competition organisers), no photos of identifiable people, no event or competition photos, no project poster, and nothing copied from other websites without a free licence. Field-visit, team, award, and partner sections keep placeholders until the team supplies real photos with permission.",
+    fullFile: "Full credit file, as kept in the repository:",
+  },
+  de: {
+    title: "Bildnachweise",
+    intro:
+      "Jedes Foto auf dieser Website, mit seiner Quelle, seiner Autorin oder seinem Autor und seiner Lizenz. Alle Fotos sind nur illustrativ.",
+    para1:
+      "Alle Fotos dieser Website stammen von Wikimedia Commons unter freien Lizenzen (CC0, gemeinfrei, CC BY oder CC BY-SA). Die Lizenz jeder Datei wurde bei der Sammlung anhand ihrer Commons-Metadaten geprüft. Fotos sind nur dekorativ oder illustrativ und werden überall, wo sie erscheinen, mit „Illustratives Bild“ beschriftet. Keines von ihnen zeigt die Feldarbeit, das Team, Veranstaltungen oder den Partner dieses Projekts.",
+    colPhoto: "Foto",
+    colCaption: "Bildunterschrift",
+    colAuthor: "Autorin/Autor",
+    colLicence: "Lizenz",
+    colSource: "Quelle",
+    artworkHeading: "Originale Grafiken",
+    artworkPara:
+      "Die SVG-Illustrationen auf dieser Website (Wabenmuster, Biene, Bienenstock, Pipeline-Diagramm) und die Platzhalterbilder wurden für diese Website erstellt und sind Originalarbeiten. Sie sind keine Fotos und brauchen keinen externen Nachweis.",
+    notUsedHeading: "Was nicht verwendet wird",
+    notUsedPara:
+      "Keine Logos (SAWiE, NARC, HBRI, Namal University, Wettbewerbsveranstalter), keine Fotos identifizierbarer Personen, keine Veranstaltungs- oder Wettbewerbsfotos, kein Projektposter und nichts, das ohne freie Lizenz von anderen Websites kopiert wurde. Die Abschnitte zu Feldbesuchen, Team, Auszeichnungen und Partner behalten Platzhalter, bis das Team echte Fotos mit Erlaubnis bereitstellt.",
+    fullFile: "Vollständige Nachweisdatei, wie sie im Repository geführt wird:",
+  },
+  ur: {
+    title: "تصویری کریڈٹ",
+    intro:
+      "اس سائٹ کی ہر تصویر، اس کے ماخذ، مصنف، اور لائسنس کے ساتھ۔ تمام تصاویر صرف مثالی ہیں۔",
+    para1:
+      "سائٹ کی تمام تصاویر Wikimedia Commons سے مفت لائسنسز (CC0، پبلک ڈومین، CC BY، یا CC BY-SA) کے تحت آتی ہیں۔ ہر فائل کے لائسنس کی جانچ جمع کرتے وقت اس کے Commons میٹا ڈیٹا کے مطابق کی گئی تھی۔ تصاویر صرف آرائشی یا مثالی ہیں اور جہاں بھی ظاہر ہوتی ہیں ان پر 'مثالی تصویر' کا عنوان ہوتا ہے۔ ان میں سے کوئی بھی اس پراجیکٹ کے فیلڈ ورک، ٹیم، تقریبات، یا شراکت دار کو نہیں دکھاتی۔",
+    colPhoto: "تصویر",
+    colCaption: "عنوان",
+    colAuthor: "مصنف",
+    colLicence: "لائسنس",
+    colSource: "ماخذ",
+    artworkHeading: "اصل آرٹ ورک",
+    artworkPara:
+      "اس سائٹ پر SVG عکاسیاں (شہد کے چھتے کا نمونہ، مکھی، چھتہ، پائپ لائن خاکہ) اور پلیس ہولڈر تصاویر اس سائٹ کے لیے بنائی گئی تھیں اور اصل کام ہیں۔ یہ تصاویر نہیں ہیں اور انہیں کسی بیرونی کریڈٹ کی ضرورت نہیں۔",
+    notUsedHeading: "جو استعمال نہیں ہوتا",
+    notUsedPara:
+      "کوئی لوگو نہیں (SAWiE، NARC، HBRI، Namal University، مقابلے کے منتظمین)، قابل شناخت افراد کی کوئی تصاویر نہیں، تقریب یا مقابلے کی کوئی تصاویر نہیں، کوئی پراجیکٹ پوسٹر نہیں، اور مفت لائسنس کے بغیر دیگر ویب سائٹس سے نقل شدہ کچھ بھی نہیں۔ فیلڈ وزٹ، ٹیم، ایوارڈ، اور شراکت دار کے حصے اس وقت تک پلیس ہولڈرز رکھتے ہیں جب تک ٹیم اجازت کے ساتھ اصل تصاویر فراہم نہ کرے۔",
+    fullFile: "مکمل کریڈٹ فائل، جیسا کہ ریپوزٹری میں رکھی گئی ہے:",
+  },
+} as const;
+
+const t = copy[lang];
+const imageCredits = imageCreditsByLang[lang];
 ---
-  <PageHeader
-    title="Image credits"
-    intro="Every photograph on this site, with its source, author, and licence. All photos are illustrative only."
-  />
+  <PageHeader title={t.title} intro={t.intro} />
   <div class="container">
-    <p>
-      All site photographs come from Wikimedia Commons under free licences (CC0, public domain,
-      CC BY, or CC BY-SA). Each file's licence was checked against its Commons metadata when
-      collected. Photos are decorative or illustrative only and are captioned
-      "Illustrative image" wherever they appear. None of them shows this project's field work,
-      team, events, or partner.
-    </p>
+    <p>{t.para1}</p>
     <div class="table-wrap">
       <table>
         <thead>
-          <tr><th>Photo</th><th>Caption</th><th>Author</th><th>Licence</th><th>Source</th></tr>
+          <tr><th>{t.colPhoto}</th><th>{t.colCaption}</th><th>{t.colAuthor}</th><th>{t.colLicence}</th><th>{t.colSource}</th></tr>
         </thead>
         <tbody>
           {imageCredits.map((credit) => (
@@ -39,21 +96,12 @@ const lh = (path: string) => localizePath(path, lang);
         </tbody>
       </table>
     </div>
-    <h2>Original artwork</h2>
+    <h2>{t.artworkHeading}</h2>
+    <p>{t.artworkPara}</p>
+    <h2>{t.notUsedHeading}</h2>
+    <p>{t.notUsedPara}</p>
     <p>
-      The SVG illustrations on this site (honeycomb pattern, bee, hive, pipeline diagram) and the
-      placeholder images were created for this site and are original work. They are not
-      photographs and need no external credit.
-    </p>
-    <h2>What is not used</h2>
-    <p>
-      No logos (SAWiE, NARC, HBRI, Namal University, competition organisers), no photos of
-      identifiable people, no event or competition photos, no project poster, and nothing copied
-      from other websites without a free licence. Field-visit, team, award, and partner sections
-      keep placeholders until the team supplies real photos with permission.
-    </p>
-    <p>
-      Full credit file, as kept in the repository:
+      {t.fullFile}
       <a href={href("/images/CREDITS.md")}>public/images/CREDITS.md</a>
     </p>
   </div>

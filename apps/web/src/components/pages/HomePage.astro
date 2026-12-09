@@ -7,183 +7,432 @@ import { localizePath } from "../../i18n/index";
 
 const { lang = "en" } = Astro.props as { lang?: LangCode };
 const lh = (path: string) => localizePath(path, lang);
+
+/**
+ * Page-body copy, dictionary-driven (D3). DE formal "Sie", UR Western digits.
+ * DE/UR are drafts under the existing needsReview behaviour (unchanged).
+ * Localised disease names carry the original English label in `orig`,
+ * shown small underneath where labels are listed.
+ */
+const copy = {
+  en: {
+    heroTitle: "Healthy hives, sharper eyes.",
+    heroLead:
+      "A photo check that helps beekeepers flag possible signs of three honeybee diseases, built from a final-year project at Namal University. It supports inspection. It never replaces it.",
+    tryDetector: "Try the detector",
+    howItWorks: "How it works",
+    heroAlt: "A honeybee on a flower",
+    figCaption: "Illustrative image. A honeybee on a flower. Credits:",
+    credits: "Image credits",
+    offersLabel: "What the detector offers",
+    cards: [
+      {
+        h: "Flag possible signs",
+        p: "Flag possible signs of three diseases — Deformed Wing Virus (DWV), Varroa Mite Infestation, and Chalkbrood Disease — plus a Healthy label.",
+      },
+      {
+        h: "Runs on your device",
+        p: "The converted models passed browser parity testing and now run on your device. Photos are not uploaded.",
+      },
+      {
+        h: "Supports inspection",
+        p: "Results are decision support only. It supports inspection; it never replaces inspection by a qualified apiary expert.",
+      },
+    ],
+    problemH: "The problem",
+    problemP1:
+      "Honeybee colonies face diseases, parasites, and environmental stress. Bees pollinate a large share of food crops, so colony losses matter far beyond the apiary. Manual hive inspection is slow, disruptive to the colony, and depends heavily on the inspector's experience. By the time some diseases are easy to see, the colony may already be in trouble.",
+    problemP2Before:
+      "This project asks a narrower question: can a photo, checked by two small image models, give a beekeeper a prompt, non-invasive signal that a closer look is needed? Cited figures for pollination value and colony losses are published with sources on the",
+    projectLink: "Project",
+    problemP2After: "page.",
+    stepperLabel: "How the detector works",
+    steps: [
+      {
+        title: "Take a photo",
+        body: "A close, well-lit photo of bees or a hive frame, in natural daylight.",
+      },
+      {
+        title: "Stage 1 checks the photo",
+        body: "The first model asks: is this a honeybee or beehive image? If not, the check stops here.",
+      },
+      {
+        title: "Stage 2 checks health",
+        body: "Only photos that pass Stage 1 are labelled Healthy, Deformed Wing Virus (DWV), Varroa Mite Infestation, or Chalkbrood Disease.",
+      },
+    ],
+    modelCardLink: "See the model card, class names, and limits",
+    statusH: "Status",
+    detectorH: "Detector",
+    liveBadge: "Live detector",
+    detectorP:
+      "The detector interface, queue, history, and exports are built, and the models run on your device. Independent measurement of the demo models is pending.",
+    openDetector: "Open the detector",
+    researchH: "Research",
+    underReview: "Under review",
+    researchP:
+      "The paper is under review. No title, abstract, or figures are published here until the team confirms what may be shared.",
+    researchLink: "Research summary",
+    teamH: "Team statements",
+    certBadge: "Certificate to be added",
+    photosBadge: "Photos to be added",
+    teamP:
+      "Awards and field-work claims are statements by the project team, never verified facts. Certificates and photos are still to be added.",
+    awardsLink: "Awards, with sources shown",
+    coversH: "What it covers — and what it does not",
+    coveredH: "Covered",
+    covered: [
+      { name: "Deformed Wing Virus (DWV)", orig: null as string | null },
+      { name: "Varroa Mite Infestation", orig: null as string | null },
+      { name: "Chalkbrood Disease", orig: null as string | null },
+      {
+        name: "Healthy label, when no visible sign of the above is found",
+        orig: null as string | null,
+      },
+    ],
+    notCoveredH: "Not covered",
+    notCovered: [
+      "Nosema, foulbrood, and other conditions",
+      "YOLO-based bee counting (research) and colony-strength assessment (planned work only)",
+      "Diseases with no visible sign in a photo",
+      "Any diagnosis — results need expert confirmation",
+    ],
+    learnLink: "Learn what the labels mean (pending expert review)",
+    partnerH: "Built with an industry partner",
+    partnerPBefore:
+      "SAWiE Ecosystem is the project's industrial partner, providing mentorship and technical guidance. The collaboration included a visit to Namal University and regular video calls.",
+    partnerLink: "Partnership details and sources",
+    closingH: "Check a photo",
+    closingP:
+      "Try the detector on a close, well-lit photo of bees or a hive frame, then confirm any result with a qualified apiary expert.",
+    readProject: "Read the project",
+    journeyLink: "The journey",
+    journeyText: "— timeline from degree cohort to this site; missing dates are placeholders.",
+    roadmapLink: "The roadmap",
+    roadmapText:
+      "— photo checks now; counting, sensing, and acoustics are planned or exploring only.",
+  },
+  de: {
+    heroTitle: "Gesunde Völker, schärferer Blick.",
+    heroLead:
+      "Eine Fotoprüfung, die Imkerinnen und Imkern hilft, mögliche Anzeichen von drei Honigbienenkrankheiten zu erkennen, entstanden aus einem Abschlussprojekt an der Namal University. Sie unterstützt die Inspektion. Sie ersetzt sie niemals.",
+    tryDetector: "Detektor ausprobieren",
+    howItWorks: "So funktioniert es",
+    heroAlt: "Eine Honigbiene auf einer Blüte",
+    figCaption: "Beispielbild. Eine Honigbiene auf einer Blüte. Nachweis:",
+    credits: "Bildnachweise",
+    offersLabel: "Was der Detektor bietet",
+    cards: [
+      {
+        h: "Mögliche Anzeichen erkennen",
+        p: "Erkennen Sie mögliche Anzeichen von drei Krankheiten — Flügeldeformationsvirus (DWV), Varroa-Milbenbefall und Kalkbrut — sowie eine Kennzeichnung als Gesund.",
+      },
+      {
+        h: "Läuft auf Ihrem Gerät",
+        p: "Die konvertierten Modelle haben die Paritätsprüfung im Browser bestanden und laufen nun auf Ihrem Gerät. Fotos werden nicht hochgeladen.",
+      },
+      {
+        h: "Unterstützt die Inspektion",
+        p: "Die Ergebnisse dienen nur als Entscheidungshilfe. Sie unterstützen die Inspektion; sie ersetzen niemals die Inspektion durch eine qualifizierte Imkerei-Fachperson.",
+      },
+    ],
+    problemH: "Das Problem",
+    problemP1:
+      "Honigbienenvölker sind Krankheiten, Parasiten und Umweltstress ausgesetzt. Bienen bestäuben einen großen Teil der Nahrungspflanzen, daher reichen die Folgen von Völkerverlusten weit über den Bienenstand hinaus. Die manuelle Inspektion der Beuten ist langsam, stört das Volk und hängt stark von der Erfahrung der inspizierenden Person ab. Bis manche Krankheiten leicht zu sehen sind, kann das Volk bereits in Schwierigkeiten sein.",
+    problemP2Before:
+      "Dieses Projekt stellt eine engere Frage: Kann ein Foto, geprüft von zwei kleinen Bildmodellen, einer Imkerin oder einem Imker ein schnelles, nicht-invasives Signal geben, dass ein genauerer Blick nötig ist? Zitierte Zahlen zum Wert der Bestäubung und zu Völkerverlusten sind mit Quellen auf der Seite",
+    projectLink: "Projekt",
+    problemP2After: "veröffentlicht.",
+    stepperLabel: "So funktioniert der Detektor",
+    steps: [
+      {
+        title: "Machen Sie ein Foto",
+        body: "Ein nahes, gut beleuchtetes Foto von Bienen oder einer Wabe, bei natürlichem Tageslicht.",
+      },
+      {
+        title: "Stufe 1 prüft das Foto",
+        body: "Das erste Modell fragt: Ist dies ein Bild einer Honigbiene oder eines Bienenstocks? Wenn nicht, endet die Prüfung hier.",
+      },
+      {
+        title: "Stufe 2 prüft die Gesundheit",
+        body: "Nur Fotos, die Stufe 1 bestehen, werden als Gesund, Flügeldeformationsvirus (DWV), Varroa-Milbenbefall oder Kalkbrut gekennzeichnet.",
+      },
+    ],
+    modelCardLink: "Modellkarte, Klassennamen und Grenzen ansehen",
+    statusH: "Status",
+    detectorH: "Detektor",
+    liveBadge: "Live-Detektor",
+    detectorP:
+      "Die Detektor-Oberfläche, Warteschlange, Verlauf und Exporte sind gebaut, und die Modelle laufen auf Ihrem Gerät. Eine unabhängige Messung der Demo-Modelle steht noch aus.",
+    openDetector: "Detektor öffnen",
+    researchH: "Forschung",
+    underReview: "In Begutachtung",
+    researchP:
+      "Das Paper befindet sich in Begutachtung. Titel, Zusammenfassung und Abbildungen werden hier nicht veröffentlicht, bis das Team bestätigt, was geteilt werden darf.",
+    researchLink: "Forschungsübersicht",
+    teamH: "Aussagen des Teams",
+    certBadge: "Zertifikat wird noch hinzugefügt",
+    photosBadge: "Fotos werden noch hinzugefügt",
+    teamP:
+      "Angaben zu Auszeichnungen und Feldarbeit sind Aussagen des Projektteams, niemals geprüfte Fakten. Zertifikate und Fotos werden noch hinzugefügt.",
+    awardsLink: "Auszeichnungen, mit angegebenen Quellen",
+    coversH: "Was abgedeckt ist — und was nicht",
+    coveredH: "Abgedeckt",
+    covered: [
+      { name: "Flügeldeformationsvirus (DWV)", orig: "Deformed Wing Virus (DWV)" as string | null },
+      { name: "Varroa-Milbenbefall", orig: "Varroa Mite Infestation" as string | null },
+      { name: "Kalkbrut", orig: "Chalkbrood Disease" as string | null },
+      {
+        name: "Kennzeichnung als Gesund, wenn kein sichtbares Anzeichen der oben genannten Krankheiten gefunden wird",
+        orig: "Healthy" as string | null,
+      },
+    ],
+    notCoveredH: "Nicht abgedeckt",
+    notCovered: [
+      "Nosema, Faulbrut und andere Erkrankungen",
+      "YOLO-basierte Bienenzählung (Forschung) und Bewertung der Volksstärke (nur geplante Arbeit)",
+      "Krankheiten ohne sichtbares Anzeichen auf einem Foto",
+      "Jegliche Diagnose — Ergebnisse brauchen die Bestätigung durch Fachleute",
+    ],
+    learnLink: "Erfahren Sie, was die Kennzeichnungen bedeuten (Prüfung durch Fachleute ausstehend)",
+    partnerH: "Gebaut mit einem Industriepartner",
+    partnerPBefore:
+      "SAWiE Ecosystem ist der Industriepartner des Projekts und bietet Mentoring und technische Anleitung. Die Zusammenarbeit umfasste einen Besuch an der Namal University und regelmäßige Videoanrufe.",
+    partnerLink: "Details zur Partnerschaft und Quellen",
+    closingH: "Prüfen Sie ein Foto",
+    closingP:
+      "Probieren Sie den Detektor an einem nahen, gut beleuchteten Foto von Bienen oder einer Wabe aus und lassen Sie jedes Ergebnis anschließend von einer qualifizierten Imkerei-Fachperson bestätigen.",
+    readProject: "Projekt lesen",
+    journeyLink: "Der Verlauf",
+    journeyText:
+      "— Zeitlinie vom Studienjahrgang bis zu dieser Website; fehlende Daten sind Platzhalter.",
+    roadmapLink: "Der Fahrplan",
+    roadmapText:
+      "— Fotoprüfungen jetzt; Zählung, Sensorik und Akustik sind nur geplant oder in Erkundung.",
+  },
+  ur: {
+    heroTitle: "صحت مند چھتے، تیز نظر۔",
+    heroLead:
+      "ایک تصویری جانچ جو شہد کی مکھی پالنے والوں کو شہد کی مکھیوں کی تین بیماریوں کی ممکنہ علامات کی نشاندہی میں مدد دیتی ہے، جو نمل یونیورسٹی کے فائنل ایئر منصوبے سے بنی ہے۔ یہ معائنے میں مدد دیتی ہے۔ یہ اس کی جگہ کبھی نہیں لیتی۔",
+    tryDetector: "ڈیٹیکٹر آزمائیں",
+    howItWorks: "یہ کیسے کام کرتا ہے",
+    heroAlt: "پھول پر شہد کی مکھی",
+    figCaption: "مثالی تصویر۔ پھول پر شہد کی مکھی۔ کریڈٹ:",
+    credits: "تصویری کریڈٹ",
+    offersLabel: "ڈیٹیکٹر کیا پیش کرتا ہے",
+    cards: [
+      {
+        h: "ممکنہ علامات کی نشاندہی کریں",
+        p: "تین بیماریوں — پروں کی خرابی کا وائرس (DWV)، وروا مائٹ کا حملہ، اور چاک بروڈ — کی ممکنہ علامات کی نشاندہی کریں، اس کے ساتھ صحت مند کا لیبل بھی ہے۔",
+      },
+      {
+        h: "آپ کے آلے پر چلتا ہے",
+        p: "تبدیل شدہ ماڈلز نے براؤزر پیریٹی جانچ پاس کر لی ہے اور اب آپ کے آلے پر چلتے ہیں۔ تصاویر اپ لوڈ نہیں کی جاتیں۔",
+      },
+      {
+        h: "معائنے میں مدد دیتا ہے",
+        p: "نتائج صرف فیصلے میں مدد کے لیے ہیں۔ یہ معائنے میں مدد دیتا ہے؛ یہ کسی مستند شہد کی مکھیوں کے ماہر کے معائنے کی جگہ کبھی نہیں لیتا۔",
+      },
+    ],
+    problemH: "مسئلہ",
+    problemP1:
+      "شہد کی مکھیوں کی کالونیوں کو بیماریوں، پرجیویوں اور ماحولیاتی دباؤ کا سامنا ہے۔ مکھیاں خوراک کی فصلوں کے بڑے حصے کی پولینیشن کرتی ہیں، اس لیے کالونیوں کے نقصان کے اثرات چھتوں کی جگہ سے کہیں آگے تک جاتے ہیں۔ چھتے کا دستی معائنہ سست ہے، کالونی کو پریشان کرتا ہے، اور معائنہ کرنے والے کے تجربے پر بہت زیادہ منحصر ہے۔ جب تک کچھ بیماریاں آسانی سے نظر آنے لگتی ہیں، کالونی پہلے ہی مشکل میں ہو سکتی ہے۔",
+    problemP2Before:
+      "یہ منصوبہ ایک محدود سوال پوچھتا ہے: کیا ایک تصویر، جسے دو چھوٹے امیج ماڈلز جانچیں، مکھی پالنے والے کو فوری، غیر مداخلتی اشارہ دے سکتی ہے کہ قریب سے دیکھنا ضروری ہے؟ پولینیشن کی قدر اور کالونی نقصانات کے حوالہ شدہ اعداد و شمار ذرائع کے ساتھ",
+    projectLink: "منصوبہ",
+    problemP2After: "کے صفحے پر شائع ہیں۔",
+    stepperLabel: "ڈیٹیکٹر کیسے کام کرتا ہے",
+    steps: [
+      {
+        title: "تصویر لیں",
+        body: "مکھیوں یا چھتے کے فریم کی قریبی، اچھی روشنی والی تصویر، قدرتی دن کی روشنی میں۔",
+      },
+      {
+        title: "مرحلہ 1 تصویر کی جانچ کرتا ہے",
+        body: "پہلا ماڈل پوچھتا ہے: کیا یہ شہد کی مکھی یا چھتے کی تصویر ہے؟ اگر نہیں، تو جانچ یہیں رک جاتی ہے۔",
+      },
+      {
+        title: "مرحلہ 2 صحت کی جانچ کرتا ہے",
+        body: "صرف وہ تصاویر جو مرحلہ 1 پاس کرتی ہیں، انہیں صحت مند، پروں کی خرابی کا وائرس (DWV)، وروا مائٹ کا حملہ، یا چاک بروڈ کا لیبل دیا جاتا ہے۔",
+      },
+    ],
+    modelCardLink: "ماڈل کارڈ، کلاس کے نام، اور حدود دیکھیں",
+    statusH: "حیثیت",
+    detectorH: "ڈیٹیکٹر",
+    liveBadge: "لائیو ڈیٹیکٹر",
+    detectorP:
+      "ڈیٹیکٹر انٹرفیس، قطار، تاریخ، اور ایکسپورٹس بن چکے ہیں، اور ماڈلز آپ کے آلے پر چلتے ہیں۔ ڈیمو ماڈلز کی آزاد پیمائش ابھی زیر التوا ہے۔",
+    openDetector: "ڈیٹیکٹر کھولیں",
+    researchH: "تحقیق",
+    underReview: "زیر جائزہ",
+    researchP:
+      "مقالہ زیر جائزہ ہے۔ یہاں کوئی عنوان، خلاصہ، یا تصاویر شائع نہیں کی جاتیں جب تک ٹیم تصدیق نہ کرے کہ کیا شیئر کیا جا سکتا ہے۔",
+    researchLink: "تحقیق کا خلاصہ",
+    teamH: "ٹیم کے بیانات",
+    certBadge: "سرٹیفکیٹ شامل کیا جانا ہے",
+    photosBadge: "تصاویر شامل کی جانی ہیں",
+    teamP:
+      "ایوارڈز اور فیلڈ ورک کے دعوے پراجیکٹ ٹیم کے بیانات ہیں، کبھی تصدیق شدہ حقائق نہیں۔ سرٹیفکیٹس اور تصاویر ابھی شامل کی جانی ہیں۔",
+    awardsLink: "ایوارڈز، دکھائے گئے ذرائع کے ساتھ",
+    coversH: "یہ کیا شامل کرتا ہے — اور کیا نہیں",
+    coveredH: "شامل",
+    covered: [
+      { name: "پروں کی خرابی کا وائرس (DWV)", orig: "Deformed Wing Virus (DWV)" as string | null },
+      { name: "وروا مائٹ کا حملہ", orig: "Varroa Mite Infestation" as string | null },
+      { name: "چاک بروڈ", orig: "Chalkbrood Disease" as string | null },
+      {
+        name: "صحت مند کا لیبل، جب اوپر کی کوئی ظاہری علامت نہ ملے",
+        orig: "Healthy" as string | null,
+      },
+    ],
+    notCoveredH: "شامل نہیں",
+    notCovered: [
+      "نوزیما، فاؤل بروڈ، اور دیگر حالتیں",
+      "YOLO پر مبنی مکھیوں کی گنتی (تحقیق) اور کالونی کی طاقت کا جائزہ (صرف منصوبہ بند کام)",
+      "وہ بیماریاں جن کی تصویر میں کوئی ظاہری علامت نہ ہو",
+      "کوئی بھی تشخیص — نتائج کو ماہر کی تصدیق درکار ہے",
+    ],
+    learnLink: "جانیں کہ لیبلز کا مطلب کیا ہے (ماہر کا جائزہ زیر التوا)",
+    partnerH: "ایک صنعتی شراکت دار کے ساتھ بنایا گیا",
+    partnerPBefore:
+      "SAWiE Ecosystem منصوبے کا صنعتی شراکت دار ہے، جو رہنمائی اور تکنیکی ہدایت فراہم کرتا ہے۔ تعاون میں نمل یونیورسٹی کا دورہ اور باقاعدہ ویڈیو کالز شامل تھیں۔",
+    partnerLink: "شراکت داری کی تفصیلات اور ذرائع",
+    closingH: "تصویر جانچیں",
+    closingP:
+      "مکھیوں یا چھتے کے فریم کی قریبی، اچھی روشنی والی تصویر پر ڈیٹیکٹر آزمائیں، پھر کسی بھی نتیجے کی تصدیق مستند شہد کی مکھیوں کے ماہر سے کریں۔",
+    readProject: "منصوبہ پڑھیں",
+    journeyLink: "سفر",
+    journeyText: "— ڈگری کوہورٹ سے اس سائٹ تک کی ٹائم لائن؛ گمشدہ تاریخیں پلیس ہولڈرز ہیں۔",
+    roadmapLink: "روڈ میپ",
+    roadmapText: "— تصویری جانچ اب؛ گنتی، سینسنگ، اور صوتیات صرف منصوبہ بند یا زیر تلاش ہیں۔",
+  },
+};
+const t = copy[lang] ?? copy.en;
 ---
   <section class="hero">
     <div class="container hero-layout">
       <div class="hero-copy">
-        <h1>Healthy hives, sharper eyes.</h1>
-        <p class="lead">
-          A photo check that helps beekeepers flag possible signs of three honeybee diseases, built from a
-          final-year project at Namal University. It supports inspection. It never replaces it.
-        </p>
+        <h1>{t.heroTitle}</h1>
+        <p class="lead">{t.heroLead}</p>
         <div class="hero-actions">
-          <a class="btn" href={lh("/detector")}>Try the detector</a>
-          <a class="btn btn-secondary" href="#how-it-works">How it works</a>
+          <a class="btn" href={lh("/detector")}>{t.tryDetector}</a>
+          <a class="btn btn-secondary" href="#how-it-works">{t.howItWorks}</a>
         </div>
       </div>
       <figure class="hero-media">
-        <img src={href("/images/stock/bee_on_flower.jpg")} alt="A honeybee on a flower" width="960" height="641" loading="lazy" />
+        <img src={href("/images/stock/bee_on_flower.jpg")} alt={t.heroAlt} width="960" height="641" loading="lazy" />
         <figcaption>
-          Illustrative image. A honeybee on a flower. Credits:
-          <a href={lh("/credits")}>Image credits</a>.
+          {t.figCaption}
+          <a href={lh("/credits")}>{t.credits}</a>.
         </figcaption>
       </figure>
     </div>
   </section>
 
   <div class="container">
-    <section aria-label="What the detector offers">
-      <h2 class="visually-hidden">What the detector offers</h2>
+    <section aria-label={t.offersLabel}>
+      <h2 class="visually-hidden">{t.offersLabel}</h2>
       <div class="grid value-grid">
-        <Card class="value-card">
-          <h3>Flag possible signs</h3>
-          <p>
-            Flag possible signs of three diseases — Deformed Wing Virus (DWV), Varroa Mite
-            Infestation, and Chalkbrood Disease — plus a Healthy label.
-          </p>
-        </Card>
-        <Card class="value-card">
-          <h3>Runs on your device</h3>
-          <p>
-            The converted models passed browser parity testing and now run on your device.
-            Photos are not uploaded.
-          </p>
-        </Card>
-        <Card class="value-card">
-          <h3>Supports inspection</h3>
-          <p>
-            Results are decision support only. It supports inspection; it never replaces
-            inspection by a qualified apiary expert.
-          </p>
-        </Card>
+        {t.cards.map((card) => (
+          <Card class="value-card">
+            <h3>{card.h}</h3>
+            <p>{card.p}</p>
+          </Card>
+        ))}
       </div>
     </section>
 
     <section>
-      <h2>The problem</h2>
+      <h2>{t.problemH}</h2>
+      <p>{t.problemP1}</p>
       <p>
-        Honeybee colonies face diseases, parasites, and environmental stress. Bees pollinate a large
-        share of food crops, so colony losses matter far beyond the apiary. Manual hive inspection
-        is slow, disruptive to the colony, and depends heavily on the inspector's experience. By the
-        time some diseases are easy to see, the colony may already be in trouble.
-      </p>
-      <p>
-        This project asks a narrower question: can a photo, checked by two small image models,
-        give a beekeeper a prompt, non-invasive signal that a closer look is needed?
-        Cited figures for pollination value and colony losses are published with sources on the
-        <a href={lh("/project")}>Project</a> page.
+        {t.problemP2Before}
+        <a href={lh("/project")}>{t.projectLink}</a> {t.problemP2After}
       </p>
     </section>
 
     <section>
-      <h2 id="how-it-works">How it works</h2>
-      <Stepper
-        label="How the detector works"
-        steps={[
-          {
-            title: "Take a photo",
-            body: "A close, well-lit photo of bees or a hive frame, in natural daylight.",
-          },
-          {
-            title: "Stage 1 checks the photo",
-            body: "The first model asks: is this a honeybee or beehive image? If not, the check stops here.",
-          },
-          {
-            title: "Stage 2 checks health",
-            body: "Only photos that pass Stage 1 are labelled Healthy, Deformed Wing Virus (DWV), Varroa Mite Infestation, or Chalkbrood Disease.",
-          },
-        ]}
-      />
+      <h2 id="how-it-works">{t.howItWorks}</h2>
+      <Stepper label={t.stepperLabel} steps={t.steps} />
       <p>
-        <a href={lh("/models-data")}>See the model card, class names, and limits</a>
+        <a href={lh("/models-data")}>{t.modelCardLink}</a>
       </p>
     </section>
 
-    <section aria-label="Status">
-      <h2>Status</h2>
+    <section aria-label={t.statusH}>
+      <h2>{t.statusH}</h2>
       <div class="status-strip">
         <div class="status-item">
-          <h3>Detector</h3>
-          <p><StatusBadge kind="planned" label="Live detector" /></p>
-          <p>
-            The detector interface, queue, history, and exports are built, and the models run on
-            your device. Independent measurement of the demo models is pending.
-          </p>
-          <p><a href={lh("/detector")}>Open the detector</a></p>
+          <h3>{t.detectorH}</h3>
+          <p><StatusBadge kind="planned" label={t.liveBadge} /></p>
+          <p>{t.detectorP}</p>
+          <p><a href={lh("/detector")}>{t.openDetector}</a></p>
         </div>
         <div class="status-item">
-          <h3>Research</h3>
-          <p><StatusBadge kind="pending" label="Under review" /></p>
-          <p>
-            The paper is under review. No title, abstract, or figures are published here until the
-            team confirms what may be shared.
-          </p>
-          <p><a href={lh("/research")}>Research summary</a></p>
+          <h3>{t.researchH}</h3>
+          <p><StatusBadge kind="pending" label={t.underReview} /></p>
+          <p>{t.researchP}</p>
+          <p><a href={lh("/research")}>{t.researchLink}</a></p>
         </div>
         <div class="status-item">
-          <h3>Team statements</h3>
+          <h3>{t.teamH}</h3>
           <p>
-            <StatusBadge kind="pending" label="Certificate to be added" />
-            <StatusBadge kind="pending" label="Photos to be added" />
+            <StatusBadge kind="pending" label={t.certBadge} />
+            <StatusBadge kind="pending" label={t.photosBadge} />
           </p>
-          <p>
-            Awards and field-work claims are statements by the project team, never verified
-            facts. Certificates and photos are still to be added.
-          </p>
-          <p><a href={lh("/awards")}>Awards, with sources shown</a></p>
+          <p>{t.teamP}</p>
+          <p><a href={lh("/awards")}>{t.awardsLink}</a></p>
         </div>
       </div>
     </section>
 
     <section>
-      <h2>What it covers — and what it does not</h2>
+      <h2>{t.coversH}</h2>
       <div class="grid">
         <Card>
-          <h3>Covered</h3>
+          <h3>{t.coveredH}</h3>
           <ul>
-            <li>Deformed Wing Virus (DWV)</li>
-            <li>Varroa Mite Infestation</li>
-            <li>Chalkbrood Disease</li>
-            <li>Healthy label, when no visible sign of the above is found</li>
+            {t.covered.map((item) => (
+              <li>
+                {item.name}
+                {item.orig && (
+                  <>
+                    <br />
+                    <small class="muted">{item.orig}</small>
+                  </>
+                )}
+              </li>
+            ))}
           </ul>
         </Card>
         <Card>
-          <h3>Not covered</h3>
+          <h3>{t.notCoveredH}</h3>
           <ul>
-            <li>Nosema, foulbrood, and other conditions</li>
-            <li>YOLO-based bee counting (research) and colony-strength assessment (planned work only)</li>
-            <li>Diseases with no visible sign in a photo</li>
-            <li>Any diagnosis — results need expert confirmation</li>
+            {t.notCovered.map((item) => <li>{item}</li>)}
           </ul>
         </Card>
       </div>
-      <p><a href={lh("/learn")}>Learn what the labels mean (pending expert review)</a></p>
+      <p><a href={lh("/learn")}>{t.learnLink}</a></p>
     </section>
 
     <section>
-      <h2>Built with an industry partner</h2>
+      <h2>{t.partnerH}</h2>
       <p>
-        SAWiE Ecosystem is the project's industrial partner, providing mentorship and technical
-        guidance. The collaboration included a visit to Namal University and regular video calls.
-        <a href={lh("/partnership")}>Partnership details and sources</a>
+        {t.partnerPBefore}
+        <a href={lh("/partnership")}>{t.partnerLink}</a>
       </p>
     </section>
 
     <section class="closing-cta">
-      <h2>Check a photo</h2>
-      <p>
-        Try the detector on a close, well-lit photo of bees or a hive frame, then confirm any
-        result with a qualified apiary expert.
-      </p>
+      <h2>{t.closingH}</h2>
+      <p>{t.closingP}</p>
       <div class="hero-actions">
-        <a class="btn" href={lh("/detector")}>Try the detector</a>
-        <a class="btn btn-secondary" href={lh("/project")}>Read the project</a>
+        <a class="btn" href={lh("/detector")}>{t.tryDetector}</a>
+        <a class="btn btn-secondary" href={lh("/project")}>{t.readProject}</a>
       </div>
       <p class="small muted">
-        <a href={lh("/journey")}>The journey</a> — timeline from degree cohort to this site;
-        missing dates are placeholders.
-        <a href={lh("/roadmap")}>The roadmap</a> — photo checks now; counting, sensing, and
-        acoustics are planned or exploring only.
+        <a href={lh("/journey")}>{t.journeyLink}</a> {t.journeyText}
+        <a href={lh("/roadmap")}>{t.roadmapLink}</a> {t.roadmapText}
       </p>
     </section>
   </div>

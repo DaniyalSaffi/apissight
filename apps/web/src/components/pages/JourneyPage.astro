@@ -2,45 +2,84 @@
 import PageHeader from "../PageHeader.astro";
 import PlaceholderBox from "../PlaceholderBox.astro";
 import StatusBadge from "../StatusBadge.astro";
-import { timeline } from "../../data/timeline";
+import { getTimeline } from "../../data/timeline";
 import type { LangCode } from "../../site.config";
 import { localizePath } from "../../i18n/index";
 
 const { lang = "en" } = Astro.props as { lang?: LangCode };
 const lh = (path: string) => localizePath(path, lang);
+const timeline = getTimeline(lang);
+
+const copy = {
+  en: {
+    title: "Journey",
+    intro: "From a final-year project brief to this site. Dates come from the report or public sources. Tentative dates are marked approx., and dates still being confirmed are shown as placeholders, not guessed.",
+    placeholder: "journey video (hosted externally, with captions and transcript) and dated photos, with permissions confirmed",
+    timeline: "Timeline",
+    certificate: "Certificate to be added",
+    photos: "Photos to be added",
+    dateTbc: "Date to be confirmed",
+    confirmingTitle: "Dates still being confirmed",
+    confirmingBody: "Some dates are still being confirmed, including the SAWiE collaboration start, the HBRI and NARC visit dates, and the report submission and defence dates. They are shown as placeholders rather than guessed.",
+    awardsLink: "Awards, with organiser sources",
+    fieldWorkLink: "Field work, as stated by the team",
+    researchLink: "Research summary",
+  },
+  de: {
+    title: "Verlauf",
+    intro: "Von der Aufgabenstellung eines Abschlussprojekts zu dieser Website. Die Daten stammen aus dem Bericht oder aus öffentlichen Quellen. Vorläufige Daten sind mit ca. gekennzeichnet, und Daten, die noch bestätigt werden, werden als Platzhalter gezeigt, nicht geraten.",
+    placeholder: "Verlaufsvideo (extern gehostet, mit Untertiteln und Transkript) und datierte Fotos, mit bestätigten Genehmigungen",
+    timeline: "Zeitstrahl",
+    certificate: "Urkunde wird noch ergänzt",
+    photos: "Fotos werden noch ergänzt",
+    dateTbc: "Datum noch zu bestätigen",
+    confirmingTitle: "Daten, die noch bestätigt werden",
+    confirmingBody: "Einige Daten werden noch bestätigt, darunter der Beginn der SAWiE-Kooperation, die Daten der Besuche bei HBRI und NARC sowie die Daten der Berichtsabgabe und der Verteidigung. Sie werden als Platzhalter gezeigt, statt geraten zu werden.",
+    awardsLink: "Auszeichnungen, mit Quellen des Veranstalters",
+    fieldWorkLink: "Feldarbeit, wie vom Team angegeben",
+    researchLink: "Forschungszusammenfassung",
+  },
+  ur: {
+    title: "سفر",
+    intro: "فائنل ایئر منصوبے کی ہدایت سے اس سائٹ تک۔ تاریخیں رپورٹ یا عوامی ذرائع سے لی گئی ہیں۔ عارضی تاریخوں پر تقریباً لکھا ہے، اور جو تاریخیں ابھی تصدیق طلب ہیں وہ اندازے کے بجائے پلیس ہولڈر کے طور پر دکھائی جاتی ہیں۔",
+    placeholder: "سفر کی ویڈیو (بیرونی طور پر ہوسٹ شدہ، کیپشنز اور ٹرانسکرپٹ کے ساتھ) اور تاریخ والی تصاویر، تصدیق شدہ اجازتوں کے ساتھ",
+    timeline: "ٹائم لائن",
+    certificate: "سرٹیفکیٹ بعد میں شامل کیا جائے گا",
+    photos: "تصاویر بعد میں شامل کی جائیں گی",
+    dateTbc: "تاریخ کی تصدیق باقی ہے",
+    confirmingTitle: "تاریخیں جن کی تصدیق ابھی باقی ہے",
+    confirmingBody: "کچھ تاریخوں کی تصدیق ابھی باقی ہے، جن میں SAWiE تعاون کا آغاز، HBRI اور NARC کے دوروں کی تاریخیں، اور رپورٹ جمع کرانے اور دفاع کی تاریخیں شامل ہیں۔ یہ اندازے کے بجائے پلیس ہولڈر کے طور پر دکھائی جاتی ہیں۔",
+    awardsLink: "ایوارڈز، منتظم کے ذرائع کے ساتھ",
+    fieldWorkLink: "فیلڈ ورک، جیسا کہ ٹیم نے بیان کیا",
+    researchLink: "تحقیق کا خلاصہ",
+  },
+}[lang];
 ---
-  <PageHeader
-    title="Journey"
-    intro="From a final-year project brief to this site. Dates come from the report or public sources. Tentative dates are marked approx., and dates still being confirmed are shown as placeholders, not guessed."
-  />
+  <PageHeader title={copy.title} intro={copy.intro} />
   <div class="container">
-    <PlaceholderBox text="journey video (hosted externally, with captions and transcript) and dated photos, with permissions confirmed" />
+    <PlaceholderBox text={copy.placeholder} />
     <section>
-      <h2 class="visually-hidden">Timeline</h2>
+      <h2 class="visually-hidden">{copy.timeline}</h2>
       <ol class="timeline timeline-cards">
         {timeline.map((entry) => (
           <li class="card timeline-card">
             <div class="date timeline-date">{entry.dateLabel}</div>
             <h3>{entry.title}</h3>
             <p>{entry.body}</p>
-            {entry.status === "certificate to be added" && <StatusBadge kind="pending" label="Certificate to be added" />}
-            {entry.status === "photos to be added" && <StatusBadge kind="pending" label="Photos to be added" />}
-            {entry.status === "placeholder" && <StatusBadge kind="pending" label="Date to be confirmed" />}
+            {entry.status === "certificate to be added" && <StatusBadge kind="pending" label={copy.certificate} />}
+            {entry.status === "photos to be added" && <StatusBadge kind="pending" label={copy.photos} />}
+            {entry.status === "placeholder" && <StatusBadge kind="pending" label={copy.dateTbc} />}
           </li>
         ))}
       </ol>
     </section>
     <section>
-      <h2>Dates still being confirmed</h2>
+      <h2>{copy.confirmingTitle}</h2>
+      <p>{copy.confirmingBody}</p>
       <p>
-        Some dates are still being confirmed, including the SAWiE collaboration start, the HBRI and
-        NARC visit dates, and the report submission and defence dates. They are shown as placeholders
-        rather than guessed.
-      </p>
-      <p>
-        <a href={lh("/awards")}>Awards, with organiser sources</a> ·
-        <a href={lh("/field-work")}>Field work, as stated by the team</a> ·
-        <a href={lh("/research")}>Research summary</a>
+        <a href={lh("/awards")}>{copy.awardsLink}</a> ·
+        <a href={lh("/field-work")}>{copy.fieldWorkLink}</a> ·
+        <a href={lh("/research")}>{copy.researchLink}</a>
       </p>
     </section>
   </div>

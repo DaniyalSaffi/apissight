@@ -7,149 +7,425 @@ import { localizePath } from "../../i18n/index";
 
 const { lang = "en" } = Astro.props as { lang?: LangCode };
 const lh = (path: string) => localizePath(path, lang);
+
+/** Raw model labels, exactly as in the labels files. Never translated. */
+const rawStage1 = ["0 Honey Bee or Beehive", "1 Not Honey Bee or Not Beehive"];
+const rawStage2 = [
+  "0 Healthy Honey Bee or Healthy Beehive",
+  "1 Deformed Wing Virus (DWV)",
+  "2 Varroa Mite Infestation",
+  "3 Chalkbrood Disease",
+];
+
+/**
+ * Page-body copy, dictionary-driven (D3). DE formal "Sie", UR Western digits.
+ * DE/UR are drafts under the existing needsReview behaviour (unchanged).
+ * `stage1Names`/`stage2Names` are localised names shown above the raw labels.
+ */
+const copy = {
+  en: {
+    title: "Models & data",
+    intro:
+      "Model card for the two converted demo models published on this site. Independent measurement of the demo models is pending. Reported project results live on the Research page and do not describe these files.",
+    tabsLabel: "Models and data sections",
+    tabs: ["Overview", "Labels", "Limitations", "Browser parity", "Versions"],
+    inScopeH: "Models in scope",
+    tableHeads: ["Stage", "File (as supplied)", "Output", "Labels file"],
+    stage1Gate: "Stage 1 — gate",
+    stage2Health: "Stage 2 — health",
+    classes2: "2 classes",
+    classes4: "4 classes",
+    headerP:
+      "Header inspection (read-only, files unmodified) confirms: Keras format, a MobileNet-style backbone, input 224 by 224 by 3, and output counts matching the labels files (2 and 4). The models are never retrained, modified, or replaced. Conversion for the browser is the only permitted change, and only with a passing parity test.",
+    publishedBefore:
+      "No counting model was supplied. The converted Stage 1 and Stage 2 models are published in this repository under",
+    publishedMid: "(model version",
+    publishedAfter:
+      ") by the project lead's decision on 9 December 2026. The original",
+    publishedEnd: "files are not published.",
+    rightsLabel: "Model rights notice",
+    rights: "All rights reserved. No licence is granted. Contact the team for reuse.",
+    preprocessingH: "Preprocessing (demo)",
+    preprocessing: [
+      "Convert to RGB, centre-crop to a square and resize to 224 by 224.",
+      "Resize method: Pillow-exact resampling — Pillow 10.4.0 ImageOps.fit float crop box, then the two-pass fixed-point Lanczos resample, with round and clip to 8-bit after each pass.",
+      "Scale pixel values to the range minus 1 to 1 (divide by 127.5, subtract 1).",
+      'Run Stage 1. If the label starts with "0", run Stage 2 on the same prepared image.',
+      "Photos over about 20 megapixels are refused with a clear message, to protect phone memory. Analysis runs in a worker, one image at a time.",
+    ],
+    preprocessingNote:
+      "The report describes different training preprocessing (a 0 to 1 range with aspect-preserving padding, §4.3). That description does not apply to the demo. The inference code above is authoritative for the demo, and the parity test checks it.",
+    measuredH: "Measured performance",
+    measuredP:
+      "Independent measurement of the demo models is pending. No accuracy figure is published for the demo models.",
+    parityBadge: "Browser parity passed",
+    labelledBadge: "Labelled measurement pending",
+    whyP: "Why report figures are not attached to these two models:",
+    why: [
+      "The report's Chapters 4, 5, 11, and 12 give different metric sets that disagree on every disease class.",
+      "Three report values also appear in the literature review as other researchers' results. They are withheld everywhere on this site until the project lead confirms in writing that each was independently measured in this project and on which test set.",
+      "No report metric is tied to the two supplied model files by name. The report never mentions the model files, the labels files, or the inference code.",
+      "Chapter 12 reassigns Chapter 5 numbers to different tasks, and one chapter mentions a fifth disease category that is never named.",
+    ],
+    reportedBefore: "Reported project results are published, with exact sources, on the",
+    researchLink: "Research",
+    reportedAfter:
+      "page. They describe the project as reported — not these two files. Publishing any report figure as if it described these files would mislead readers. Measured figures only, after a labelled measurement run and owner approval.",
+    trainingH: "Training data as described in the report",
+    trainingP:
+      "Per model, with section citations. These describe the report's datasets. They are not verified as the training data for the supplied files.",
+    training: [
+      "Binary classifier: over 50,000 images (35,000 bee images, 15,000 others), split for training and checking, with augmentation (§4.4).",
+      "YOLO-based bee counting (research): 10,000 manually annotated hive images with over 20,000 bee boxes (§4.6). No counting model is supplied here.",
+      "Disease testing set in Chapter 11: over 5,000 labelled images across the four labels, with part held out for testing (§11.4.1).",
+    ],
+    trainingSources:
+      "Sources named in the report (Chapter 9): public datasets, web-collected material, and field photos and videos from unnamed apiaries. No dataset names, links, or licences are given. Licences and consent are therefore recorded as unknown. No training images are republished here.",
+    labelsH: "Labels (exact)",
+    stage1Word: "Stage 1",
+    stage2Word: "Stage 2",
+    stage1Names: [null, null] as (string | null)[],
+    stage2Names: [null, null, null, null] as (string | null)[],
+    gateP:
+      'Stage 2 runs only when the Stage 1 label starts with "0". This gate comes from the working inference code, not from the report.',
+    limitsH: "Intended use and limits",
+    limits: [
+      "Stage 1 can accept some images that are not honeybee images, with high confidence. This was observed in an informal 32-image check; it is not a measured error rate.",
+      "Stage 2 has no “none of the above” option, so every image that passes Stage 1 receives one of the four labels.",
+      "Stage 1 may reject close-ups of comb, larvae or mites that do not show bees.",
+      "Intended use: decision support for beekeepers and inspectors, from close, well-lit photos. Not a diagnosis.",
+      "Visual-only checking cannot spot internal disease with no visible sign (report §6.3.1).",
+      "Poor photos (blur, darkness, distance) give unreliable results. The report's own checks were weakest on subtle and early-stage cases (§11.8).",
+      "Testing in the report stayed mainly in controlled settings (§6.5.1). Behaviour across seasons, regions, and bee species is not established here.",
+      "Out of scope: Nosema, foulbrood, queen status, colony strength, and any treatment advice.",
+    ],
+    parityH: "Conversion and browser parity check",
+    parity: [
+      "Browser parity check: 32 unlabelled images. Stage 1 agreement 32/32; Stage 2 agreement 32/32; gate agreement 32/32; maximum probability difference 0.00000289; pixel difference 0 on all 32 images in Chromium.",
+      "Tested browsers: Chromium, Firefox and WebKit parity passed on the 32-image set in the private hardening workflow, with Pillow-exact preprocessing and no gate mismatches.",
+      "Parity is backend agreement only, not accuracy. A labelled set from the team or experts is still needed for measured accuracy.",
+      "Any re-conversion or new model version needs a fresh parity run before it goes live.",
+    ],
+    versionsH: "Versions",
+    versionBefore: "Model version:",
+    stage1Sha: "Stage 1 source SHA-256:",
+    stage2Sha: "Stage 2 source SHA-256:",
+    conversion:
+      "Conversion route: Keras to TensorFlow.js. Versions used: Python 3.10, TensorFlow 2.15.1, tf-keras 2.15.1, tensorflowjs 4.17.0, Pillow 10.4.0, NumPy 1.26.4, Node v22.23.4, Playwright 1.65.0.",
+    detectorLink: "Detector pipeline",
+    learnLink: "Learn the labels",
+  },
+  de: {
+    title: "Modelle & Daten",
+    intro:
+      "Modellkarte für die zwei konvertierten Demo-Modelle, die auf dieser Website veröffentlicht sind. Eine unabhängige Messung der Demo-Modelle steht noch aus. Berichtete Projektergebnisse stehen auf der Forschungsseite und beschreiben diese Dateien nicht.",
+    tabsLabel: "Abschnitte zu Modellen und Daten",
+    tabs: ["Überblick", "Kennzeichnungen", "Grenzen", "Browser-Parität", "Versionen"],
+    inScopeH: "Modelle im Umfang",
+    tableHeads: ["Stufe", "Datei (wie bereitgestellt)", "Ausgabe", "Label-Datei"],
+    stage1Gate: "Stufe 1 — Sperre",
+    stage2Health: "Stufe 2 — Gesundheit",
+    classes2: "2 Klassen",
+    classes4: "4 Klassen",
+    headerP:
+      "Die Header-Prüfung (schreibgeschützt, Dateien unverändert) bestätigt: Keras-Format, ein Backbone im MobileNet-Stil, Eingabe 224 mal 224 mal 3 und Ausgabeanzahlen, die zu den Label-Dateien passen (2 und 4). Die Modelle werden niemals neu trainiert, verändert oder ersetzt. Die Konvertierung für den Browser ist die einzige erlaubte Änderung, und nur mit bestandenem Paritätstest.",
+    publishedBefore:
+      "Es wurde kein Zählmodell bereitgestellt. Die konvertierten Modelle der Stufe 1 und Stufe 2 sind in diesem Repository unter",
+    publishedMid: "veröffentlicht (Modellversion",
+    publishedAfter:
+      "), gemäß der Entscheidung der Projektleitung vom 9. Dezember 2026. Die ursprünglichen",
+    publishedEnd: "Dateien werden nicht veröffentlicht.",
+    rightsLabel: "Hinweis zu den Modellrechten",
+    rights:
+      "Alle Rechte vorbehalten. Es wird keine Lizenz gewährt. Kontaktieren Sie das Team für eine Wiederverwendung.",
+    preprocessingH: "Vorverarbeitung (Demo)",
+    preprocessing: [
+      "In RGB konvertieren, mittig auf ein Quadrat zuschneiden und auf 224 mal 224 skalieren.",
+      "Skalierungsmethode: Pillow-exaktes Resampling — Pillow 10.4.0 ImageOps.fit mit Float-Zuschnittbox, dann das zweistufige Fixed-Point-Lanczos-Resampling, mit Runden und Begrenzen auf 8 Bit nach jedem Durchlauf.",
+      "Pixelwerte auf den Bereich minus 1 bis 1 skalieren (durch 127.5 teilen, 1 abziehen).",
+      'Stufe 1 ausführen. Wenn die Kennzeichnung mit "0" beginnt, Stufe 2 auf demselben vorbereiteten Bild ausführen.',
+      "Fotos mit mehr als etwa 20 Megapixeln werden mit einer klaren Nachricht abgelehnt, um den Telefonspeicher zu schützen. Die Analyse läuft in einem Worker, ein Bild nach dem anderen.",
+    ],
+    preprocessingNote:
+      "Der Bericht beschreibt eine andere Trainings-Vorverarbeitung (ein Bereich von 0 bis 1 mit seitenverhältniserhaltendem Padding, §4.3). Diese Beschreibung gilt nicht für die Demo. Der obige Inferenzcode ist für die Demo maßgeblich, und der Paritätstest prüft ihn.",
+    measuredH: "Gemessene Leistung",
+    measuredP:
+      "Eine unabhängige Messung der Demo-Modelle steht noch aus. Für die Demo-Modelle wird keine Genauigkeitszahl veröffentlicht.",
+    parityBadge: "Browser-Parität bestanden",
+    labelledBadge: "Messung mit gekennzeichneten Daten ausstehend",
+    whyP: "Warum Berichtszahlen nicht an diese zwei Modelle gehängt werden:",
+    why: [
+      "Die Kapitel 4, 5, 11 und 12 des Berichts geben unterschiedliche Metriksätze an, die bei jeder Krankheitsklasse voneinander abweichen.",
+      "Drei Berichtswerte erscheinen auch in der Literaturübersicht als Ergebnisse anderer Forschender. Sie werden auf dieser Website überall zurückgehalten, bis die Projektleitung schriftlich bestätigt, dass jeder in diesem Projekt unabhängig gemessen wurde und auf welchem Testdatensatz.",
+      "Keine Berichtsmetrik ist namentlich an die zwei bereitgestellten Modelldateien gebunden. Der Bericht erwähnt die Modelldateien, die Label-Dateien oder den Inferenzcode nie.",
+      "Kapitel 12 weist Zahlen aus Kapitel 5 anderen Aufgaben zu, und ein Kapitel erwähnt eine fünfte Krankheitskategorie, die nie benannt wird.",
+    ],
+    reportedBefore: "Berichtete Projektergebnisse sind mit genauen Quellen auf der Seite",
+    researchLink: "Forschung",
+    reportedAfter:
+      "veröffentlicht. Sie beschreiben das Projekt wie berichtet — nicht diese zwei Dateien. Jede Berichtszahl so zu veröffentlichen, als beschriebe sie diese Dateien, würde Leserinnen und Leser irreführen. Nur gemessene Zahlen, nach einem Messlauf mit gekennzeichneten Daten und Genehmigung durch den Eigentümer.",
+    trainingH: "Trainingsdaten wie im Bericht beschrieben",
+    trainingP:
+      "Je Modell, mit Abschnittsangaben. Diese beschreiben die Datensätze des Berichts. Sie sind nicht als Trainingsdaten für die bereitgestellten Dateien geprüft.",
+    training: [
+      "Binärer Klassifikator: über 50,000 Bilder (35,000 Bienenbilder, 15,000 andere), aufgeteilt für Training und Prüfung, mit Augmentierung (§4.4).",
+      "YOLO-basierte Bienenzählung (Forschung): 10,000 manuell annotierte Beutenbilder mit über 20,000 Bienenboxen (§4.6). Hier wird kein Zählmodell bereitgestellt.",
+      "Krankheitstestdatensatz in Kapitel 11: über 5,000 gekennzeichnete Bilder über die vier Kennzeichnungen, mit einem für Tests zurückgehaltenen Teil (§11.4.1).",
+    ],
+    trainingSources:
+      "Im Bericht genannte Quellen (Kapitel 9): öffentliche Datensätze, aus dem Web gesammeltes Material sowie Feldfotos und -videos von nicht genannten Bienenständen. Es werden keine Datensatznamen, Links oder Lizenzen angegeben. Lizenzen und Einwilligungen sind daher als unbekannt vermerkt. Hier werden keine Trainingsbilder erneut veröffentlicht.",
+    labelsH: "Kennzeichnungen (exakt)",
+    stage1Word: "Stufe 1",
+    stage2Word: "Stufe 2",
+    stage1Names: [
+      "Honigbiene oder Bienenstock",
+      "Keine Honigbiene oder kein Bienenstock",
+    ] as (string | null)[],
+    stage2Names: [
+      "Gesund",
+      "Flügeldeformationsvirus (DWV)",
+      "Varroa-Milbenbefall",
+      "Kalkbrut",
+    ] as (string | null)[],
+    gateP:
+      'Stufe 2 läuft nur, wenn die Kennzeichnung von Stufe 1 mit "0" beginnt. Diese Sperre stammt aus dem funktionierenden Inferenzcode, nicht aus dem Bericht.',
+    limitsH: "Vorgesehene Nutzung und Grenzen",
+    limits: [
+      "Stufe 1 kann einige Bilder akzeptieren, die keine Honigbienenbilder sind, mit hoher Sicherheit. Dies wurde in einer informellen Prüfung mit 32 Bildern beobachtet; es ist keine gemessene Fehlerrate.",
+      "Stufe 2 hat keine Option „keines der oben genannten“, daher erhält jedes Bild, das Stufe 1 besteht, eine der vier Kennzeichnungen.",
+      "Stufe 1 kann Nahaufnahmen von Waben, Larven oder Milben ablehnen, die keine Bienen zeigen.",
+      "Vorgesehene Nutzung: Entscheidungshilfe für Imkerinnen, Imker und Inspektorinnen und Inspektoren, aus nahen, gut beleuchteten Fotos. Keine Diagnose.",
+      "Rein visuelle Prüfung kann innere Krankheiten ohne sichtbares Anzeichen nicht erkennen (Bericht §6.3.1).",
+      "Schlechte Fotos (Unschärfe, Dunkelheit, Entfernung) geben unzuverlässige Ergebnisse. Die eigenen Prüfungen des Berichts waren bei subtilen und frühen Fällen am schwächsten (§11.8).",
+      "Die Tests im Bericht blieben hauptsächlich in kontrollierten Umgebungen (§6.5.1). Das Verhalten über Saisons, Regionen und Bienenarten hinweg ist hier nicht festgestellt.",
+      "Nicht im Umfang: Nosema, Faulbrut, Königinnenstatus, Volksstärke und jegliche Behandlungsempfehlung.",
+    ],
+    parityH: "Konvertierung und Browser-Paritätsprüfung",
+    parity: [
+      "Browser-Paritätsprüfung: 32 nicht gekennzeichnete Bilder. Übereinstimmung Stufe 1 32/32; Übereinstimmung Stufe 2 32/32; Übereinstimmung der Sperre 32/32; maximale Wahrscheinlichkeitsdifferenz 0.00000289; Pixeldifferenz 0 bei allen 32 Bildern in Chromium.",
+      "Getestete Browser: Chromium, Firefox und WebKit bestanden die Parität auf dem Satz mit 32 Bildern im privaten Härtungs-Workflow, mit Pillow-exakter Vorverarbeitung und ohne Sperr-Abweichungen.",
+      "Parität ist nur Übereinstimmung der Backends, keine Genauigkeit. Ein gekennzeichneter Satz vom Team oder von Fachleuten wird für gemessene Genauigkeit weiterhin benötigt.",
+      "Jede erneute Konvertierung oder neue Modellversion braucht einen frischen Paritätslauf, bevor sie live geht.",
+    ],
+    versionsH: "Versionen",
+    versionBefore: "Modellversion:",
+    stage1Sha: "SHA-256 der Stufe-1-Quelle:",
+    stage2Sha: "SHA-256 der Stufe-2-Quelle:",
+    conversion:
+      "Konvertierungsweg: Keras zu TensorFlow.js. Verwendete Versionen: Python 3.10, TensorFlow 2.15.1, tf-keras 2.15.1, tensorflowjs 4.17.0, Pillow 10.4.0, NumPy 1.26.4, Node v22.23.4, Playwright 1.65.0.",
+    detectorLink: "Detektor-Pipeline",
+    learnLink: "Kennzeichnungen lernen",
+  },
+  ur: {
+    title: "ماڈلز اور ڈیٹا",
+    intro:
+      "اس سائٹ پر شائع شدہ دو تبدیل شدہ ڈیمو ماڈلز کا ماڈل کارڈ۔ ڈیمو ماڈلز کی آزاد پیمائش زیر التوا ہے۔ رپورٹ شدہ منصوبے کے نتائج تحقیق کے صفحے پر ہیں اور ان فائلوں کو بیان نہیں کرتے۔",
+    tabsLabel: "ماڈلز اور ڈیٹا کے حصے",
+    tabs: ["جائزہ", "لیبلز", "حدود", "براؤزر پیریٹی", "ورژنز"],
+    inScopeH: "دائرہ کار میں ماڈلز",
+    tableHeads: ["مرحلہ", "فائل (جیسے فراہم کی گئی)", "آؤٹ پٹ", "لیبل فائل"],
+    stage1Gate: "مرحلہ 1 — گیٹ",
+    stage2Health: "مرحلہ 2 — صحت",
+    classes2: "2 کلاسز",
+    classes4: "4 کلاسز",
+    headerP:
+      "ہیڈر معائنہ (صرف پڑھنے کے لیے، فائلیں غیر تبدیل شدہ) تصدیق کرتا ہے: Keras فارمیٹ، MobileNet طرز کا بیک بون، ان پٹ 224 ضرب 224 ضرب 3، اور آؤٹ پٹ تعداد لیبل فائلوں سے میل کھاتی ہے (2 اور 4)۔ ماڈلز کو کبھی دوبارہ تربیت نہیں دی جاتی، تبدیل نہیں کیا جاتا، یا بدلا نہیں جاتا۔ براؤزر کے لیے تبدیلی واحد اجازت یافتہ تبدیلی ہے، اور صرف پاس ہونے والی پیریٹی جانچ کے ساتھ۔",
+    publishedBefore:
+      "کوئی گنتی ماڈل فراہم نہیں کیا گیا۔ تبدیل شدہ مرحلہ 1 اور مرحلہ 2 ماڈلز اس ذخیرے میں",
+    publishedMid: "کے تحت شائع ہیں (ماڈل ورژن",
+    publishedAfter:
+      ")، پراجیکٹ لیڈ کے 9 دسمبر 2026 کے فیصلے سے۔ اصل",
+    publishedEnd: "فائلیں شائع نہیں کی جاتیں۔",
+    rightsLabel: "ماڈل حقوق کا نوٹس",
+    rights: "تمام حقوق محفوظ ہیں۔ کوئی لائسنس نہیں دیا جاتا۔ دوبارہ استعمال کے لیے ٹیم سے رابطہ کریں۔",
+    preprocessingH: "پری پروسیسنگ (ڈیمو)",
+    preprocessing: [
+      "RGB میں تبدیل کریں، درمیان سے مربع کاٹیں اور 224 ضرب 224 پر سائز بدلیں۔",
+      "سائز بدلنے کا طریقہ: Pillow کے عین مطابق ری سیمپلنگ — Pillow 10.4.0 ImageOps.fit فلوٹ کراپ باکس، پھر دو مرحلوں کی فکسڈ پوائنٹ Lanczos ری سیمپلنگ، ہر مرحلے کے بعد راؤنڈ اور 8 بٹ تک محدود کرنا۔",
+      "پکسل اقدار کو منفی 1 سے 1 کی حد پر اسکیل کریں (127.5 سے تقسیم کریں، 1 گھٹائیں)۔",
+      'مرحلہ 1 چلائیں۔ اگر لیبل "0" سے شروع ہو، تو اسی تیار کردہ تصویر پر مرحلہ 2 چلائیں۔',
+      "تقریباً 20 میگا پکسل سے بڑی تصاویر واضح پیغام کے ساتھ مسترد کر دی جاتی ہیں، فون کی میموری کی حفاظت کے لیے۔ تجزیہ ورکر میں چلتا ہے، ایک وقت میں ایک تصویر۔",
+    ],
+    preprocessingNote:
+      "رپورٹ مختلف تربیتی پری پروسیسنگ بیان کرتی ہے (تناسب برقرار رکھنے والی پیڈنگ کے ساتھ 0 سے 1 کی حد، §4.3)۔ وہ تفصیل ڈیمو پر لاگو نہیں ہوتی۔ اوپر کا انفرنس کوڈ ڈیمو کے لیے مستند ہے، اور پیریٹی جانچ اس کی جانچ کرتی ہے۔",
+    measuredH: "ناپی گئی کارکردگی",
+    measuredP:
+      "ڈیمو ماڈلز کی آزاد پیمائش زیر التوا ہے۔ ڈیمو ماڈلز کے لیے کوئی درستگی کا عدد شائع نہیں کیا جاتا۔",
+    parityBadge: "براؤزر پیریٹی پاس",
+    labelledBadge: "لیبل شدہ پیمائش زیر التوا",
+    whyP: "رپورٹ کے اعداد ان دو ماڈلز سے کیوں نہیں جوڑے جاتے:",
+    why: [
+      "رپورٹ کے ابواب 4، 5، 11، اور 12 مختلف میٹرک سیٹس دیتے ہیں جو ہر بیماری کی کلاس پر اختلاف کرتے ہیں۔",
+      "رپورٹ کی تین اقدار ادبی جائزے میں دیگر محققین کے نتائج کے طور پر بھی آتی ہیں۔ وہ اس سائٹ پر ہر جگہ روکی جاتی ہیں جب تک پراجیکٹ لیڈ تحریری طور پر تصدیق نہ کرے کہ ہر ایک اس منصوبے میں آزادانہ طور پر ناپی گئی تھی اور کس ٹیسٹ سیٹ پر۔",
+      "رپورٹ کا کوئی میٹرک نام کے ذریعے فراہم کردہ دو ماڈل فائلوں سے منسلک نہیں۔ رپورٹ ماڈل فائلوں، لیبل فائلوں، یا انفرنس کوڈ کا کبھی ذکر نہیں کرتی۔",
+      "باب 12 باب 5 کے اعداد کو مختلف کاموں کے لیے دوبارہ تفویض کرتا ہے، اور ایک باب پانچویں بیماری کی قسم کا ذکر کرتا ہے جس کا کبھی نام نہیں لیا جاتا۔",
+    ],
+    reportedBefore: "رپورٹ شدہ منصوبے کے نتائج عین ذرائع کے ساتھ",
+    researchLink: "تحقیق",
+    reportedAfter:
+      "کے صفحے پر شائع ہیں۔ وہ منصوبے کو جیسا رپورٹ کیا گیا بیان کرتے ہیں — ان دو فائلوں کو نہیں۔ رپورٹ کے کسی عدد کو اس طرح شائع کرنا جیسے وہ ان فائلوں کو بیان کرتا ہو، قارئین کو گمراہ کرے گا۔ صرف ناپے گئے اعداد، لیبل شدہ پیمائش اور مالک کی منظوری کے بعد۔",
+    trainingH: "تربیتی ڈیٹا جیسا رپورٹ میں بیان کیا گیا",
+    trainingP:
+      "فی ماڈل، سیکشن حوالوں کے ساتھ۔ یہ رپورٹ کے ڈیٹا سیٹس کو بیان کرتے ہیں۔ وہ فراہم کردہ فائلوں کے لیے تربیتی ڈیٹا کے طور پر تصدیق شدہ نہیں ہیں۔",
+    training: [
+      "بائنری کلاسیفائر: 50,000 سے زیادہ تصاویر (35,000 مکھیوں کی تصاویر، 15,000 دیگر)، تربیت اور جانچ کے لیے تقسیم، آگمینٹیشن کے ساتھ (§4.4)۔",
+      "YOLO پر مبنی مکھیوں کی گنتی (تحقیق): 10,000 دستی طور پر تشریح شدہ چھتے کی تصاویر 20,000 سے زیادہ مکھیوں کے باکسز کے ساتھ (§4.6)۔ یہاں کوئی گنتی ماڈل فراہم نہیں کیا جاتا۔",
+      "باب 11 میں بیماری کی جانچ کا سیٹ: چار لیبلز میں 5,000 سے زیادہ لیبل شدہ تصاویر، جس کا ایک حصہ جانچ کے لیے الگ رکھا گیا (§11.4.1)۔",
+    ],
+    trainingSources:
+      "رپورٹ میں نامزد ذرائع (باب 9): عوامی ڈیٹا سیٹس، ویب سے جمع کردہ مواد، اور نامعلوم چھتوں کی جگہوں سے فیلڈ تصاویر اور ویڈیوز۔ کوئی ڈیٹا سیٹ نام، لنکس، یا لائسنس نہیں دیے گئے۔ لائسنس اور رضامندی اس لیے نامعلوم کے طور پر درج ہیں۔ یہاں کوئی تربیتی تصاویر دوبارہ شائع نہیں کی جاتیں۔",
+    labelsH: "لیبلز (عین)",
+    stage1Word: "مرحلہ 1",
+    stage2Word: "مرحلہ 2",
+    stage1Names: ["شہد کی مکھی یا چھتا", "شہد کی مکھی یا چھتا نہیں"] as (string | null)[],
+    stage2Names: [
+      "صحت مند",
+      "پروں کی خرابی کا وائرس (DWV)",
+      "وروا مائٹ کا حملہ",
+      "چاک بروڈ",
+    ] as (string | null)[],
+    gateP:
+      'مرحلہ 2 صرف اس وقت چلتا ہے جب مرحلہ 1 کا لیبل "0" سے شروع ہو۔ یہ گیٹ کام کرنے والے انفرنس کوڈ سے آتا ہے، رپورٹ سے نہیں۔',
+    limitsH: "مطلوبہ استعمال اور حدود",
+    limits: [
+      "مرحلہ 1 کچھ ایسی تصاویر قبول کر سکتا ہے جو شہد کی مکھی کی تصاویر نہیں ہیں، زیادہ اعتماد کے ساتھ۔ یہ 32 تصاویر کی غیر رسمی جانچ میں دیکھا گیا؛ یہ ناپی گئی غلطی کی شرح نہیں ہے۔",
+      "مرحلہ 2 میں ”مندرجہ بالا میں سے کوئی نہیں“ کا اختیار نہیں ہے، اس لیے مرحلہ 1 پاس کرنے والی ہر تصویر کو چار لیبلز میں سے ایک ملتا ہے۔",
+      "مرحلہ 1 چھتے، لاروا یا مائٹس کی قریبی تصاویر مسترد کر سکتا ہے جن میں مکھیاں نظر نہ آئیں۔",
+      "مطلوبہ استعمال: مکھی پالنے والوں اور معائنہ کاروں کے لیے فیصلے میں مدد، قریبی، اچھی روشنی والی تصاویر سے۔ تشخیص نہیں۔",
+      "صرف بصری جانچ بغیر ظاہری علامت کے اندرونی بیماری کو نہیں پہچان سکتی (رپورٹ §6.3.1)۔",
+      "خراب تصاویر (دھندلاپن، اندھیرا، فاصلہ) ناقابل اعتماد نتائج دیتی ہیں۔ رپورٹ کی اپنی جانچیں باریک اور ابتدائی مرحلے کے معاملات پر سب سے کمزور تھیں (§11.8)۔",
+      "رپورٹ میں جانچ بنیادی طور پر کنٹرول شدہ ماحول میں رہی (§6.5.1)۔ موسموں، علاقوں، اور مکھیوں کی اقسام میں رویہ یہاں ثابت نہیں ہے۔",
+      "دائرہ کار سے باہر: نوزیما، فاؤل بروڈ، ملکہ کی حیثیت، کالونی کی طاقت، اور علاج کا کوئی مشورہ۔",
+    ],
+    parityH: "تبدیلی اور براؤزر پیریٹی جانچ",
+    parity: [
+      "براؤزر پیریٹی جانچ: 32 غیر لیبل شدہ تصاویر۔ مرحلہ 1 اتفاق 32/32؛ مرحلہ 2 اتفاق 32/32؛ گیٹ اتفاق 32/32؛ زیادہ سے زیادہ امکانی فرق 0.00000289؛ Chromium میں تمام 32 تصاویر پر پکسل فرق 0۔",
+      "آزمائے گئے براؤزرز: Chromium، Firefox اور WebKit نے نجی ہارڈننگ ورک فلو میں 32 تصاویر کے سیٹ پر پیریٹی پاس کی، Pillow کے عین مطابق پری پروسیسنگ اور بغیر گیٹ اختلاف کے۔",
+      "پیریٹی صرف بیک اینڈ اتفاق ہے، درستگی نہیں۔ ناپی گئی درستگی کے لیے ٹیم یا ماہرین سے لیبل شدہ سیٹ ابھی بھی درکار ہے۔",
+      "کسی بھی دوبارہ تبدیلی یا نئے ماڈل ورژن کو لائیو ہونے سے پہلے تازہ پیریٹی رن درکار ہے۔",
+    ],
+    versionsH: "ورژنز",
+    versionBefore: "ماڈل ورژن:",
+    stage1Sha: "مرحلہ 1 ماخذ SHA-256:",
+    stage2Sha: "مرحلہ 2 ماخذ SHA-256:",
+    conversion:
+      "تبدیلی کا راستہ: Keras سے TensorFlow.js۔ استعمال شدہ ورژنز: Python 3.10، TensorFlow 2.15.1، tf-keras 2.15.1، tensorflowjs 4.17.0، Pillow 10.4.0، NumPy 1.26.4، Node v22.23.4، Playwright 1.65.0۔",
+    detectorLink: "ڈیٹیکٹر پائپ لائن",
+    learnLink: "لیبلز سیکھیں",
+  },
+};
+const t = copy[lang] ?? copy.en;
+const tabIds = ["overview", "labels", "limitations", "parity", "versions"];
 ---
-  <PageHeader
-    title="Models & data"
-    intro="Model card for the two converted demo models published on this site. Independent measurement of the demo models is pending. Reported project results live on the Research page and do not describe these files."
-  />
+  <PageHeader title={t.title} intro={t.intro} />
   <div class="container">
     <Tabs
       id="models-tabs"
-      label="Models and data sections"
-      tabs={[
-        { id: "overview", label: "Overview" },
-        { id: "labels", label: "Labels" },
-        { id: "limitations", label: "Limitations" },
-        { id: "parity", label: "Browser parity" },
-        { id: "versions", label: "Versions" },
-      ]}
+      label={t.tabsLabel}
+      tabs={tabIds.map((id, i) => ({ id, label: t.tabs[i] }))}
     >
       <div class="tab-panel" data-tab-panel="overview" role="tabpanel" id="models-tabs-panel-overview">
-        <h2>Overview</h2>
-          <h3>Models in scope</h3>
+        <h2>{t.tabs[0]}</h2>
+          <h3>{t.inScopeH}</h3>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Stage</th><th>File (as supplied)</th><th>Output</th><th>Labels file</th></tr></thead>
+              <thead><tr>{t.tableHeads.map((head) => <th>{head}</th>)}</tr></thead>
               <tbody>
                 <tr>
-                  <td>Stage 1 — gate</td>
+                  <td>{t.stage1Gate}</td>
                   <td><code>keras_model.h5</code></td>
-                  <td>2 classes</td>
+                  <td>{t.classes2}</td>
                   <td><code>labels.txt</code></td>
                 </tr>
                 <tr>
-                  <td>Stage 2 — health</td>
+                  <td>{t.stage2Health}</td>
                   <td><code>keras_model (1).h5</code></td>
-                  <td>4 classes</td>
+                  <td>{t.classes4}</td>
                   <td><code>labels (1).txt.txt</code></td>
                 </tr>
               </tbody>
             </table>
           </div>
+          <p>{t.headerP}</p>
           <p>
-            Header inspection (read-only, files unmodified) confirms: Keras format, a MobileNet-style
-            backbone, input 224 by 224 by 3, and output counts matching the labels files (2 and 4). The
-            models are never retrained, modified, or replaced. Conversion for the browser is the only
-            permitted change, and only with a passing parity test.
+            {t.publishedBefore} <code>apps/web/public/models/</code> {t.publishedMid}
+            <code>1.0.0-converted</code>{t.publishedAfter} <code>.h5</code> {t.publishedEnd}
           </p>
-          <p>
-            No counting model was supplied. The converted Stage 1 and Stage 2 models are published in
-            this repository under <code>apps/web/public/models/</code> (model version
-            <code>1.0.0-converted</code>) by the project lead's decision on 9 December 2026. The original
-            <code>.h5</code> files are not published.
-          </p>
-          <div class="notice" aria-label="Model rights notice">
-            <p><strong>All rights reserved. No licence is granted. Contact the team for reuse.</strong></p>
+          <div class="notice" aria-label={t.rightsLabel}>
+            <p><strong>{t.rights}</strong></p>
           </div>
 
-          <h3>Preprocessing (demo)</h3>
+          <h3>{t.preprocessingH}</h3>
           <ul>
-            <li>Convert to RGB, centre-crop to a square and resize to 224 by 224.</li>
-            <li>Resize method: Pillow-exact resampling — Pillow 10.4.0 <code>ImageOps.fit</code> float crop box, then the two-pass fixed-point Lanczos resample, with round and clip to 8-bit after each pass.</li>
-            <li>Scale pixel values to the range minus 1 to 1 (divide by 127.5, subtract 1).</li>
-            <li>Run Stage 1. If the label starts with "0", run Stage 2 on the same prepared image.</li>
-            <li>Photos over about 20 megapixels are refused with a clear message, to protect phone memory. Analysis runs in a worker, one image at a time.</li>
+            {t.preprocessing.map((item) => <li>{item}</li>)}
           </ul>
-          <p class="small muted">
-            The report describes different training preprocessing (a 0 to 1 range with aspect-preserving
-            padding, §4.3). That description does not apply to the demo. The inference code above is
-            authoritative for the demo, and the parity test checks it.
-          </p>
+          <p class="small muted">{t.preprocessingNote}</p>
 
-          <h3>Measured performance</h3>
-          <p><strong>Independent measurement of the demo models is pending.</strong> No accuracy figure is published for the demo models.</p>
-          <p><StatusBadge kind="planned" label="Browser parity passed" /> <StatusBadge kind="pending" label="Labelled measurement pending" /></p>
-          <p>Why report figures are not attached to these two models:</p>
+          <h3>{t.measuredH}</h3>
+          <p><strong>{t.measuredP}</strong></p>
+          <p><StatusBadge kind="planned" label={t.parityBadge} /> <StatusBadge kind="pending" label={t.labelledBadge} /></p>
+          <p>{t.whyP}</p>
           <ul>
-            <li>The report's Chapters 4, 5, 11, and 12 give different metric sets that disagree on every disease class.</li>
-            <li>Three report values also appear in the literature review as other researchers' results. They are withheld everywhere on this site until the project lead confirms in writing that each was independently measured in this project and on which test set.</li>
-            <li>No report metric is tied to the two supplied model files by name. The report never mentions the model files, the labels files, or the inference code.</li>
-            <li>Chapter 12 reassigns Chapter 5 numbers to different tasks, and one chapter mentions a fifth disease category that is never named.</li>
+            {t.why.map((item) => <li>{item}</li>)}
           </ul>
           <p>
-            Reported project results are published, with exact sources, on the
-            <a href={lh("/research")}>Research</a> page. They describe the project as reported — not
-            these two files. Publishing any report figure as if it described these files would mislead
-            readers. Measured figures only, after a labelled measurement run and owner approval.
+            {t.reportedBefore}
+            <a href={lh("/research")}>{t.researchLink}</a> {t.reportedAfter}
           </p>
 
-          <h3>Training data as described in the report</h3>
-          <p>Per model, with section citations. These describe the report's datasets. They are not verified as the training data for the supplied files.</p>
+          <h3>{t.trainingH}</h3>
+          <p>{t.trainingP}</p>
           <ul>
-            <li>Binary classifier: over 50,000 images (35,000 bee images, 15,000 others), split for training and checking, with augmentation (§4.4).</li>
-            <li>YOLO-based bee counting (research): 10,000 manually annotated hive images with over 20,000 bee boxes (§4.6). No counting model is supplied here.</li>
-            <li>Disease testing set in Chapter 11: over 5,000 labelled images across the four labels, with part held out for testing (§11.4.1).</li>
+            {t.training.map((item) => <li>{item}</li>)}
           </ul>
-          <p>
-            Sources named in the report (Chapter 9): public datasets, web-collected material, and field
-            photos and videos from unnamed apiaries. No dataset names, links, or licences are given.
-            Licences and consent are therefore recorded as unknown. No training images are republished
-            here.
-          </p>
+          <p>{t.trainingSources}</p>
 
       </div>
       <div class="tab-panel" data-tab-panel="labels" role="tabpanel" id="models-tabs-panel-labels">
-        <h2>Labels (exact)</h2>
-          <p>Stage 1: <code>0 Honey Bee or Beehive</code>; <code>1 Not Honey Bee or Not Beehive</code>.</p>
+        <h2>{t.labelsH}</h2>
           <p>
-            Stage 2: <code>0 Healthy Honey Bee or Healthy Beehive</code>;
-            <code>1 Deformed Wing Virus (DWV)</code>;
-            <code>2 Varroa Mite Infestation</code>;
-            <code>3 Chalkbrood Disease</code>.
+            {t.stage1Word}:{" "}
+            {rawStage1.map((raw, i) => (
+              <>
+                {t.stage1Names[i] && <>{t.stage1Names[i]}<br /></>}
+                <code>{raw}</code>
+                {i < rawStage1.length - 1 && <><br /></>}
+              </>
+            ))}
           </p>
-          <p>Stage 2 runs only when the Stage 1 label starts with "0". This gate comes from the working inference code, not from the report.</p>
+          <p>
+            {t.stage2Word}:{" "}
+            {rawStage2.map((raw, i) => (
+              <>
+                {t.stage2Names[i] && <>{t.stage2Names[i]}<br /></>}
+                <code>{raw}</code>
+                {i < rawStage2.length - 1 && <><br /></>}
+              </>
+            ))}
+          </p>
+          <p>{t.gateP}</p>
 
       </div>
       <div class="tab-panel" data-tab-panel="limitations" role="tabpanel" id="models-tabs-panel-limitations">
-        <h2>Intended use and limits</h2>
+        <h2>{t.limitsH}</h2>
           <ul>
-            <li>Stage 1 can accept some images that are not honeybee images, with high confidence. This was observed in an informal 32-image check; it is not a measured error rate.</li>
-            <li>Stage 2 has no “none of the above” option, so every image that passes Stage 1 receives one of the four labels.</li>
-            <li>Stage 1 may reject close-ups of comb, larvae or mites that do not show bees.</li>
-            <li>Intended use: decision support for beekeepers and inspectors, from close, well-lit photos. Not a diagnosis.</li>
-            <li>Visual-only checking cannot spot internal disease with no visible sign (report §6.3.1).</li>
-            <li>Poor photos (blur, darkness, distance) give unreliable results. The report's own checks were weakest on subtle and early-stage cases (§11.8).</li>
-            <li>Testing in the report stayed mainly in controlled settings (§6.5.1). Behaviour across seasons, regions, and bee species is not established here.</li>
-            <li>Out of scope: Nosema, foulbrood, queen status, colony strength, and any treatment advice.</li>
+            {t.limits.map((item) => <li>{item}</li>)}
           </ul>
 
       </div>
       <div class="tab-panel" data-tab-panel="parity" role="tabpanel" id="models-tabs-panel-parity">
-        <h2>Conversion and browser parity check</h2>
+        <h2>{t.parityH}</h2>
         <ul>
-          <li>Browser parity check: 32 unlabelled images. Stage 1 agreement 32/32; Stage 2 agreement 32/32; gate agreement 32/32; maximum probability difference 0.00000289; pixel difference 0 on all 32 images in Chromium.</li>
-          <li>Tested browsers: Chromium, Firefox and WebKit parity passed on the 32-image set in the private hardening workflow, with Pillow-exact preprocessing and no gate mismatches.</li>
-          <li>Parity is backend agreement only, not accuracy. A labelled set from the team or experts is still needed for measured accuracy.</li>
-          <li>Any re-conversion or new model version needs a fresh parity run before it goes live.</li>
+          {t.parity.map((item) => <li>{item}</li>)}
         </ul>
       </div>
       <div class="tab-panel" data-tab-panel="versions" role="tabpanel" id="models-tabs-panel-versions">
-        <h2>Versions</h2>
+        <h2>{t.versionsH}</h2>
         <ul>
-          <li>Model version: <code>1.0.0-converted</code>. Stage 1 source SHA-256: <code>4f112bbeca0102b13954d26b0c0ca525154a70fb1752dbdd012201d76370e2bc</code>. Stage 2 source SHA-256: <code>b0e75a17983bdc8df74b4d854dd8c619ce1835c25627aaf6ce6d434e768fc0f4</code>.</li>
-          <li>Conversion route: Keras to TensorFlow.js. Versions used: Python 3.10, TensorFlow 2.15.1, tf-keras 2.15.1, tensorflowjs 4.17.0, Pillow 10.4.0, NumPy 1.26.4, Node v22.23.4, Playwright 1.65.0.</li>
+          <li>{t.versionBefore} <code>1.0.0-converted</code>. {t.stage1Sha} <code>4f112bbeca0102b13954d26b0c0ca525154a70fb1752dbdd012201d76370e2bc</code>. {t.stage2Sha} <code>b0e75a17983bdc8df74b4d854dd8c619ce1835c25627aaf6ce6d434e768fc0f4</code>.</li>
+          <li>{t.conversion}</li>
         </ul>
       </div>
     </Tabs>
-    <p><a href={lh("/detector")}>Detector pipeline</a> · <a href={lh("/learn")}>Learn the labels</a></p>
+    <p><a href={lh("/detector")}>{t.detectorLink}</a> · <a href={lh("/learn")}>{t.learnLink}</a></p>
   </div>

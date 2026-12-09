@@ -2,45 +2,74 @@
 import PageHeader from "../PageHeader.astro";
 import StatusBadge from "../StatusBadge.astro";
 import Card from "../ui/Card.astro";
-import { awards } from "../../data/awards";
+import { getAwards } from "../../data/awards";
 import type { LangCode } from "../../site.config";
 
-// DE/UR routes reuse this component; the lang prop is accepted for parity
-// with the other page components. Award copy is not localised yet.
 const { lang = "en" } = Astro.props as { lang?: LangCode };
-void lang;
+const awards = getAwards(lang);
+
+const copy = {
+  en: {
+    title: "Awards",
+    intro: "Team placings are shown as statements by the project team, never as verified facts. Organiser-confirmed event facts are shown separately, with links, so the two are never mixed.",
+    certificate: "Certificate to be added",
+    organiser: "Organiser:",
+    date: "Date:",
+    organiserPublishes: "What the organiser publishes",
+    organiserPage: "Organiser page (external link)",
+    teamClaim: "Team claim",
+    footer: "Award claims above are statements by the project team. Certificates are to be added.",
+  },
+  de: {
+    title: "Auszeichnungen",
+    intro: "Platzierungen des Teams werden als Aussagen des Projektteams gezeigt, niemals als geprüfte Fakten. Vom Veranstalter bestätigte Veranstaltungsfakten werden getrennt und mit Links gezeigt, damit beides niemals vermischt wird.",
+    certificate: "Urkunde wird noch ergänzt",
+    organiser: "Veranstalter:",
+    date: "Datum:",
+    organiserPublishes: "Was der Veranstalter veröffentlicht",
+    organiserPage: "Veranstalterseite (externer Link)",
+    teamClaim: "Angabe des Teams",
+    footer: "Die oben genannten Auszeichnungsangaben sind Aussagen des Projektteams. Urkunden werden noch ergänzt.",
+  },
+  ur: {
+    title: "ایوارڈز",
+    intro: "ٹیم کی پوزیشنیں منصوبے کی ٹیم کے بیانات کے طور پر دکھائی جاتی ہیں، کبھی تصدیق شدہ حقائق کے طور پر نہیں۔ منتظم کی تصدیق شدہ تقریب کی معلومات الگ اور لنکس کے ساتھ دکھائی جاتی ہیں، تاکہ دونوں کبھی آپس میں نہ ملیں۔",
+    certificate: "سرٹیفکیٹ بعد میں شامل کیا جائے گا",
+    organiser: "منتظم:",
+    date: "تاریخ:",
+    organiserPublishes: "منتظم کیا شائع کرتا ہے",
+    organiserPage: "منتظم کا صفحہ (بیرونی لنک)",
+    teamClaim: "ٹیم کا دعویٰ",
+    footer: "اوپر دیے گئے ایوارڈز کے دعوے منصوبے کی ٹیم کے بیانات ہیں۔ سرٹیفکیٹس بعد میں شامل کیے جائیں گے۔",
+  },
+}[lang];
 ---
-  <PageHeader
-    title="Awards"
-    intro="Team placings are shown as statements by the project team, never as verified facts. Organiser-confirmed event facts are shown separately, with links, so the two are never mixed."
-  >
-    <p><StatusBadge kind="pending" label="Certificate to be added" /></p>
+  <PageHeader title={copy.title} intro={copy.intro}>
+    <p><StatusBadge kind="pending" label={copy.certificate} /></p>
   </PageHeader>
   <div class="container">
     <div class="award-list">
       {awards.map((award) => (
         <Card class="award-card">
           <h2>{award.event}</h2>
-          <p class="award-meta"><strong>Organiser:</strong> {award.organiser}</p>
-          <p class="award-meta"><strong>Date:</strong> {award.eventDate}</p>
+          <p class="award-meta"><strong>{copy.organiser}</strong> {award.organiser}</p>
+          <p class="award-meta"><strong>{copy.date}</strong> {award.eventDate}</p>
           <div class="award-organiser">
-            <h3>What the organiser publishes</h3>
+            <h3>{copy.organiserPublishes}</h3>
             <p>{award.organiserFacts}</p>
             <p>
-              <a href={award.organiserUrl} rel="noopener">Organiser page (external link)</a>
+              <a href={award.organiserUrl} rel="noopener">{copy.organiserPage}</a>
             </p>
           </div>
           <div class="award-claim">
-            <h3>Team claim</h3>
+            <h3>{copy.teamClaim}</h3>
             <p>
-              {award.teamClaim} <StatusBadge kind="pending" label="Certificate to be added" />
+              {award.teamClaim} <StatusBadge kind="pending" label={copy.certificate} />
             </p>
           </div>
         </Card>
       ))}
     </div>
 
-    <p class="muted small">
-      Award claims above are statements by the project team. Certificates are to be added.
-    </p>
+    <p class="muted small">{copy.footer}</p>
   </div>

@@ -8,259 +8,479 @@ import { localizePath } from "../../i18n/index";
 
 const { lang = "en" } = Astro.props as { lang?: LangCode };
 const lh = (path: string) => localizePath(path, lang);
+
+/** Source URLs for the cited-figures table, shared across languages. */
+const statUrls = [
+  "https://files.ipbes.net/ipbes-web-prod-public-files/spm_deliverable_3a_pollination_20170222.pdf",
+  "https://files.ipbes.net/ipbes-web-prod-public-files/spm_deliverable_3a_pollination_20170222.pdf",
+  "https://files.ipbes.net/ipbes-web-prod-public-files/spm_deliverable_3a_pollination_20170222.pdf",
+  "https://files.ipbes.net/ipbes-web-prod-public-files/spm_deliverable_3a_pollination_20170222.pdf",
+  "https://files.ipbes.net/ipbes-web-prod-public-files/spm_deliverable_3a_pollination_20170222.pdf",
+  "https://files.ipbes.net/ipbes-web-prod-public-files/spm_deliverable_3a_pollination_20170222.pdf",
+  "https://doi.org/10.1080/00218839.2019.1615661",
+  "https://strathprints.strath.ac.uk/64589/1/Brodschneider_etal_JAR_2018_Multi_country_loss_rates_of_honey_bee_colonies_during_winter.pdf",
+  "https://apiaryinspectors.org/US-beekeeping-survey-24-25/",
+];
+
+/**
+ * Page-body copy, dictionary-driven (D3). DE formal "Sie", UR Western digits.
+ * DE/UR are drafts under the existing needsReview behaviour (unchanged).
+ * Numbers, dates, names and source labels keep their substance exactly.
+ */
+const copy = {
+  en: {
+    title: "The project",
+    intro:
+      "AI-Driven Honeybee and Beehive Health Monitoring System for Disease Detection and Population Analysis. A final-year project, BSc Computer Science, Department of Computer Science, Namal University, cohort 2021–2025.",
+    noteBefore:
+      "Most facts on this page come from the final-year project report, with the report section noted. The statistics section below cites its own sources. Where the report is silent, the page says so. Reported result figures are published with sources on the",
+    researchLink: "Research",
+    noteAfter: "page.",
+    tabsLabel: "Project sections",
+    tabs: ["Problem", "Approach", "Data", "Models", "Limits"],
+    imgAlt: "Beehives in an apiary",
+    figCaption: "Illustrative image. Beehives in an apiary. Credits:",
+    credits: "Image credits",
+    problemP:
+      "Honeybee decline threatens pollination and food security (Abstract; §1.1). The report argues that manual inspection is disruptive to colonies, slow, late in spotting disease, and hard to scale across many hives (§1.3). Inspectors also differ in experience, so results vary.",
+    objectivesH: "Objectives",
+    objectivesP: "The report sets out objectives, not achieved results (§1.4):",
+    objectives: [
+      "Non-invasive, image-based monitoring of bee health and population.",
+      "Flagging possible signs of Varroa mite infestation, Deformed Wing Virus (DWV), and Chalkbrood Disease from photos.",
+      "A simple interface usable on standard mobile devices, with no hardware installed in the hive.",
+      "Fast, low-cost checks that a beekeeper can run in the field.",
+    ],
+    targetsBefore:
+      "The report also lists numeric targets for detection quality, counting error, false alarms, availability, and daily volume (§1.4, Table 1.1). Those targets are not published as numbers on this site, because targets are not results. Reported results are published with sources on the",
+    targetsMid: "page, and the demo models themselves are unmeasured. See",
+    modelsDataLink: "Models & data",
+    sources: "Sources",
+    whyH: "Why pollination matters — cited figures",
+    whyP:
+      "These figures come from the sources named, not from the project report. Each figure states what it measures. All sources accessed 12 Nov 2026.",
+    statHeads: ["Figure", "What it measures", "Source"],
+    stats: [
+      ["More than three quarters of the leading types of global food crops rely to some extent on animal pollination.", "Crop types (count), for yield and/or quality — dependence ranges from slight to essential.", "IPBES (2016), Key Message 2"],
+      ["Pollinator-dependent crops contribute 35% of global crop production volume.", "Production volume, not the count of crop types.", "IPBES (2016), Key Message 2"],
+      ["5–8% of current global crop production, worth US$235–577 billion a year (2015 US$), is directly attributable to animal pollination.", "The production that would be lost without pollinators; the market value of added production, not the cost of replacing pollination.", "IPBES (2016), Key Message 3"],
+      ["Nearly 90% of wild flowering plant species depend at least in part on animal pollination.", "Wild plants, not crops.", "IPBES (2016), Key Message 1"],
+      ["Production volume of pollinator-dependent crops rose 300% over five decades.", "Volume growth to about 2016, making livelihoods more dependent on pollination.", "IPBES (2016), Key Message 13"],
+      ["No global Red List assessment exists for insect pollinators. In Europe, 9% of bee species are threatened and populations are declining for 37% (57% data-deficient).", "A data gap, plus a European-scale assessment only — not a global rate.", "IPBES (2016), Key Message 12"],
+      ["16.4% of colonies lost over winter 2017/18 (95% CI 16.1–16.6%), ranging from 2.0% to 32.8% between countries.", "36 countries (33 European), 25,363 beekeepers, 544,879 colonies; queen problems, dead colonies, and natural disaster combined.", "Gray et al. (2019), COLOSS survey"],
+      ["20.9% winter loss in 2016/17 (95% CI 20.6–21.3%).", "30 countries, 14,813 beekeepers, 425,762 colonies. The country group differs slightly from 2017/18.", "Brodschneider et al. (2018), COLOSS survey"],
+      ["55.6% annual loss and 40.2% winter loss in the USA, 2024–25 (preliminary).", "2,453 beekeepers, 219,097 colonies; the highest losses since tracking began. Preliminary analysis, not yet peer-reviewed.", "Giacobino et al., AIA survey"],
+    ],
+    lossP1:
+      "Loss rates are mortality rates, not changes in total colony numbers: beekeepers replace lost colonies during the year. The European and US surveys use different methods and coverage, so their figures are not directly comparable.",
+    lossP2:
+      "No colony-loss rate for Pakistan from an authoritative source was found, and no global colony-loss rate exists in these sources. None is shown.",
+    methodH: "Method",
+    methodP: "The report describes a three-part framework (§4.1):",
+    methodSteps: [
+      ["Primary classification", "is the image a bee or beehive image?"],
+      ["Health assessment", "which of the three diseases, if any, is visible?"],
+      ["Population analysis", "how many bees are in the image?"],
+    ],
+    prepBefore:
+      "Image preparation in the report includes quality checks, enhancement, and standardisation to fixed input sizes (§4.3). Input guidance in the report covers common photo formats, a minimum size, and capture in natural daylight at close range (Table 4.1). The demo's own preprocessing follows the working inference code, not the report's training description; the two differ, and the parity test is the check that settles the demo behaviour. See",
+    pipelineBefore:
+      "The report's pipeline runs identification, disease checking, and counting as parallel paths and combines the results (§4.7). The website detector does not copy that flow: it uses a strict two-stage gate from the inference code, where Stage 2 runs only after Stage 1 passes. See",
+    detectorLink: "Detector",
+    prototypeH: "Prototype described in the report",
+    prototypeP:
+      "The report describes both a cloud-style design (Chapter 7) and a localhost prototype with no cloud services (Chapter 11). This website is a new static build and is neither of those. It reuses the report's facts and the two supplied models only. A mobile app is described in the report's future work (Chapter 13) as planned; no app is linked or offered here.",
+    dataP1Before:
+      "The report describes three data sources (§9.1): public datasets, web-collected material, and field photos and videos from apiaries. No dataset names, links, or licences are given, and no apiary is named. Dataset sizes are stated per model in Chapters 4 and 11 and do not reconcile into one total; they are described per model on the",
+    dataP1After:
+      "page, with section citations, and are not presented as verified training data for the two supplied model files.",
+    dataP2Before:
+      "Training and test images are not republished on this site. Licences and consent for the collected images are unknown. See",
+    modelsH: "Models in the report — and in the demo",
+    modelsP: "Keep these apart. The report describes more than the demo contains:",
+    modelHeads: ["Model / approach", "Role in the report", "In the website demo?"],
+    modelRows: [
+      ["MobileNet (binary)", "Bee vs non-bee classification (§4.4).", "Yes — Stage 1 of the two supplied models."],
+      ["MobileNet (four classes)", "Health classification: Healthy, Varroa, Deformed Wing Disease, Chalkbrood (§4.5).", "Yes — Stage 2 of the two supplied models. Labels as in the labels files."],
+      ["YOLO-based bee counting (research)", "Population counting from hive images (§4.6).", "No. No counting model was supplied. Planned work only; see Roadmap."],
+      ["ResNet", "Literature review and one baseline comparison row (Table 5.4).", "No. Baseline and literature only."],
+      ["CNN (general)", "Mainly literature review; one behaviour-monitoring path is mentioned.", "No. Literature only."],
+    ],
+    modelsNote:
+      "No counting-model version number is shown anywhere on this site, per the project lead's decision. The counting work is described only as YOLO-based bee counting (research).",
+    limitsH: "Limits, in the report's own terms",
+    limits: [
+      "Visual-only checking misses early or internal disease with no visible sign (§6.3.1).",
+      "Testing stayed mainly in laboratory and controlled settings. Performance in working apiaries over full seasons was largely untested (§6.3.3, §6.5.1).",
+      "The report's final testing verdict is prototype: suitable for demonstration and limited trials with beekeepers who understand its prototype nature (§11.10.3).",
+    ],
+    limitLastBefore:
+      "Small expert checks in the report gave mixed agreement, weakest on subtle and early-stage cases (§11.8). The reported figures are published with sources on the",
+    limitLastAfter: "page.",
+    placeholder: "journey video and project photos, with rights and permissions confirmed",
+    allSources: "All sources",
+    srcReport:
+      "Final-year project report (129 pages), Chapters 1, 4, 6, 7, 9, 11, and 13. The report PDF itself is not published on this site.",
+    srcResearchLink: "Research summary",
+    srcAnd: "and",
+    srcModelCard: "model card",
+    srcIpbes:
+      "IPBES (2016), Summary for Policymakers of the assessment report on pollinators, pollination and food production.",
+    srcGray: "Gray et al. (2019), COLOSS winter 2017/18 loss rates.",
+    srcBrod: "Brodschneider et al. (2018), COLOSS winter 2016/17 loss rates.",
+    srcGiac:
+      "Giacobino et al., preliminary results from the 2024–2025 US Beekeeping Survey.",
+    accessed: "Accessed 12 Nov 2026.",
+  },
+  de: {
+    title: "Das Projekt",
+    intro:
+      "AI-Driven Honeybee and Beehive Health Monitoring System for Disease Detection and Population Analysis. Ein Abschlussprojekt, BSc Computer Science, Department of Computer Science, Namal University, Jahrgang 2021–2025.",
+    noteBefore:
+      "Die meisten Fakten auf dieser Seite stammen aus dem Bericht zum Abschlussprojekt, mit Angabe des jeweiligen Berichtsabschnitts. Der Statistikabschnitt unten zitiert seine eigenen Quellen. Wo der Bericht schweigt, sagt die Seite dies. Berichtete Ergebniszahlen sind mit Quellen auf der Seite",
+    researchLink: "Forschung",
+    noteAfter: "veröffentlicht.",
+    tabsLabel: "Projektabschnitte",
+    tabs: ["Problem", "Vorgehen", "Daten", "Modelle", "Grenzen"],
+    imgAlt: "Bienenstöcke in einem Bienenstand",
+    figCaption: "Beispielbild. Bienenstöcke in einem Bienenstand. Nachweis:",
+    credits: "Bildnachweise",
+    problemP:
+      "Der Rückgang der Honigbienen bedroht Bestäubung und Ernährungssicherheit (Abstract; §1.1). Der Bericht argumentiert, dass manuelle Inspektion Völker stört, langsam ist, Krankheiten spät erkennt und sich nur schwer auf viele Beuten ausweiten lässt (§1.3). Inspektorinnen und Inspektoren unterscheiden sich außerdem in ihrer Erfahrung, daher fallen die Ergebnisse unterschiedlich aus.",
+    objectivesH: "Ziele",
+    objectivesP: "Der Bericht nennt Ziele, keine erreichten Ergebnisse (§1.4):",
+    objectives: [
+      "Nicht-invasive, bildbasierte Überwachung der Bienengesundheit und -population.",
+      "Mögliche Anzeichen von Varroa-Milbenbefall, Flügeldeformationsvirus (DWV) und Kalkbrut auf Fotos erkennen.",
+      "Eine einfache Oberfläche, die auf üblichen Mobilgeräten nutzbar ist, ohne in der Beute installierte Hardware.",
+      "Schnelle, kostengünstige Prüfungen, die Sie als Imkerin oder Imker im Feld durchführen können.",
+    ],
+    targetsBefore:
+      "Der Bericht nennt außerdem numerische Zielwerte für Erkennungsqualität, Zählfehler, Fehlalarme, Verfügbarkeit und tägliches Volumen (§1.4, Tabelle 1.1). Diese Zielwerte werden auf dieser Website nicht als Zahlen veröffentlicht, denn Zielwerte sind keine Ergebnisse. Berichtete Ergebnisse sind mit Quellen auf der Seite",
+    targetsMid:
+      "veröffentlicht, und die Demo-Modelle selbst sind nicht gemessen. Siehe",
+    modelsDataLink: "Modelle & Daten",
+    sources: "Quellen",
+    whyH: "Warum Bestäubung zählt — zitierte Zahlen",
+    whyP:
+      "Diese Zahlen stammen aus den genannten Quellen, nicht aus dem Projektbericht. Jede Zahl gibt an, was sie misst. Alle Quellen abgerufen am 12. Nov. 2026.",
+    statHeads: ["Zahl", "Was sie misst", "Quelle"],
+    stats: [
+      ["Mehr als drei Viertel der wichtigsten Arten globaler Nahrungspflanzen sind in gewissem Maß auf Tierbestäubung angewiesen.", "Pflanzenarten (Anzahl), für Ertrag und/oder Qualität — die Abhängigkeit reicht von gering bis essenziell.", "IPBES (2016), Kernaussage 2"],
+      ["Bestäuberabhängige Pflanzen tragen 35% des globalen Pflanzenproduktionsvolumens bei.", "Produktionsvolumen, nicht die Anzahl der Pflanzenarten.", "IPBES (2016), Kernaussage 2"],
+      ["5–8% der aktuellen globalen Pflanzenproduktion, im Wert von 235–577 Milliarden US$ pro Jahr (US$ von 2015), sind direkt der Tierbestäubung zuzuschreiben.", "Die Produktion, die ohne Bestäuber verloren ginge; der Marktwert der zusätzlichen Produktion, nicht die Kosten für den Ersatz der Bestäubung.", "IPBES (2016), Kernaussage 3"],
+      ["Nahezu 90% der wilden Blütenpflanzenarten sind mindestens teilweise auf Tierbestäubung angewiesen.", "Wildpflanzen, keine Nutzpflanzen.", "IPBES (2016), Kernaussage 1"],
+      ["Das Produktionsvolumen bestäuberabhängiger Pflanzen stieg über fünf Jahrzehnte um 300%.", "Volumenwachstum bis etwa 2016, wodurch Lebensgrundlagen stärker von Bestäubung abhängen.", "IPBES (2016), Kernaussage 13"],
+      ["Es gibt keine globale Rote-Liste-Bewertung für Insektenbestäuber. In Europa sind 9% der Bienenarten bedroht und die Populationen gehen bei 37% zurück (57% ohne ausreichende Daten).", "Eine Datenlücke sowie nur eine Bewertung auf europäischer Ebene — keine globale Rate.", "IPBES (2016), Kernaussage 12"],
+      ["16.4% der Völker gingen im Winter 2017/18 verloren (95% KI 16.1–16.6%), mit einer Spanne von 2.0% bis 32.8% zwischen den Ländern.", "36 Länder (33 europäische), 25,363 Imkerinnen und Imker, 544,879 Völker; Königinnenprobleme, tote Völker und Naturkatastrophen zusammen.", "Gray et al. (2019), COLOSS-Umfrage"],
+      ["20.9% Winterverlust 2016/17 (95% KI 20.6–21.3%).", "30 Länder, 14,813 Imkerinnen und Imker, 425,762 Völker. Die Ländergruppe unterscheidet sich leicht von 2017/18.", "Brodschneider et al. (2018), COLOSS-Umfrage"],
+      ["55.6% Jahresverlust und 40.2% Winterverlust in den USA, 2024–25 (vorläufig).", "2,453 Imkerinnen und Imker, 219,097 Völker; die höchsten Verluste seit Beginn der Erfassung. Vorläufige Analyse, noch nicht peer-reviewed.", "Giacobino et al., AIA-Umfrage"],
+    ],
+    lossP1:
+      "Verlustraten sind Sterblichkeitsraten, keine Veränderungen der Gesamtzahl der Völker: Imkerinnen und Imker ersetzen verlorene Völker im Laufe des Jahres. Die europäische und die US-Umfrage nutzen unterschiedliche Methoden und Abdeckungen, daher sind ihre Zahlen nicht direkt vergleichbar.",
+    lossP2:
+      "Es wurde keine Verlustrate für Pakistan aus einer maßgeblichen Quelle gefunden, und in diesen Quellen existiert keine globale Völkerverlustrate. Es wird keine gezeigt.",
+    methodH: "Methode",
+    methodP: "Der Bericht beschreibt einen dreiteiligen Rahmen (§4.1):",
+    methodSteps: [
+      ["Primäre Klassifizierung", "ist das Bild ein Bienen- oder Bienenstockbild?"],
+      ["Gesundheitsbewertung", "welche der drei Krankheiten ist, falls überhaupt, sichtbar?"],
+      ["Populationsanalyse", "wie viele Bienen sind auf dem Bild?"],
+    ],
+    prepBefore:
+      "Die Bildvorbereitung im Bericht umfasst Qualitätsprüfungen, Verbesserung und Standardisierung auf feste Eingabegrößen (§4.3). Die Eingabehinweise im Bericht decken übliche Fotoformate, eine Mindestgröße und Aufnahme bei natürlichem Tageslicht aus der Nähe ab (Tabelle 4.1). Die eigene Vorverarbeitung der Demo folgt dem funktionierenden Inferenzcode, nicht der Trainingsbeschreibung des Berichts; beide unterscheiden sich, und der Paritätstest ist die Prüfung, die das Verhalten der Demo festlegt. Siehe",
+    pipelineBefore:
+      "Die Pipeline des Berichts führt Identifizierung, Krankheitsprüfung und Zählung als parallele Pfade aus und kombiniert die Ergebnisse (§4.7). Der Detektor der Website kopiert diesen Ablauf nicht: Er nutzt eine strenge zweistufige Sperre aus dem Inferenzcode, bei der Stufe 2 nur nach Bestehen von Stufe 1 läuft. Siehe",
+    detectorLink: "Detektor",
+    prototypeH: "Im Bericht beschriebener Prototyp",
+    prototypeP:
+      "Der Bericht beschreibt sowohl ein cloudartiges Design (Kapitel 7) als auch einen Localhost-Prototyp ohne Cloud-Dienste (Kapitel 11). Diese Website ist ein neuer statischer Aufbau und keines von beiden. Sie verwendet nur die Fakten des Berichts und die zwei bereitgestellten Modelle wieder. Eine mobile App wird in der zukünftigen Arbeit des Berichts (Kapitel 13) als geplant beschrieben; hier wird keine App verlinkt oder angeboten.",
+    dataP1Before:
+      "Der Bericht beschreibt drei Datenquellen (§9.1): öffentliche Datensätze, aus dem Web gesammeltes Material sowie Feldfotos und -videos von Bienenständen. Es werden keine Datensatznamen, Links oder Lizenzen angegeben, und kein Bienenstand wird genannt. Die Datensatzgrößen sind je Modell in den Kapiteln 4 und 11 angegeben und lassen sich nicht zu einer Gesamtsumme zusammenführen; sie werden je Modell auf der Seite",
+    dataP1After:
+      "mit Abschnittsangaben beschrieben und nicht als geprüfte Trainingsdaten für die zwei bereitgestellten Modelldateien dargestellt.",
+    dataP2Before:
+      "Trainings- und Testbilder werden auf dieser Website nicht erneut veröffentlicht. Lizenzen und Einwilligungen für die gesammelten Bilder sind unbekannt. Siehe",
+    modelsH: "Modelle im Bericht — und in der Demo",
+    modelsP: "Halten Sie diese auseinander. Der Bericht beschreibt mehr, als die Demo enthält:",
+    modelHeads: ["Modell / Ansatz", "Rolle im Bericht", "In der Website-Demo?"],
+    modelRows: [
+      ["MobileNet (binär)", "Klassifizierung Biene vs. Nicht-Biene (§4.4).", "Ja — Stufe 1 der zwei bereitgestellten Modelle."],
+      ["MobileNet (vier Klassen)", "Gesundheitsklassifizierung: Gesund, Varroa, Flügeldeformationskrankheit, Kalkbrut (§4.5).", "Ja — Stufe 2 der zwei bereitgestellten Modelle. Kennzeichnungen wie in den Label-Dateien."],
+      ["YOLO-basierte Bienenzählung (Forschung)", "Populationszählung aus Beutenbildern (§4.6).", "Nein. Es wurde kein Zählmodell bereitgestellt. Nur geplante Arbeit; siehe Fahrplan."],
+      ["ResNet", "Literaturübersicht und eine Zeile zum Baseline-Vergleich (Tabelle 5.4).", "Nein. Nur Baseline und Literatur."],
+      ["CNN (allgemein)", "Hauptsächlich Literaturübersicht; ein Pfad zur Verhaltensüberwachung wird erwähnt.", "Nein. Nur Literatur."],
+    ],
+    modelsNote:
+      "Auf dieser Website wird nirgends eine Versionsnummer eines Zählmodells gezeigt, gemäß der Entscheidung der Projektleitung. Die Zählarbeit wird nur als YOLO-basierte Bienenzählung (Forschung) beschrieben.",
+    limitsH: "Grenzen, in den eigenen Worten des Berichts",
+    limits: [
+      "Rein visuelle Prüfung übersieht frühe oder innere Krankheiten ohne sichtbares Anzeichen (§6.3.1).",
+      "Die Tests blieben hauptsächlich im Labor und in kontrollierten Umgebungen. Die Leistung in arbeitenden Bienenständen über ganze Saisons war weitgehend ungetestet (§6.3.3, §6.5.1).",
+      "Das abschließende Testurteil des Berichts lautet Prototyp: geeignet für Demonstration und begrenzte Versuche mit Imkerinnen und Imkern, die seine Prototyp-Natur verstehen (§11.10.3).",
+    ],
+    limitLastBefore:
+      "Kleine Expertenprüfungen im Bericht ergaben gemischte Übereinstimmung, am schwächsten bei subtilen und frühen Fällen (§11.8). Die berichteten Zahlen sind mit Quellen auf der Seite",
+    limitLastAfter: "veröffentlicht.",
+    placeholder: "Verlaufsvideo und Projektfotos, mit bestätigten Rechten und Genehmigungen",
+    allSources: "Alle Quellen",
+    srcReport:
+      "Bericht zum Abschlussprojekt (129 Seiten), Kapitel 1, 4, 6, 7, 9, 11 und 13. Das PDF des Berichts selbst wird auf dieser Website nicht veröffentlicht.",
+    srcResearchLink: "Forschungsübersicht",
+    srcAnd: "und",
+    srcModelCard: "Modellkarte",
+    srcIpbes:
+      "IPBES (2016), Zusammenfassung für politische Entscheidungsträger des Bewertungsberichts über Bestäuber, Bestäubung und Nahrungsmittelproduktion.",
+    srcGray: "Gray et al. (2019), COLOSS-Verlustraten Winter 2017/18.",
+    srcBrod: "Brodschneider et al. (2018), COLOSS-Verlustraten Winter 2016/17.",
+    srcGiac:
+      "Giacobino et al., vorläufige Ergebnisse der US-amerikanischen Imkerei-Umfrage 2024–2025.",
+    accessed: "Abgerufen am 12. Nov. 2026.",
+  },
+  ur: {
+    title: "منصوبہ",
+    intro:
+      "AI-Driven Honeybee and Beehive Health Monitoring System for Disease Detection and Population Analysis۔ فائنل ایئر منصوبہ، BSc Computer Science، شعبہ کمپیوٹر سائنس، نمل یونیورسٹی، کوہورٹ 2021–2025۔",
+    noteBefore:
+      "اس صفحے کے بیشتر حقائق فائنل ایئر منصوبے کی رپورٹ سے ہیں، رپورٹ کے سیکشن کے ذکر کے ساتھ۔ نیچے اعداد و شمار کا حصہ اپنے ذرائع کا حوالہ دیتا ہے۔ جہاں رپورٹ خاموش ہے، صفحہ یہی کہتا ہے۔ رپورٹ شدہ نتائج کے اعداد ذرائع کے ساتھ",
+    researchLink: "تحقیق",
+    noteAfter: "کے صفحے پر شائع ہیں۔",
+    tabsLabel: "منصوبے کے حصے",
+    tabs: ["مسئلہ", "طریقہ کار", "ڈیٹا", "ماڈلز", "حدود"],
+    imgAlt: "چھتوں کی جگہ میں شہد کے چھتے",
+    figCaption: "مثالی تصویر۔ چھتوں کی جگہ میں شہد کے چھتے۔ کریڈٹ:",
+    credits: "تصویری کریڈٹ",
+    problemP:
+      "شہد کی مکھیوں کی کمی پولینیشن اور غذائی تحفظ کو خطرے میں ڈالتی ہے (خلاصہ؛ §1.1)۔ رپورٹ کا موقف ہے کہ دستی معائنہ کالونیوں کو پریشان کرتا ہے، سست ہے، بیماری کو دیر سے پہچانتا ہے، اور بہت سے چھتوں تک بڑھانا مشکل ہے (§1.3)۔ معائنہ کرنے والوں کا تجربہ بھی مختلف ہوتا ہے، اس لیے نتائج مختلف ہوتے ہیں۔",
+    objectivesH: "مقاصد",
+    objectivesP: "رپورٹ مقاصد بیان کرتی ہے، حاصل شدہ نتائج نہیں (§1.4):",
+    objectives: [
+      "مکھیوں کی صحت اور آبادی کی غیر مداخلتی، تصویر پر مبنی نگرانی۔",
+      "تصاویر سے وروا مائٹ کے حملے، پروں کی خرابی کے وائرس (DWV)، اور چاک بروڈ کی ممکنہ علامات کی نشاندہی۔",
+      "ایک سادہ انٹرفیس جو معیاری موبائل آلات پر استعمال ہو سکے، چھتے میں کوئی ہارڈویئر نصب کیے بغیر۔",
+      "تیز، کم لاگت جانچیں جو مکھی پالنے والا فیلڈ میں چلا سکے۔",
+    ],
+    targetsBefore:
+      "رپورٹ میں شناخت کے معیار، گنتی کی غلطی، جھوٹے الارم، دستیابی، اور روزانہ حجم کے عددی اہداف بھی درج ہیں (§1.4، جدول 1.1)۔ وہ اہداف اس سائٹ پر اعداد کے طور پر شائع نہیں کیے جاتے، کیونکہ اہداف نتائج نہیں ہوتے۔ رپورٹ شدہ نتائج ذرائع کے ساتھ",
+    targetsMid: "کے صفحے پر شائع ہیں، اور خود ڈیمو ماڈلز کی پیمائش نہیں ہوئی۔ دیکھیں",
+    modelsDataLink: "ماڈلز اور ڈیٹا",
+    sources: "ذرائع",
+    whyH: "پولینیشن کیوں اہم ہے — حوالہ شدہ اعداد",
+    whyP:
+      "یہ اعداد نامزد ذرائع سے ہیں، منصوبے کی رپورٹ سے نہیں۔ ہر عدد بتاتا ہے کہ وہ کیا ناپتا ہے۔ تمام ذرائع 12 نومبر 2026 کو دیکھے گئے۔",
+    statHeads: ["عدد", "یہ کیا ناپتا ہے", "ماخذ"],
+    stats: [
+      ["عالمی خوراک کی فصلوں کی اہم اقسام میں سے تین چوتھائی سے زیادہ کسی حد تک جانوروں کی پولینیشن پر انحصار کرتی ہیں۔", "فصل کی اقسام (تعداد)، پیداوار اور/یا معیار کے لیے — انحصار معمولی سے لازمی تک ہے۔", "IPBES (2016)، کلیدی پیغام 2"],
+      ["پولینیٹر پر منحصر فصلیں عالمی فصل پیداوار کے حجم کا 35% فراہم کرتی ہیں۔", "پیداوار کا حجم، فصل کی اقسام کی تعداد نہیں۔", "IPBES (2016)، کلیدی پیغام 2"],
+      ["موجودہ عالمی فصل پیداوار کا 5–8%، جس کی مالیت سالانہ 235–577 ارب امریکی ڈالر ہے (2015 کے امریکی ڈالر)، براہ راست جانوروں کی پولینیشن سے منسوب ہے۔", "وہ پیداوار جو پولینیٹرز کے بغیر ضائع ہو جاتی؛ اضافی پیداوار کی بازاری مالیت، پولینیشن کی جگہ لینے کی لاگت نہیں۔", "IPBES (2016)، کلیدی پیغام 3"],
+      ["جنگلی پھول دار پودوں کی تقریباً 90% اقسام کم از کم جزوی طور پر جانوروں کی پولینیشن پر انحصار کرتی ہیں۔", "جنگلی پودے، فصلیں نہیں۔", "IPBES (2016)، کلیدی پیغام 1"],
+      ["پولینیٹر پر منحصر فصلوں کی پیداوار کا حجم پانچ دہائیوں میں 300% بڑھا۔", "تقریباً 2016 تک حجم میں اضافہ، جس سے روزگار پولینیشن پر زیادہ منحصر ہو گیا۔", "IPBES (2016)، کلیدی پیغام 13"],
+      ["کیڑے پولینیٹرز کے لیے کوئی عالمی ریڈ لسٹ جائزہ موجود نہیں۔ یورپ میں، مکھیوں کی 9% اقسام خطرے میں ہیں اور 37% کی آبادی گھٹ رہی ہے (57% کے اعداد ناکافی ہیں)۔", "اعداد کی کمی، نیز صرف یورپی سطح کا جائزہ — عالمی شرح نہیں۔", "IPBES (2016)، کلیدی پیغام 12"],
+      ["سردیوں 2017/18 میں 16.4% کالونیاں ضائع ہوئیں (95% CI 16.1–16.6%)، ممالک کے درمیان 2.0% سے 32.8% تک۔", "36 ممالک (33 یورپی)، 25,363 مکھی پالنے والے، 544,879 کالونیاں؛ ملکہ کے مسائل، مردہ کالونیاں، اور قدرتی آفت ملا کر۔", "Gray et al. (2019)، COLOSS سروے"],
+      ["2016/17 میں 20.9% موسم سرما کا نقصان (95% CI 20.6–21.3%)۔", "30 ممالک، 14,813 مکھی پالنے والے، 425,762 کالونیاں۔ ممالک کا گروپ 2017/18 سے تھوڑا مختلف ہے۔", "Brodschneider et al. (2018)، COLOSS سروے"],
+      ["امریکہ میں 2024–25 میں 55.6% سالانہ نقصان اور 40.2% موسم سرما کا نقصان (ابتدائی)۔", "2,453 مکھی پالنے والے، 219,097 کالونیاں؛ ریکارڈنگ شروع ہونے کے بعد سب سے زیادہ نقصانات۔ ابتدائی تجزیہ، ابھی ہم مرتبہ جائزہ نہیں ہوا۔", "Giacobino et al.، AIA سروے"],
+    ],
+    lossP1:
+      "نقصان کی شرحیں اموات کی شرحیں ہیں، کالونیوں کی کل تعداد میں تبدیلی نہیں: مکھی پالنے والے سال کے دوران ضائع شدہ کالونیوں کی جگہ نئی لاتے ہیں۔ یورپی اور امریکی سروے مختلف طریقے اور کوریج استعمال کرتے ہیں، اس لیے ان کے اعداد براہ راست قابل موازنہ نہیں۔",
+    lossP2:
+      "پاکستان کے لیے کسی مستند ماخذ سے کالونی نقصان کی شرح نہیں ملی، اور ان ذرائع میں کوئی عالمی کالونی نقصان کی شرح موجود نہیں۔ کوئی نہیں دکھائی جاتی۔",
+    methodH: "طریقہ",
+    methodP: "رپورٹ تین حصوں پر مشتمل فریم ورک بیان کرتی ہے (§4.1):",
+    methodSteps: [
+      ["بنیادی درجہ بندی", "کیا تصویر مکھی یا چھتے کی تصویر ہے؟"],
+      ["صحت کا جائزہ", "تین بیماریوں میں سے کون سی، اگر کوئی، نظر آ رہی ہے؟"],
+      ["آبادی کا تجزیہ", "تصویر میں کتنی مکھیاں ہیں؟"],
+    ],
+    prepBefore:
+      "رپورٹ میں تصویر کی تیاری میں معیار کی جانچ، بہتری، اور مقررہ ان پٹ سائز پر معیاری بنانا شامل ہے (§4.3)۔ رپورٹ میں ان پٹ رہنمائی عام تصویری فارمیٹس، کم از کم سائز، اور قریب سے قدرتی دن کی روشنی میں تصویر لینے کا احاطہ کرتی ہے (جدول 4.1)۔ ڈیمو کی اپنی پری پروسیسنگ کام کرنے والے انفرنس کوڈ کی پیروی کرتی ہے، رپورٹ کی تربیتی تفصیل کی نہیں؛ دونوں مختلف ہیں، اور پیریٹی جانچ وہ جانچ ہے جو ڈیمو کے رویے کو طے کرتی ہے۔ دیکھیں",
+    pipelineBefore:
+      "رپورٹ کی پائپ لائن شناخت، بیماری کی جانچ، اور گنتی کو متوازی راستوں کے طور پر چلاتی ہے اور نتائج کو ملاتی ہے (§4.7)۔ ویب سائٹ ڈیٹیکٹر اس بہاؤ کی نقل نہیں کرتا: یہ انفرنس کوڈ سے سخت دو مرحلوں کا گیٹ استعمال کرتا ہے، جہاں مرحلہ 2 صرف مرحلہ 1 پاس ہونے کے بعد چلتا ہے۔ دیکھیں",
+    detectorLink: "ڈیٹیکٹر",
+    prototypeH: "رپورٹ میں بیان کردہ پروٹوٹائپ",
+    prototypeP:
+      "رپورٹ کلاؤڈ طرز کے ڈیزائن (باب 7) اور بغیر کلاؤڈ سروسز کے لوکل ہوسٹ پروٹوٹائپ (باب 11) دونوں بیان کرتی ہے۔ یہ ویب سائٹ ایک نئی اسٹیٹک تعمیر ہے اور ان میں سے کوئی نہیں۔ یہ صرف رپورٹ کے حقائق اور فراہم کردہ دو ماڈلز کو دوبارہ استعمال کرتی ہے۔ موبائل ایپ رپورٹ کے مستقبل کے کام (باب 13) میں منصوبہ بند کے طور پر بیان کی گئی ہے؛ یہاں کوئی ایپ لنک یا پیش نہیں کی جاتی۔",
+    dataP1Before:
+      "رپورٹ تین ڈیٹا ذرائع بیان کرتی ہے (§9.1): عوامی ڈیٹا سیٹس، ویب سے جمع کردہ مواد، اور چھتوں کی جگہوں سے فیلڈ تصاویر اور ویڈیوز۔ کوئی ڈیٹا سیٹ نام، لنکس، یا لائسنس نہیں دیے گئے، اور کسی چھتوں کی جگہ کا نام نہیں لیا گیا۔ ڈیٹا سیٹ کے سائز ابواب 4 اور 11 میں فی ماڈل بیان کیے گئے ہیں اور ایک کل میں نہیں ملتے؛ وہ فی ماڈل",
+    dataP1After:
+      "کے صفحے پر سیکشن حوالوں کے ساتھ بیان کیے گئے ہیں، اور فراہم کردہ دو ماڈل فائلوں کے لیے تصدیق شدہ تربیتی ڈیٹا کے طور پر پیش نہیں کیے جاتے۔",
+    dataP2Before:
+      "تربیتی اور ٹیسٹ تصاویر اس سائٹ پر دوبارہ شائع نہیں کی جاتیں۔ جمع کردہ تصاویر کے لائسنس اور رضامندی نامعلوم ہیں۔ دیکھیں",
+    modelsH: "رپورٹ میں ماڈلز — اور ڈیمو میں",
+    modelsP: "انہیں الگ رکھیں۔ رپورٹ ڈیمو میں موجود سے زیادہ بیان کرتی ہے:",
+    modelHeads: ["ماڈل / طریقہ", "رپورٹ میں کردار", "ویب سائٹ ڈیمو میں؟"],
+    modelRows: [
+      ["MobileNet (بائنری)", "مکھی بمقابلہ غیر مکھی درجہ بندی (§4.4)۔", "ہاں — فراہم کردہ دو ماڈلز کا مرحلہ 1۔"],
+      ["MobileNet (چار کلاسز)", "صحت کی درجہ بندی: صحت مند، وروا، پروں کی خرابی کی بیماری، چاک بروڈ (§4.5)۔", "ہاں — فراہم کردہ دو ماڈلز کا مرحلہ 2۔ لیبلز جیسے لیبل فائلوں میں ہیں۔"],
+      ["YOLO پر مبنی مکھیوں کی گنتی (تحقیق)", "چھتے کی تصاویر سے آبادی کی گنتی (§4.6)۔", "نہیں۔ کوئی گنتی ماڈل فراہم نہیں کیا گیا۔ صرف منصوبہ بند کام؛ روڈ میپ دیکھیں۔"],
+      ["ResNet", "ادبی جائزہ اور ایک بیس لائن موازنہ قطار (جدول 5.4)۔", "نہیں۔ صرف بیس لائن اور ادب۔"],
+      ["CNN (عمومی)", "بنیادی طور پر ادبی جائزہ؛ رویے کی نگرانی کے ایک راستے کا ذکر ہے۔", "نہیں۔ صرف ادب۔"],
+    ],
+    modelsNote:
+      "اس سائٹ پر کہیں بھی گنتی ماڈل کا ورژن نمبر نہیں دکھایا جاتا، پراجیکٹ لیڈ کے فیصلے کے مطابق۔ گنتی کے کام کو صرف YOLO پر مبنی مکھیوں کی گنتی (تحقیق) کے طور پر بیان کیا جاتا ہے۔",
+    limitsH: "حدود، رپورٹ کے اپنے الفاظ میں",
+    limits: [
+      "صرف بصری جانچ بغیر ظاہری علامت کے ابتدائی یا اندرونی بیماری سے محروم رہتی ہے (§6.3.1)۔",
+      "جانچ بنیادی طور پر لیبارٹری اور کنٹرول شدہ ماحول میں رہی۔ مکمل موسموں میں کام کرنے والی چھتوں کی جگہوں میں کارکردگی بڑی حد تک غیر آزمودہ رہی (§6.3.3، §6.5.1)۔",
+      "رپورٹ کا حتمی جانچ فیصلہ پروٹوٹائپ ہے: مظاہرے اور ان مکھی پالنے والوں کے ساتھ محدود آزمائشوں کے لیے موزوں جو اس کی پروٹوٹائپ نوعیت کو سمجھتے ہیں (§11.10.3)۔",
+    ],
+    limitLastBefore:
+      "رپورٹ میں چھوٹی ماہر جانچوں نے مخلوط اتفاق دیا، باریک اور ابتدائی مرحلے کے معاملات پر سب سے کمزور (§11.8)۔ رپورٹ شدہ اعداد ذرائع کے ساتھ",
+    limitLastAfter: "کے صفحے پر شائع ہیں۔",
+    placeholder: "سفر کی ویڈیو اور منصوبے کی تصاویر، حقوق اور اجازتوں کی تصدیق کے ساتھ",
+    allSources: "تمام ذرائع",
+    srcReport:
+      "فائنل ایئر منصوبے کی رپورٹ (129 صفحات)، ابواب 1، 4، 6، 7، 9، 11، اور 13۔ رپورٹ کی PDF خود اس سائٹ پر شائع نہیں کی جاتی۔",
+    srcResearchLink: "تحقیق کا خلاصہ",
+    srcAnd: "اور",
+    srcModelCard: "ماڈل کارڈ",
+    srcIpbes:
+      "IPBES (2016)، پولینیٹرز، پولینیشن اور خوراک کی پیداوار پر جائزہ رپورٹ کا پالیسی سازوں کے لیے خلاصہ۔",
+    srcGray: "Gray et al. (2019)، COLOSS موسم سرما 2017/18 نقصان کی شرحیں۔",
+    srcBrod: "Brodschneider et al. (2018)، COLOSS موسم سرما 2016/17 نقصان کی شرحیں۔",
+    srcGiac: "Giacobino et al.، 2024–2025 امریکی مکھی پالنے کے سروے کے ابتدائی نتائج۔",
+    accessed: "12 نومبر 2026 کو دیکھا گیا۔",
+  },
+};
+const t = copy[lang] ?? copy.en;
+const tabIds = ["problem", "approach", "data", "models", "limits"];
 ---
-  <PageHeader
-    title="The project"
-    intro="AI-Driven Honeybee and Beehive Health Monitoring System for Disease Detection and Population Analysis. A final-year project, BSc Computer Science, Department of Computer Science, Namal University, cohort 2021–2025."
-  />
+  <PageHeader title={t.title} intro={t.intro} />
   <div class="container">
     <p class="muted small">
-      Most facts on this page come from the final-year project report, with the report section
-      noted. The statistics section below cites its own sources. Where the report is silent, the
-      page says so. Reported result figures are published with sources on the
-      <a href={lh("/research")}>Research</a> page.
+      {t.noteBefore}
+      <a href={lh("/research")}>{t.researchLink}</a> {t.noteAfter}
     </p>
 
     <Tabs
       id="project-tabs"
-      label="Project sections"
-      tabs={[
-        { id: "problem", label: "Problem" },
-        { id: "approach", label: "Approach" },
-        { id: "data", label: "Data" },
-        { id: "models", label: "Models" },
-        { id: "limits", label: "Limits" },
-      ]}
+      label={t.tabsLabel}
+      tabs={tabIds.map((id, i) => ({ id, label: t.tabs[i] }))}
     >
       <div class="tab-panel" data-tab-panel="problem" role="tabpanel" id="project-tabs-panel-problem">
-        <h2>Problem</h2>
+        <h2>{t.tabs[0]}</h2>
           <figure>
-            <img src={href("/images/stock/beehive_apiary.jpg")} alt="Beehives in an apiary" width="960" height="640" loading="lazy" />
+            <img src={href("/images/stock/beehive_apiary.jpg")} alt={t.imgAlt} width="960" height="640" loading="lazy" />
             <figcaption>
-              Illustrative image. Beehives in an apiary. Credits:
-              <a href={lh("/credits")}>Image credits</a>.
+              {t.figCaption}
+              <a href={lh("/credits")}>{t.credits}</a>.
             </figcaption>
           </figure>
-          <p>
-            Honeybee decline threatens pollination and food security (Abstract; §1.1). The report argues
-            that manual inspection is disruptive to colonies, slow, late in spotting disease, and hard to
-            scale across many hives (§1.3). Inspectors also differ in experience, so results vary.
-          </p>
+          <p>{t.problemP}</p>
 
-          <h3>Objectives</h3>
-          <p>The report sets out objectives, not achieved results (§1.4):</p>
+          <h3>{t.objectivesH}</h3>
+          <p>{t.objectivesP}</p>
           <ul>
-            <li>Non-invasive, image-based monitoring of bee health and population.</li>
-            <li>Flagging possible signs of Varroa mite infestation, Deformed Wing Virus (DWV), and Chalkbrood Disease from photos.</li>
-            <li>A simple interface usable on standard mobile devices, with no hardware installed in the hive.</li>
-            <li>Fast, low-cost checks that a beekeeper can run in the field.</li>
+            {t.objectives.map((item) => <li>{item}</li>)}
           </ul>
           <p>
-            The report also lists numeric targets for detection quality, counting error, false alarms,
-            availability, and daily volume (§1.4, Table 1.1). Those targets are not published as numbers
-            on this site, because targets are not results. Reported results are published with sources on
-            the <a href={lh("/research")}>Research</a> page, and the demo models themselves are
-            unmeasured. See <a href={lh("/models-data")}>Models &amp; data</a>.
+            {t.targetsBefore}
+            <a href={lh("/research")}>{t.researchLink}</a> {t.targetsMid}
+            <a href={lh("/models-data")}>{t.modelsDataLink}</a>.
           </p>
 
-        <Accordion title="Sources">
-              <h3>Why pollination matters — cited figures</h3>
-              <p>
-                These figures come from the sources named, not from the project report. Each figure states
-                what it measures. All sources accessed 12 Nov 2026.
-              </p>
+        <Accordion title={t.sources}>
+              <h3>{t.whyH}</h3>
+              <p>{t.whyP}</p>
               <div class="table-wrap">
                 <table>
                   <thead>
-                    <tr><th>Figure</th><th>What it measures</th><th>Source</th></tr>
+                    <tr>{t.statHeads.map((head) => <th>{head}</th>)}</tr>
                   </thead>
                   <tbody>
-                    <tr>
-                      <td>More than three quarters of the leading types of global food crops rely to some extent on animal pollination.</td>
-                      <td>Crop types (count), for yield and/or quality — dependence ranges from slight to essential.</td>
-                      <td><a href="https://files.ipbes.net/ipbes-web-prod-public-files/spm_deliverable_3a_pollination_20170222.pdf" rel="noopener">IPBES (2016), Key Message 2</a></td>
-                    </tr>
-                    <tr>
-                      <td>Pollinator-dependent crops contribute 35% of global crop production volume.</td>
-                      <td>Production volume, not the count of crop types.</td>
-                      <td><a href="https://files.ipbes.net/ipbes-web-prod-public-files/spm_deliverable_3a_pollination_20170222.pdf" rel="noopener">IPBES (2016), Key Message 2</a></td>
-                    </tr>
-                    <tr>
-                      <td>5–8% of current global crop production, worth US$235–577 billion a year (2015 US$), is directly attributable to animal pollination.</td>
-                      <td>The production that would be lost without pollinators; the market value of added production, not the cost of replacing pollination.</td>
-                      <td><a href="https://files.ipbes.net/ipbes-web-prod-public-files/spm_deliverable_3a_pollination_20170222.pdf" rel="noopener">IPBES (2016), Key Message 3</a></td>
-                    </tr>
-                    <tr>
-                      <td>Nearly 90% of wild flowering plant species depend at least in part on animal pollination.</td>
-                      <td>Wild plants, not crops.</td>
-                      <td><a href="https://files.ipbes.net/ipbes-web-prod-public-files/spm_deliverable_3a_pollination_20170222.pdf" rel="noopener">IPBES (2016), Key Message 1</a></td>
-                    </tr>
-                    <tr>
-                      <td>Production volume of pollinator-dependent crops rose 300% over five decades.</td>
-                      <td>Volume growth to about 2016, making livelihoods more dependent on pollination.</td>
-                      <td><a href="https://files.ipbes.net/ipbes-web-prod-public-files/spm_deliverable_3a_pollination_20170222.pdf" rel="noopener">IPBES (2016), Key Message 13</a></td>
-                    </tr>
-                    <tr>
-                      <td>No global Red List assessment exists for insect pollinators. In Europe, 9% of bee species are threatened and populations are declining for 37% (57% data-deficient).</td>
-                      <td>A data gap, plus a European-scale assessment only — not a global rate.</td>
-                      <td><a href="https://files.ipbes.net/ipbes-web-prod-public-files/spm_deliverable_3a_pollination_20170222.pdf" rel="noopener">IPBES (2016), Key Message 12</a></td>
-                    </tr>
-                    <tr>
-                      <td>16.4% of colonies lost over winter 2017/18 (95% CI 16.1–16.6%), ranging from 2.0% to 32.8% between countries.</td>
-                      <td>36 countries (33 European), 25,363 beekeepers, 544,879 colonies; queen problems, dead colonies, and natural disaster combined.</td>
-                      <td><a href="https://doi.org/10.1080/00218839.2019.1615661" rel="noopener">Gray et al. (2019), COLOSS survey</a></td>
-                    </tr>
-                    <tr>
-                      <td>20.9% winter loss in 2016/17 (95% CI 20.6–21.3%).</td>
-                      <td>30 countries, 14,813 beekeepers, 425,762 colonies. The country group differs slightly from 2017/18.</td>
-                      <td><a href="https://strathprints.strath.ac.uk/64589/1/Brodschneider_etal_JAR_2018_Multi_country_loss_rates_of_honey_bee_colonies_during_winter.pdf" rel="noopener">Brodschneider et al. (2018), COLOSS survey</a></td>
-                    </tr>
-                    <tr>
-                      <td>55.6% annual loss and 40.2% winter loss in the USA, 2024–25 (preliminary).</td>
-                      <td>2,453 beekeepers, 219,097 colonies; the highest losses since tracking began. Preliminary analysis, not yet peer-reviewed.</td>
-                      <td><a href="https://apiaryinspectors.org/US-beekeeping-survey-24-25/" rel="noopener">Giacobino et al., AIA survey</a></td>
-                    </tr>
+                    {t.stats.map((row, i) => (
+                      <tr>
+                        <td>{row[0]}</td>
+                        <td>{row[1]}</td>
+                        <td><a href={statUrls[i]} rel="noopener">{row[2]}</a></td>
+                      </tr>
+                    ))}
                   </tbody>
                 </table>
               </div>
-              <p>
-                Loss rates are mortality rates, not changes in total colony numbers: beekeepers replace lost
-                colonies during the year. The European and US surveys use different methods and coverage, so
-                their figures are not directly comparable.
-              </p>
-              <p>
-                No colony-loss rate for Pakistan from an authoritative source was found, and no global
-                colony-loss rate exists in these sources. None is shown.
-              </p>
+              <p>{t.lossP1}</p>
+              <p>{t.lossP2}</p>
 
         </Accordion>
       </div>
       <div class="tab-panel" data-tab-panel="approach" role="tabpanel" id="project-tabs-panel-approach">
-        <h2>Approach</h2>
-          <h3 id="how-it-works">Method</h3>
-          <p>The report describes a three-part framework (§4.1):</p>
+        <h2>{t.tabs[1]}</h2>
+          <h3 id="how-it-works">{t.methodH}</h3>
+          <p>{t.methodP}</p>
           <ol>
-            <li><strong>Primary classification</strong> — is the image a bee or beehive image?</li>
-            <li><strong>Health assessment</strong> — which of the three diseases, if any, is visible?</li>
-            <li><strong>Population analysis</strong> — how many bees are in the image?</li>
+            {t.methodSteps.map((step) => (
+              <li><strong>{step[0]}</strong> — {step[1]}</li>
+            ))}
           </ol>
           <p>
-            Image preparation in the report includes quality checks, enhancement, and standardisation to
-            fixed input sizes (§4.3). Input guidance in the report covers common photo formats, a minimum
-            size, and capture in natural daylight at close range (Table 4.1). The demo's own
-            preprocessing follows the working inference code, not the report's training description; the
-            two differ, and the parity test is the check that settles the demo behaviour. See
-            <a href={lh("/models-data")}>Models &amp; data</a>.
+            {t.prepBefore}
+            <a href={lh("/models-data")}>{t.modelsDataLink}</a>.
           </p>
           <p>
-            The report's pipeline runs identification, disease checking, and counting as parallel paths
-            and combines the results (§4.7). The website detector does not copy that flow: it uses a
-            strict two-stage gate from the inference code, where Stage 2 runs only after Stage 1 passes.
-            See <a href={lh("/detector")}>Detector</a>.
+            {t.pipelineBefore}
+            <a href={lh("/detector")}>{t.detectorLink}</a>.
           </p>
 
-          <h3>Prototype described in the report</h3>
-          <p>
-            The report describes both a cloud-style design (Chapter 7) and a localhost prototype with no
-            cloud services (Chapter 11). This website is a new static build and is neither of those. It
-            reuses the report's facts and the two supplied models only. A mobile app is described in the
-            report's future work (Chapter 13) as planned; no app is linked or offered here.
-          </p>
+          <h3>{t.prototypeH}</h3>
+          <p>{t.prototypeP}</p>
 
       </div>
       <div class="tab-panel" data-tab-panel="data" role="tabpanel" id="project-tabs-panel-data">
-        <h2>Data</h2>
+        <h2>{t.tabs[2]}</h2>
           <p>
-            The report describes three data sources (§9.1): public datasets, web-collected material, and
-            field photos and videos from apiaries. No dataset names, links, or licences are given, and no
-            apiary is named. Dataset sizes are stated per model in Chapters 4 and 11 and do not reconcile
-            into one total; they are described per model on the
-            <a href={lh("/models-data")}>Models &amp; data</a> page, with section citations, and are not
-            presented as verified training data for the two supplied model files.
+            {t.dataP1Before}
+            <a href={lh("/models-data")}>{t.modelsDataLink}</a> {t.dataP1After}
           </p>
           <p>
-            Training and test images are not republished on this site. Licences and consent for the
-            collected images are unknown. See <a href={lh("/models-data")}>Models &amp; data</a>.
+            {t.dataP2Before}
+            <a href={lh("/models-data")}>{t.modelsDataLink}</a>.
           </p>
 
       </div>
       <div class="tab-panel" data-tab-panel="models" role="tabpanel" id="project-tabs-panel-models">
-        <h2>Models</h2>
-          <h3>Models in the report — and in the demo</h3>
-          <p>Keep these apart. The report describes more than the demo contains:</p>
+        <h2>{t.tabs[3]}</h2>
+          <h3>{t.modelsH}</h3>
+          <p>{t.modelsP}</p>
           <div class="table-wrap">
             <table>
               <thead>
-                <tr><th>Model / approach</th><th>Role in the report</th><th>In the website demo?</th></tr>
+                <tr>{t.modelHeads.map((head) => <th>{head}</th>)}</tr>
               </thead>
               <tbody>
-                <tr>
-                  <td>MobileNet (binary)</td>
-                  <td>Bee vs non-bee classification (§4.4).</td>
-                  <td>Yes — Stage 1 of the two supplied models.</td>
-                </tr>
-                <tr>
-                  <td>MobileNet (four classes)</td>
-                  <td>Health classification: Healthy, Varroa, Deformed Wing Disease, Chalkbrood (§4.5).</td>
-                  <td>Yes — Stage 2 of the two supplied models. Labels as in the labels files.</td>
-                </tr>
-                <tr>
-                  <td>YOLO-based bee counting (research)</td>
-                  <td>Population counting from hive images (§4.6).</td>
-                  <td>No. No counting model was supplied. Planned work only; see Roadmap.</td>
-                </tr>
-                <tr>
-                  <td>ResNet</td>
-                  <td>Literature review and one baseline comparison row (Table 5.4).</td>
-                  <td>No. Baseline and literature only.</td>
-                </tr>
-                <tr>
-                  <td>CNN (general)</td>
-                  <td>Mainly literature review; one behaviour-monitoring path is mentioned.</td>
-                  <td>No. Literature only.</td>
-                </tr>
+                {t.modelRows.map((row) => (
+                  <tr>
+                    <td>{row[0]}</td>
+                    <td>{row[1]}</td>
+                    <td>{row[2]}</td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
-          <p class="small muted">
-            No counting-model version number is shown anywhere on this site, per the project lead's
-            decision. The counting work is described only as YOLO-based bee counting (research).
-          </p>
+          <p class="small muted">{t.modelsNote}</p>
 
       </div>
       <div class="tab-panel" data-tab-panel="limits" role="tabpanel" id="project-tabs-panel-limits">
-          <h2>Limits, in the report's own terms</h2>
+          <h2>{t.limitsH}</h2>
           <ul>
+            {t.limits.map((item) => <li>{item}</li>)}
             <li>
-              Visual-only checking misses early or internal disease with no visible sign (§6.3.1).
-            </li>
-            <li>
-              Testing stayed mainly in laboratory and controlled settings. Performance in working apiaries
-              over full seasons was largely untested (§6.3.3, §6.5.1).
-            </li>
-            <li>
-              The report's final testing verdict is prototype: suitable for demonstration and limited
-              trials with beekeepers who understand its prototype nature (§11.10.3).
-            </li>
-            <li>
-              Small expert checks in the report gave mixed agreement, weakest on subtle and early-stage
-              cases (§11.8). The reported figures are published with sources on the
-              <a href={lh("/research")}>Research</a> page.
+              {t.limitLastBefore}
+              <a href={lh("/research")}>{t.researchLink}</a> {t.limitLastAfter}
             </li>
           </ul>
 
-          <PlaceholderBox text="journey video and project photos, with rights and permissions confirmed" />
+          <PlaceholderBox text={t.placeholder} />
 
       </div>
     </Tabs>
-    <Accordion title="All sources">
+    <Accordion title={t.allSources}>
           <ul>
-            <li>Final-year project report (129 pages), Chapters 1, 4, 6, 7, 9, 11, and 13. The report PDF itself is not published on this site.</li>
-            <li><a href={lh("/research")}>Research summary</a> and <a href={lh("/models-data")}>model card</a>.</li>
-            <li>IPBES (2016), Summary for Policymakers of the assessment report on pollinators, pollination and food production. <a href="https://files.ipbes.net/ipbes-web-prod-public-files/spm_deliverable_3a_pollination_20170222.pdf" rel="noopener">PDF</a>. Accessed 12 Nov 2026.</li>
-            <li>Gray et al. (2019), COLOSS winter 2017/18 loss rates. <a href="https://doi.org/10.1080/00218839.2019.1615661" rel="noopener">doi:10.1080/00218839.2019.1615661</a>. Accessed 12 Nov 2026.</li>
-            <li>Brodschneider et al. (2018), COLOSS winter 2016/17 loss rates. <a href="https://strathprints.strath.ac.uk/64589/1/Brodschneider_etal_JAR_2018_Multi_country_loss_rates_of_honey_bee_colonies_during_winter.pdf" rel="noopener">PDF</a>. Accessed 12 Nov 2026.</li>
-            <li>Giacobino et al., preliminary results from the 2024–2025 US Beekeeping Survey. <a href="https://apiaryinspectors.org/US-beekeeping-survey-24-25/" rel="noopener">Apiary Inspectors of America</a>. Accessed 12 Nov 2026.</li>
+            <li>{t.srcReport}</li>
+            <li><a href={lh("/research")}>{t.srcResearchLink}</a> {t.srcAnd} <a href={lh("/models-data")}>{t.srcModelCard}</a>.</li>
+            <li>{t.srcIpbes} <a href="https://files.ipbes.net/ipbes-web-prod-public-files/spm_deliverable_3a_pollination_20170222.pdf" rel="noopener">PDF</a>. {t.accessed}</li>
+            <li>{t.srcGray} <a href="https://doi.org/10.1080/00218839.2019.1615661" rel="noopener">doi:10.1080/00218839.2019.1615661</a>. {t.accessed}</li>
+            <li>{t.srcBrod} <a href="https://strathprints.strath.ac.uk/64589/1/Brodschneider_etal_JAR_2018_Multi_country_loss_rates_of_honey_bee_colonies_during_winter.pdf" rel="noopener">PDF</a>. {t.accessed}</li>
+            <li>{t.srcGiac} <a href="https://apiaryinspectors.org/US-beekeeping-survey-24-25/" rel="noopener">Apiary Inspectors of America</a>. {t.accessed}</li>
           </ul>
     </Accordion>
   </div>

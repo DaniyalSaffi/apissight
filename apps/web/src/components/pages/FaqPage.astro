@@ -1,13 +1,34 @@
 ---
 import PageHeader from "../PageHeader.astro";
 import Accordion from "../ui/Accordion.astro";
-import { faqs, type FaqCategory } from "../../data/faq";
+import { faqsByLang, faqCategoryLabels, type FaqCategory } from "../../data/faq";
 import type { LangCode } from "../../site.config";
 
-// DE/UR routes reuse this component; the lang prop is accepted for parity
-// with the other page components. FAQ copy is not localised yet.
 const { lang = "en" } = Astro.props as { lang?: LangCode };
-void lang;
+
+// D3: copy keyed by lang; category keys stay English for filtering,
+// only displayed labels are translated.
+const copy = {
+  en: {
+    title: "Frequently asked questions",
+    intro: "Short, honest answers. Where the answer is 'not yet known', the page says so.",
+    filterLabel: "Filter questions by category",
+  },
+  de: {
+    title: "Häufig gestellte Fragen",
+    intro: "Kurze, ehrliche Antworten. Wo die Antwort „noch nicht bekannt“ lautet, sagt die Seite das.",
+    filterLabel: "Fragen nach Kategorie filtern",
+  },
+  ur: {
+    title: "اکثر پوچھے جانے والے سوالات",
+    intro: "مختصر، ایماندارانہ جوابات۔ جہاں جواب 'ابھی معلوم نہیں' ہے، صفحہ یہی کہتا ہے۔",
+    filterLabel: "زمرے کے مطابق سوالات فلٹر کریں",
+  },
+} as const;
+
+const t = copy[lang];
+const faqs = faqsByLang[lang];
+const labels = faqCategoryLabels[lang];
 
 const categories: Array<"All" | FaqCategory> = [
   "All",
@@ -18,12 +39,9 @@ const categories: Array<"All" | FaqCategory> = [
   "Contact",
 ];
 ---
-  <PageHeader
-    title="Frequently asked questions"
-    intro="Short, honest answers. Where the answer is 'not yet known', the page says so."
-  />
+  <PageHeader title={t.title} intro={t.intro} />
   <div class="container">
-    <div class="faq-filters" role="group" aria-label="Filter questions by category">
+    <div class="faq-filters" role="group" aria-label={t.filterLabel}>
       {categories.map((category) => (
         <button
           type="button"
@@ -31,7 +49,7 @@ const categories: Array<"All" | FaqCategory> = [
           data-faq-filter={category}
           aria-pressed={category === "All" ? "true" : "false"}
         >
-          {category}
+          {labels[category]}
         </button>
       ))}
     </div>

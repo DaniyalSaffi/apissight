@@ -2,75 +2,207 @@
 import PageHeader from "../PageHeader.astro";
 import StatusBadge from "../StatusBadge.astro";
 import Accordion from "../ui/Accordion.astro";
-import { diseases, photoTips } from "../../data/learn";
+import { diseasesByLang, photoTipsByLang } from "../../data/learn";
 import { href, type LangCode } from "../../site.config";
 import { localizePath } from "../../i18n/index";
 
 const { lang = "en" } = Astro.props as { lang?: LangCode };
 const lh = (path: string) => localizePath(path, lang);
+
+// D3: page copy keyed by lang. DE formal "Sie", UR Western digits.
+// Expert-review-pending meaning preserved in every language.
+const copy = {
+  en: {
+    title: "Learn",
+    intro:
+      "Plain-language notes on what the detector labels mean, with general pointers from FAO and university extension sources. This page is pending expert review: an apiculture expert must check it before it is treated as guidance.",
+    reviewBadge: "Pending expert review",
+    noticeStrong: "Pending expert review.",
+    notice:
+      "An apiculture expert must review this page before it is treated as guidance. The pointers below are general information from the sources named, not prescriptions for any colony. If anything here conflicts with advice from a qualified apiary inspector or lab, follow the inspector or lab. Some bee diseases must be reported to authorities; check local rules.",
+    labelsHeading: "The four Stage 2 labels",
+    creditsPrefix: "Credits:",
+    creditsLink: "Image credits",
+    looksLike: "What it looks like",
+    reportSays: "What the project report says",
+    source: "Source:",
+    spreads: "How it spreads",
+    firstSteps: "Prevention and first steps",
+    whenExpert: "When to call an expert",
+    seeExpertBefore: "See",
+    seeExpertAfter:
+      "below for general guidance on getting specialist or laboratory confirmation.",
+    expertPara1:
+      "This page helps you recognise possible signs. It cannot confirm a diagnosis. If you see any disease symptom, check it promptly with a veterinarian or bee-health specialist, and do not move frames, bees, or equipment to healthy colonies until the health status is known. Laboratory testing may be needed to confirm which disease is present.",
+    expertPara2:
+      "Seek specialist help urgently if many colonies are affected, if bees are dying in large numbers, if you suspect foulbrood, or if signs keep getting worse despite mite control and good husbandry. Spotty brood and Parasitic Mite Syndrome can resemble foulbrood: do not assume chalkbrood or Varroa from a photo alone — get specialist or laboratory confirmation.",
+    expertSource:
+      "Source: FAO (2020), Good beekeeping practices, Annex 1; Penn State Extension, Viruses in Honey Bees. Accessed 12 Nov 2026. Pending expert review.",
+    moreGuidance: "More guidance",
+    notifiableTitle: "Notifiable diseases",
+    notifiableBefore: "Varroosis (infestation with",
+    notifiableAfter:
+      "spp.) is listed by the World Organisation for Animal Health (WOAH) in the Terrestrial Animal Health Code. Deformed wing virus and chalkbrood are not on that WOAH list. WOAH notification duties apply to countries through their veterinary authorities. What a beekeeper must report, and to whom, depends on the veterinary regulations where the bees are kept — check the rules that apply to you and follow them. If you are unsure, ask a veterinarian or bee-health specialist promptly.",
+    notifiableSource:
+      "Source: WOAH Terrestrial Animal Health Code, Chapter 1.3 (2024 update), Article 1.3.2; Chapter 1.1 on notification. Accessed 12 Nov 2026. The expert review should confirm the current Code wording.",
+    photoCannotTitle: "What a photo cannot tell you",
+    photoCannot: [
+      "Whether a colony is truly disease-free. A photo shows only what is visible in that frame.",
+      "Early disease with no visible sign, internal disease, or queen problems.",
+      "Anything about Nosema, foulbrood, or other conditions outside the four labels.",
+      "How heavy a Varroa infestation is, or which virus is present. Those need mite counts or laboratory tests.",
+      "What treatment, if any, is right. That needs an inspector or lab, and local rules.",
+    ],
+    usablePhotoTitle: "Taking a usable photo",
+    photoSource: "Photo guidance follows the report's input requirements (Table 4.1).",
+  },
+  de: {
+    title: "Lernen",
+    intro:
+      "Hinweise in einfacher Sprache dazu, was die Beschriftungen des Detektors bedeuten, mit allgemeinen Hinweisen aus Quellen der FAO und universitärer Beratung. Diese Seite wartet auf fachliche Prüfung: Eine Fachperson für Imkerei muss sie prüfen, bevor sie als Anleitung behandelt wird.",
+    reviewBadge: "Fachliche Prüfung ausstehend",
+    noticeStrong: "Fachliche Prüfung ausstehend.",
+    notice:
+      "Eine Fachperson für Imkerei muss diese Seite prüfen, bevor sie als Anleitung behandelt wird. Die folgenden Hinweise sind allgemeine Informationen aus den genannten Quellen, keine Vorgaben für ein bestimmtes Volk. Wenn hier etwas dem Rat einer qualifizierten Imkerei-Inspektorin, eines Inspektors oder eines Labors widerspricht, folgen Sie der Inspektorin, dem Inspektor oder dem Labor. Einige Bienenkrankheiten müssen den Behörden gemeldet werden; prüfen Sie die örtlichen Vorschriften.",
+    labelsHeading: "Die vier Beschriftungen der Stufe 2",
+    creditsPrefix: "Nachweise:",
+    creditsLink: "Bildnachweise",
+    looksLike: "Wie es aussieht",
+    reportSays: "Was der Projektbericht sagt",
+    source: "Quelle:",
+    spreads: "Wie es sich ausbreitet",
+    firstSteps: "Vorbeugung und erste Schritte",
+    whenExpert: "Wann Sie eine Fachperson rufen sollten",
+    seeExpertBefore: "Siehe",
+    seeExpertAfter:
+      "unten für allgemeine Hinweise dazu, wie Sie eine Bestätigung durch eine Fachperson oder ein Labor erhalten.",
+    expertPara1:
+      "Diese Seite hilft Ihnen, mögliche Anzeichen zu erkennen. Sie kann keine Diagnose bestätigen. Wenn Sie ein Krankheitssymptom sehen, lassen Sie es umgehend von einer Tierärztin, einem Tierarzt oder einer Fachperson für Bienengesundheit prüfen, und setzen Sie keine Rähmchen, Bienen oder Geräte zu gesunden Völkern um, bis der Gesundheitszustand bekannt ist. Labortests können nötig sein, um zu bestätigen, welche Krankheit vorliegt.",
+    expertPara2:
+      "Suchen Sie dringend fachliche Hilfe, wenn viele Völker betroffen sind, wenn Bienen in großer Zahl sterben, wenn Sie Faulbrut vermuten oder wenn sich die Anzeichen trotz Milbenkontrolle und guter Haltung weiter verschlimmern. Lückenhaftes Brutnest und das Parasitic Mite Syndrome können der Faulbrut ähneln: Gehen Sie nicht allein aufgrund eines Fotos von Kalkbrut oder Varroa aus — holen Sie eine Bestätigung durch eine Fachperson oder ein Labor ein.",
+    expertSource:
+      "Quelle: FAO (2020), Good beekeeping practices, Anhang 1; Penn State Extension, Viruses in Honey Bees. Abgerufen am 12. Nov. 2026. Fachliche Prüfung ausstehend.",
+    moreGuidance: "Weitere Hinweise",
+    notifiableTitle: "Meldepflichtige Krankheiten",
+    notifiableBefore: "Varroose (Befall mit",
+    notifiableAfter:
+      "spp.) ist von der Weltorganisation für Tiergesundheit (WOAH) im Terrestrial Animal Health Code aufgeführt. Das Flügeldeformationsvirus und die Kalkbrut stehen nicht auf dieser WOAH-Liste. Die Meldepflichten der WOAH gelten für Länder über ihre Veterinärbehörden. Was eine Imkerin oder ein Imker melden muss und an wen, hängt von den Veterinärvorschriften dort ab, wo die Bienen gehalten werden — prüfen Sie die für Sie geltenden Regeln und befolgen Sie sie. Wenn Sie unsicher sind, fragen Sie umgehend eine Tierärztin, einen Tierarzt oder eine Fachperson für Bienengesundheit.",
+    notifiableSource:
+      "Quelle: WOAH Terrestrial Animal Health Code, Kapitel 1.3 (Aktualisierung 2024), Artikel 1.3.2; Kapitel 1.1 zur Meldung. Abgerufen am 12. Nov. 2026. Die fachliche Prüfung sollte die aktuelle Formulierung des Codes bestätigen.",
+    photoCannotTitle: "Was ein Foto Ihnen nicht sagen kann",
+    photoCannot: [
+      "Ob ein Volk wirklich krankheitsfrei ist. Ein Foto zeigt nur, was in diesem Rähmchen sichtbar ist.",
+      "Frühe Krankheit ohne sichtbares Anzeichen, innere Krankheit oder Probleme mit der Königin.",
+      "Irgendetwas über Nosema, Faulbrut oder andere Zustände außerhalb der vier Beschriftungen.",
+      "Wie schwer ein Varroabefall ist oder welches Virus vorliegt. Dafür sind Milbenzählungen oder Labortests nötig.",
+      "Welche Behandlung, wenn überhaupt, richtig ist. Dafür sind eine Inspektorin, ein Inspektor oder ein Labor sowie die örtlichen Vorschriften nötig.",
+    ],
+    usablePhotoTitle: "Ein brauchbares Foto aufnehmen",
+    photoSource: "Die Fotoanleitung folgt den Eingabeanforderungen des Berichts (Tabelle 4.1).",
+  },
+  ur: {
+    title: "سیکھیں",
+    intro:
+      "ڈیٹیکٹر کے لیبلز کے مطلب پر آسان زبان میں نوٹس، FAO اور یونیورسٹی ایکسٹینشن ذرائع سے عمومی رہنمائی کے ساتھ۔ یہ صفحہ ماہرانہ جائزے کا منتظر ہے: اسے رہنمائی سمجھنے سے پہلے شہد کی مکھیوں کے ماہر کو اس کی جانچ کرنی ہوگی۔",
+    reviewBadge: "ماہرانہ جائزہ زیر التوا ہے",
+    noticeStrong: "ماہرانہ جائزہ زیر التوا ہے۔",
+    notice:
+      "اس صفحے کو رہنمائی سمجھنے سے پہلے شہد کی مکھیوں کے ماہر کو اس کا جائزہ لینا ہوگا۔ نیچے دی گئی رہنمائی نامزد ذرائع سے عمومی معلومات ہے، کسی کالونی کے لیے نسخہ نہیں۔ اگر یہاں کوئی بات مستند شہد کی مکھیوں کے معائنہ کار یا لیب کے مشورے سے متصادم ہو تو معائنہ کار یا لیب کی پیروی کریں۔ کچھ شہد کی مکھیوں کی بیماریوں کی اطلاع حکام کو دینا ضروری ہے؛ مقامی قواعد جانچیں۔",
+    labelsHeading: "مرحلہ 2 کے چار لیبلز",
+    creditsPrefix: "کریڈٹ:",
+    creditsLink: "تصویری کریڈٹ",
+    looksLike: "یہ کیسا نظر آتا ہے",
+    reportSays: "پراجیکٹ رپورٹ کیا کہتی ہے",
+    source: "ماخذ:",
+    spreads: "یہ کیسے پھیلتا ہے",
+    firstSteps: "روک تھام اور پہلے اقدامات",
+    whenExpert: "ماہر کو کب بلائیں",
+    seeExpertBefore: "ماہر یا لیبارٹری سے تصدیق حاصل کرنے پر عمومی رہنمائی کے لیے نیچے",
+    seeExpertAfter: "دیکھیں۔",
+    expertPara1:
+      "یہ صفحہ ممکنہ علامات پہچاننے میں آپ کی مدد کرتا ہے۔ یہ تشخیص کی تصدیق نہیں کر سکتا۔ اگر آپ کو بیماری کی کوئی علامت نظر آئے تو اسے فوری طور پر جانوروں کے ڈاکٹر یا شہد کی مکھیوں کی صحت کے ماہر سے جانچوائیں، اور جب تک صحت کی حالت معلوم نہ ہو فریم، مکھیاں، یا آلات صحت مند کالونیوں میں منتقل نہ کریں۔ یہ تصدیق کرنے کے لیے لیبارٹری ٹیسٹنگ ضروری ہو سکتی ہے کہ کون سی بیماری موجود ہے۔",
+    expertPara2:
+      "اگر بہت سی کالونیاں متاثر ہوں، اگر مکھیاں بڑی تعداد میں مر رہی ہوں، اگر آپ کو فاؤل بروڈ کا شبہ ہو، یا مائٹ کنٹرول اور اچھی دیکھ بھال کے باوجود علامات بگڑتی جائیں تو فوری طور پر ماہر کی مدد لیں۔ دھبے دار بروڈ اور پیراسائٹک مائٹ سنڈروم فاؤل بروڈ سے مشابہ ہو سکتے ہیں: صرف تصویر سے چاک بروڈ یا ویروا فرض نہ کریں — ماہر یا لیبارٹری سے تصدیق حاصل کریں۔",
+    expertSource:
+      "ماخذ: FAO (2020)، Good beekeeping practices، ضمیمہ 1؛ Penn State Extension، Viruses in Honey Bees۔ 12 نومبر 2026 کو حاصل کیا گیا۔ ماہرانہ جائزہ زیر التوا ہے۔",
+    moreGuidance: "مزید رہنمائی",
+    notifiableTitle: "قابل اطلاع بیماریاں",
+    notifiableBefore: "ویرووسس (",
+    notifiableAfter:
+      "spp. کا انفیسٹیشن) کو عالمی ادارہ برائے حیوانی صحت (WOAH) نے Terrestrial Animal Health Code میں درج کیا ہے۔ بدشکل پر وائرس اور چاک بروڈ اس WOAH فہرست میں نہیں ہیں۔ WOAH کی اطلاع کی ذمہ داریاں ممالک پر ان کے ویٹرنری حکام کے ذریعے لاگو ہوتی ہیں۔ مکھی پالنے والے کو کیا اطلاع دینی ہے، اور کس کو، اس کا انحصار وہاں کے ویٹرنری قواعد پر ہے جہاں مکھیاں رکھی جاتی ہیں — اپنے اوپر لاگو قواعد جانچیں اور ان کی پیروی کریں۔ اگر آپ کو یقین نہ ہو تو فوری طور پر جانوروں کے ڈاکٹر یا شہد کی مکھیوں کی صحت کے ماہر سے پوچھیں۔",
+    notifiableSource:
+      "ماخذ: WOAH Terrestrial Animal Health Code، باب 1.3 (2024 اپڈیٹ)، آرٹیکل 1.3.2؛ اطلاع پر باب 1.1۔ 12 نومبر 2026 کو حاصل کیا گیا۔ ماہرانہ جائزے کو کوڈ کی موجودہ عبارت کی تصدیق کرنی چاہیے۔",
+    photoCannotTitle: "تصویر آپ کو کیا نہیں بتا سکتی",
+    photoCannot: [
+      "آیا کالونی واقعی بیماری سے پاک ہے۔ تصویر صرف وہی دکھاتی ہے جو اس فریم میں نظر آتا ہے۔",
+      "بغیر نظر آنے والی علامت کے ابتدائی بیماری، اندرونی بیماری، یا ملکہ کے مسائل۔",
+      "Nosema، فاؤل بروڈ، یا چار لیبلز سے باہر دیگر حالتوں کے بارے میں کچھ بھی۔",
+      "ویروا انفیسٹیشن کتنا شدید ہے، یا کون سا وائرس موجود ہے۔ ان کے لیے مائٹ گنتی یا لیبارٹری ٹیسٹ ضروری ہیں۔",
+      "کون سا علاج، اگر کوئی ہو، درست ہے۔ اس کے لیے معائنہ کار یا لیب، اور مقامی قواعد ضروری ہیں۔",
+    ],
+    usablePhotoTitle: "قابل استعمال تصویر لینا",
+    photoSource: "تصویر کی رہنمائی رپورٹ کی ان پٹ ضروریات (ٹیبل 4.1) کی پیروی کرتی ہے۔",
+  },
+} as const;
+
+const t = copy[lang];
+const diseases = diseasesByLang[lang];
+const photoTips = photoTipsByLang[lang];
 ---
-  <PageHeader
-    title="Learn"
-    intro="Plain-language notes on what the detector labels mean, with general pointers from FAO and university extension sources. This page is pending expert review: an apiculture expert must check it before it is treated as guidance."
-  >
-    <p><StatusBadge kind="review" /></p>
+  <PageHeader title={t.title} intro={t.intro}>
+    <p><StatusBadge kind="review" label={t.reviewBadge} /></p>
   </PageHeader>
   <div class="container">
     <div class="notice notice-warn">
       <p>
-        <strong>Pending expert review.</strong> An apiculture expert must review this page before
-        it is treated as guidance. The pointers below are general information from the sources
-        named, not prescriptions for any colony. If anything here conflicts with advice from a
-        qualified apiary inspector or lab, follow the inspector or lab. Some bee diseases must be
-        reported to authorities; check local rules.
+        <strong>{t.noticeStrong}</strong> {t.notice}
       </p>
     </div>
 
     <section>
-      <h2>The four Stage 2 labels</h2>
+      <h2>{t.labelsHeading}</h2>
       <div class="learn-list">
         {diseases.map((disease, index) => (
           <article class="card condition-card learn-card">
             <Accordion title={disease.label} open={index === 0}>
-              <p><StatusBadge kind="review" /></p>
+              <p><StatusBadge kind="review" label={t.reviewBadge} /></p>
               {disease.image && (
                 <figure>
                   <img src={href(`/${disease.image.file}`)} alt={disease.image.alt} width={disease.image.width} height={disease.image.height} loading="lazy" />
                   <figcaption>
-                    {disease.image.caption} Credits: <a href={lh("/credits")}>Image credits</a>.
+                    {disease.image.caption} {t.creditsPrefix} <a href={lh("/credits")}>{t.creditsLink}</a>.
                   </figcaption>
                 </figure>
               )}
-              <h3>What it looks like</h3>
+              <h3>{t.looksLike}</h3>
               {disease.guidance && (
                 <ul>
                   {disease.guidance.signs.map((note) => <li>{note}</li>)}
                 </ul>
               )}
-              <h4>What the project report says</h4>
+              <h4>{t.reportSays}</h4>
               <ul>
                 {disease.reportNotes.map((note) => <li>{note}</li>)}
               </ul>
-              <p class="small muted">Source: {disease.source}</p>
+              <p class="small muted">{t.source} {disease.source}</p>
               {disease.guidance && (
                 <>
-                  <h3>How it spreads</h3>
+                  <h3>{t.spreads}</h3>
                   <ul>
                     {disease.guidance.spread.map((note) => <li>{note}</li>)}
                   </ul>
-                  <h3>Prevention and first steps</h3>
+                  <h3>{t.firstSteps}</h3>
                   <ul>
                     {disease.guidance.firstSteps.map((note) => <li>{note}</li>)}
                   </ul>
-                  <h3>When to call an expert</h3>
+                  <h3>{t.whenExpert}</h3>
                   <ul>
                     {disease.guidance.cautions.map((note) => <li>{note}</li>)}
                   </ul>
                   <p>
-                    See <a href="#when-to-call-an-expert">When to call an expert</a> below for
-                    general guidance on getting specialist or laboratory confirmation.
+                    {t.seeExpertBefore} <a href="#when-to-call-an-expert">{t.whenExpert}</a> {t.seeExpertAfter}
                   </p>
-                  <p class="small muted">Source: {disease.guidance.source}</p>
+                  <p class="small muted">{t.source} {disease.guidance.source}</p>
                 </>
               )}
             </Accordion>
@@ -80,58 +212,32 @@ const lh = (path: string) => localizePath(path, lang);
     </section>
 
     <section>
-      <h2 id="when-to-call-an-expert">When to call an expert</h2>
-      <p>
-        This page helps you recognise possible signs. It cannot confirm a diagnosis. If you see any
-        disease symptom, check it promptly with a veterinarian or bee-health specialist, and do not
-        move frames, bees, or equipment to healthy colonies until the health status is known.
-        Laboratory testing may be needed to confirm which disease is present.
-      </p>
-      <p>
-        Seek specialist help urgently if many colonies are affected, if bees are dying in large
-        numbers, if you suspect foulbrood, or if signs keep getting worse despite mite control and
-        good husbandry. Spotty brood and Parasitic Mite Syndrome can resemble foulbrood: do not
-        assume chalkbrood or Varroa from a photo alone — get specialist or laboratory confirmation.
-      </p>
-      <p class="small muted">
-        Source: FAO (2020), Good beekeeping practices, Annex 1; Penn State Extension, Viruses in
-        Honey Bees. Accessed 12 Nov 2026. Pending expert review.
-      </p>
+      <h2 id="when-to-call-an-expert">{t.whenExpert}</h2>
+      <p>{t.expertPara1}</p>
+      <p>{t.expertPara2}</p>
+      <p class="small muted">{t.expertSource}</p>
     </section>
 
     <section>
-      <h2 class="visually-hidden">More guidance</h2>
-      <Accordion title="Notifiable diseases">
+      <h2 class="visually-hidden">{t.moreGuidance}</h2>
+      <Accordion title={t.notifiableTitle}>
         <p>
-          Varroosis (infestation with <em>Varroa</em> spp.) is listed by the World Organisation for
-          Animal Health (WOAH) in the Terrestrial Animal Health Code. Deformed wing virus and
-          chalkbrood are not on that WOAH list. WOAH notification duties apply to countries through
-          their veterinary authorities. What a beekeeper must report, and to whom, depends on the
-          veterinary regulations where the bees are kept — check the rules that apply to you and follow
-          them. If you are unsure, ask a veterinarian or bee-health specialist promptly.
+          {t.notifiableBefore} <em>Varroa</em> {t.notifiableAfter}
         </p>
-        <p class="small muted">
-          Source: WOAH Terrestrial Animal Health Code, Chapter 1.3 (2024 update), Article 1.3.2;
-          Chapter 1.1 on notification. Accessed 12 Nov 2026. The expert review should confirm the
-          current Code wording.
-        </p>
+        <p class="small muted">{t.notifiableSource}</p>
       </Accordion>
 
-      <Accordion title="What a photo cannot tell you">
+      <Accordion title={t.photoCannotTitle}>
         <ul>
-          <li>Whether a colony is truly disease-free. A photo shows only what is visible in that frame.</li>
-          <li>Early disease with no visible sign, internal disease, or queen problems.</li>
-          <li>Anything about Nosema, foulbrood, or other conditions outside the four labels.</li>
-          <li>How heavy a Varroa infestation is, or which virus is present. Those need mite counts or laboratory tests.</li>
-          <li>What treatment, if any, is right. That needs an inspector or lab, and local rules.</li>
+          {t.photoCannot.map((item) => <li>{item}</li>)}
         </ul>
       </Accordion>
 
-      <Accordion title="Taking a usable photo">
+      <Accordion title={t.usablePhotoTitle}>
         <ul>
           {photoTips.map((tip) => <li>{tip}</li>)}
         </ul>
-        <p class="small muted">Photo guidance follows the report's input requirements (Table 4.1).</p>
+        <p class="small muted">{t.photoSource}</p>
       </Accordion>
     </section>
   </div>
