@@ -19,7 +19,7 @@ const stage2ModelUrl = modelHref("/stage2/model.json");
     title="Detector"
     intro="A two-stage photo check. Stage 1 asks whether the photo shows a honeybee or a beehive. Stage 2 runs only when Stage 1 says yes."
   >
-    <p><StatusBadge kind="pending" label="Live demo coming soon: the models are being verified" /></p>
+    <p><StatusBadge kind="planned" label="Live detector: models published in this repo" /></p>
   </PageHeader>
   <div
     class="container"
@@ -47,9 +47,30 @@ const stage2ModelUrl = modelHref("/stage2/model.json");
     <h2>Try it</h2>
     <div id="dropzone" class="dropzone" tabindex="0" role="button">
       <p><strong>Drop images here, paste an image, or choose files.</strong></p>
-      <p class="small muted">JPEG, PNG, or WebP, up to 20 MB each. On a phone, choosing files offers the camera. Images are analysed on this device and are not uploaded.</p>
+      <p class="small muted">JPEG, PNG, or WebP, up to 20 MB and about 20 megapixels each. Larger photos are refused with a clear message. On a phone, choosing files offers the camera. Images are analysed on this device and are not uploaded.</p>
     </div>
     <input id="file-input" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden />
+
+    <h3>Try a sample</h3>
+    <p class="small muted">Licensed stock photos already used on this site. Illustrative images only; sample results are not accuracy measurements.</p>
+    <div class="sample-gallery">
+      <figure>
+        <img src={href("/images/stock/bee_closeup.jpg")} alt="Illustrative image. Honeybee close-up." width="320" height="213" loading="lazy" />
+        <figcaption>Illustrative image. Honeybee close-up. <button type="button" class="btn-small" data-sample-url={href("/images/stock/bee_closeup.jpg")} data-sample-name="sample-bee-closeup.jpg">Analyse sample</button></figcaption>
+      </figure>
+      <figure>
+        <img src={href("/images/stock/varroa.jpg")} alt="Illustrative image. Varroa mite on a bee." width="320" height="213" loading="lazy" />
+        <figcaption>Illustrative image. Varroa mite. <button type="button" class="btn-small" data-sample-url={href("/images/stock/varroa.jpg")} data-sample-name="sample-varroa.jpg">Analyse sample</button></figcaption>
+      </figure>
+      <figure>
+        <img src={href("/images/stock/chalkbrood.jpg")} alt="Illustrative image. Chalkbrood mummies." width="320" height="213" loading="lazy" />
+        <figcaption>Illustrative image. Chalkbrood. <button type="button" class="btn-small" data-sample-url={href("/images/stock/chalkbrood.jpg")} data-sample-name="sample-chalkbrood.jpg">Analyse sample</button></figcaption>
+      </figure>
+      <figure>
+        <img src={href("/images/stock/beehive_apiary.jpg")} alt="Illustrative image. Beehives in an apiary." width="320" height="213" loading="lazy" />
+        <figcaption>Illustrative image. Apiary. <button type="button" class="btn-small" data-sample-url={href("/images/stock/beehive_apiary.jpg")} data-sample-name="sample-apiary.jpg">Analyse sample</button></figcaption>
+      </figure>
+    </div>
 
     <h3>Queue</h3>
     <p id="queue-empty" class="muted">No images in the queue yet.</p>
@@ -82,6 +103,15 @@ const stage2ModelUrl = modelHref("/stage2/model.json");
     </div>
 
     <h2 id="results-heading">Results</h2>
+    <div class="notice" aria-label="Detector limitations">
+      <p><strong>Please read results with these limits in mind.</strong></p>
+      <ul>
+        <li>Stage 1 can accept some images that are not honeybee images, with high confidence. This was observed in an informal 32-image check; it is not a measured error rate.</li>
+        <li>Stage 2 has no “none of the above” option, so every image that passes Stage 1 receives one of the four labels.</li>
+        <li>Stage 1 may reject close-ups of comb, larvae or mites that do not show bees.</li>
+      </ul>
+      <p class="small">Wrong result? <a href={SITE.links.wrongResultIssue} rel="noopener">Report it on GitHub</a> or <a href={`mailto:${SITE.contactEmail}?subject=ApisSight%20wrong%20result`}>email the team</a>. Do not attach photos containing people or location data.</p>
+    </div>
     <p id="results-note" class="notice" hidden></p>
     <p><button type="button" id="btn-back-results" class="btn" hidden>Back to current results</button></p>
     <p id="results-empty" class="muted">No results yet. Add images and analyse them, or view a saved run below.</p>
@@ -170,20 +200,17 @@ const stage2ModelUrl = modelHref("/stage2/model.json");
     </p>
     <p>{SITE.privacyNote}</p>
 
-    <h2>Parity test — the gate before launch</h2>
+    <h2>Browser parity check</h2>
     <p>
-      Before any browser demo ships, the converted browser models must agree with the original
-      models on at least 30 test images, under the acceptance rules in the master plan
-      (§7.4). If they do not agree, the demo switches to a Python API instead of changing the
-      models. The models are never retrained, modified, or replaced. Conversion and parity scripts,
-      with exact run instructions, are in the repository's <code>ml/</code> folder. An unlabelled
-      parity image set has been collected; a labelled set for accuracy measurement is still
-      needed from the team or experts.
+      The converted browser models passed parity testing against the original Python pipeline on
+      32 unlabelled images: Stage 1 and Stage 2 agreed on all 32, with no gate mismatches. Parity
+      is backend agreement only, not accuracy. Independent measurement of the demo models is
+      pending, and no accuracy figure is published for them. The models are never retrained,
+      modified, or replaced.
     </p>
     <p>
-      <StatusBadge kind="review" label="Parity image set collected (unlabelled)" />
-      <StatusBadge kind="pending" label="Conversion pending" />
-      <StatusBadge kind="pending" label="Parity report pending" />
+      <StatusBadge kind="planned" label="Parity passed in Chromium and Firefox" />
+      <StatusBadge kind="pending" label="Labelled measurement pending" />
     </p>
 
     <Disclaimer />
@@ -198,19 +225,24 @@ const stage2ModelUrl = modelHref("/stage2/model.json");
 
   <script>
     import { initDetector } from "../lib/detector/ui";
-    import { parsePreprocessVariant } from "../lib/detector/preprocess";
-    import { href, modelHref } from "../site.config";
+    import { resolveDetectorHooks } from "../lib/detector/testHooks";
+    import { SITE, href, modelHref } from "../site.config";
     const app = document.getElementById("detector-app");
-    // Test/support hook: ?models=/some-folder points the detector at a
-    // different same-origin model folder (the e2e tests serve the invalid
-    // stub set this way). Only single-leading-slash paths are honoured.
-    const params = new URLSearchParams(location.search);
-    const override = params.get("models");
-    const overrideBase =
-      override && /^\/(?!\/)/.test(override) ? href(override) : null;
-    // Parity hook: ?preprocess=pillow|lanczos3|canvas|passthrough selects
-    // the worker preprocessing variant. Unknown values fall back to "pillow".
-    const preprocessVariant = parsePreprocessVariant(params.get("preprocess"));
+    // Production lock: ?preprocess=, ?pixels= and ?models= work only in
+    // test builds (PUBLIC_APISSIGHT_TEST_HOOKS=1). Production always uses
+    // Pillow-exact preprocessing and the published models.
+    const hooks = resolveDetectorHooks(
+      new URLSearchParams(location.search),
+      import.meta.env.PUBLIC_APISSIGHT_TEST_HOOKS === "1",
+    );
+    const overrideBase = hooks.modelOverrideBase ? href(hooks.modelOverrideBase) : null;
+    const shared = {
+      preprocessVariant: hooks.preprocessVariant,
+      testHooks: hooks.testHooks,
+      wasmBaseUrl: href("/tfjs-wasm/"),
+      wrongResultUrl: SITE.links.wrongResultIssue,
+      wrongResultMailto: `mailto:${SITE.contactEmail}?subject=ApisSight%20wrong%20result`,
+    };
     initDetector(
       overrideBase
         ? {
@@ -218,14 +250,14 @@ const stage2ModelUrl = modelHref("/stage2/model.json");
             stage1ModelUrl: `${overrideBase}/stage1/model.json`,
             stage2ManifestUrl: `${overrideBase}/stage2/manifest.json`,
             stage2ModelUrl: `${overrideBase}/stage2/model.json`,
-            preprocessVariant,
+            ...shared,
           }
         : {
             stage1ManifestUrl: app?.dataset.stage1Manifest ?? modelHref("/stage1/manifest.json"),
             stage1ModelUrl: app?.dataset.stage1Model ?? modelHref("/stage1/model.json"),
             stage2ManifestUrl: app?.dataset.stage2Manifest ?? modelHref("/stage2/manifest.json"),
             stage2ModelUrl: app?.dataset.stage2Model ?? modelHref("/stage2/model.json"),
-            preprocessVariant,
+            ...shared,
           },
     );
   </script>

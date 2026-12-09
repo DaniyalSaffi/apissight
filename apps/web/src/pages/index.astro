@@ -10,7 +10,7 @@ import { SITE, href } from "../site.config";
     <div class="container">
       <h1>Healthy hives, sharper eyes.</h1>
       <p class="lead">
-        A photo check that helps beekeepers spot three honeybee diseases early, built from a
+        A photo check that helps beekeepers flag possible signs of three honeybee diseases, built from a
         final-year project at Namal University. It supports inspection. It never replaces it.
       </p>
       <div class="hero-actions">
@@ -18,8 +18,8 @@ import { SITE, href } from "../site.config";
         <a class="btn btn-secondary" href={href("/project")}>Read the project</a>
       </div>
       <p class="small muted" style="margin-top:1rem;">
-        {SITE.name}. The detector interface is built, and the converted models passed parity
-        testing, but they are not published yet, so no analysis runs yet.
+        {SITE.name}. The converted models passed browser parity testing and are published in this
+        repository. Independent measurement of the demo models is pending.
       </p>
     </div>
   </section>
@@ -30,11 +30,11 @@ import { SITE, href } from "../site.config";
       <div class="grid">
         <article class="card">
           <h3>Live detector</h3>
-          <p><StatusBadge kind="pending" label="Live demo coming soon" /></p>
+          <p><StatusBadge kind="planned" label="Live detector" /></p>
           <p>
             The detector interface, queue, history, and exports are built. The converted models
-            passed parity testing but are not published yet, so the detector shows a coming-soon
-            state and runs no analysis.
+            passed browser parity testing and now run on your device. Results are decision support
+            only; independent measurement of the demo models is pending.
           </p>
           <p><a href={href("/detector")}>Open the detector</a></p>
         </article>
@@ -79,7 +79,7 @@ import { SITE, href } from "../site.config";
       </p>
       <p>
         This project asks a narrower question: can a photo, checked by two small image models,
-        give a beekeeper an early, non-invasive signal that a closer look is needed?
+        give a beekeeper a prompt, non-invasive signal that a closer look is needed?
       </p>
       <p>
         Cited figures for pollination value and colony losses are published with sources on the
