@@ -50,7 +50,7 @@ const en = {
     "The explanation below still applies, but no analysis can run without JavaScript.",
   dropzoneStrong: "Drop images here, paste an image, or choose files.",
   dropzoneHelp:
-    "JPEG, PNG, or WebP, up to 20 MB and about 20 megapixels each. Larger photos are refused with a clear message. On a phone, choosing files offers the camera. Images are analysed on this device and are not uploaded.",
+    "JPEG, PNG, or WebP images up to 20 MB each. Larger files are refused with a clear message. On a phone, choosing files offers the camera. Everything is analysed on this device and is not uploaded.",
   dropzoneAria: "Add images: drop them here, paste an image, or choose files",
   trySample: "Try a sample",
   sampleIntro:
@@ -256,6 +256,10 @@ const en = {
   thresholdSettingLabel: "Show Stage 2 classes at or above",
   thresholdHelp: "Classes at or above this score are listed on each result card. The top prediction stays the official result.",
   otherPossibilities: "Other possibilities",
+  noOtherClassAbove: (threshold: string) => `No other class above ${threshold}%.`,
+  classWord: "Class",
+  modelLabelWord: "Model label",
+  scoreWord: "Score",
   noClassAbove: (threshold: string, label: string, percent: string) =>
     `No class above ${threshold}%. Closest: ${label} (${percent}%).`,
   strengthStrong: "Strong signal",
@@ -391,7 +395,7 @@ const de: DetectorStrings = {
   dropzoneStrong:
     "Ziehen Sie Bilder hierher, fügen Sie ein Bild ein oder wählen Sie Dateien aus.",
   dropzoneHelp:
-    "JPEG, PNG oder WebP, bis zu 20 MB und etwa 20 Megapixel pro Bild. Größere Fotos werden mit einer klaren Meldung abgelehnt. Auf dem Telefon bietet die Dateiauswahl auch die Kamera an. Bilder werden auf diesem Gerät analysiert und nicht hochgeladen.",
+    "JPEG-, PNG- oder WebP-Bilder bis zu 20 MB pro Bild. Größere Dateien werden mit einer klaren Meldung abgelehnt. Auf dem Telefon bietet die Dateiauswahl auch die Kamera an. Alles wird auf diesem Gerät analysiert und nicht hochgeladen.",
   dropzoneAria: "Bilder hinzufügen: hierher ziehen, ein Bild einfügen oder Dateien auswählen",
   trySample: "Beispiel ausprobieren",
   sampleIntro:
@@ -602,6 +606,10 @@ const de: DetectorStrings = {
   thresholdSettingLabel: "Klassen der Stufe 2 anzeigen ab",
   thresholdHelp: "Klassen mit diesem Wert oder darüber werden auf jeder Ergebniskarte aufgeführt. Die Top-Vorhersage bleibt das offizielle Ergebnis.",
   otherPossibilities: "Weitere Möglichkeiten",
+  noOtherClassAbove: (threshold: string) => `Keine weitere Klasse über ${threshold}%.`,
+  classWord: "Klasse",
+  modelLabelWord: "Modellbezeichnung",
+  scoreWord: "Wert",
   noClassAbove: (threshold: string, label: string, percent: string) =>
     `Keine Klasse über ${threshold}%. Am nächsten: ${label} (${percent}%).`,
   strengthStrong: "Starkes Signal",
@@ -733,7 +741,7 @@ const ur: DetectorStrings = {
     "نیچے دی گئی وضاحت پھر بھی لاگو ہوتی ہے، لیکن JavaScript کے بغیر کوئی تجزیہ نہیں چل سکتا۔",
   dropzoneStrong: "تصاویر یہاں چھوڑیں، تصویر پیسٹ کریں، یا فائلیں منتخب کریں۔",
   dropzoneHelp:
-    "JPEG، PNG یا WebP، ہر ایک 20 MB اور تقریباً 20 میگا پکسل تک۔ بڑی تصاویر واضح پیغام کے ساتھ مسترد کر دی جاتی ہیں۔ فون پر فائلیں منتخب کرنے سے کیمرہ بھی ملتا ہے۔ تصاویر اسی آلے پر جانچی جاتی ہیں اور اپ لوڈ نہیں ہوتیں۔",
+    "JPEG، PNG یا WebP تصاویر، ہر ایک 20 MB تک۔ بڑی فائلیں واضح پیغام کے ساتھ مسترد کر دی جاتی ہیں۔ فون پر فائلیں منتخب کرنے سے کیمرہ بھی ملتا ہے۔ سب کچھ اسی آلے پر جانچا جاتا ہے اور اپ لوڈ نہیں ہوتا۔",
   dropzoneAria: "تصاویر شامل کریں: یہاں چھوڑیں، تصویر پیسٹ کریں، یا فائلیں منتخب کریں",
   trySample: "نمونہ آزمائیں",
   sampleIntro:
@@ -940,6 +948,10 @@ const ur: DetectorStrings = {
   thresholdSettingLabel: "مرحلہ 2 کی کلاسز اس حد پر یا اس سے اوپر دکھائیں",
   thresholdHelp: "اس اسکور پر یا اس سے اوپر کی کلاسز ہر نتیجہ کارڈ پر درج ہوتی ہیں۔ سرفہرست پیش گوئی ہی سرکاری نتیجہ رہتی ہے۔",
   otherPossibilities: "دیگر امکانات",
+  noOtherClassAbove: (threshold: string) => `کوئی اور کلاس ${threshold}% سے اوپر نہیں۔`,
+  classWord: "کلاس",
+  modelLabelWord: "ماڈل لیبل",
+  scoreWord: "اسکور",
   noClassAbove: (threshold: string, label: string, percent: string) =>
     `کوئی کلاس ${threshold}% سے اوپر نہیں۔ قریب ترین: ${label} (${percent}%)۔`,
   strengthStrong: "مضبوط اشارہ",

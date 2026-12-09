@@ -49,7 +49,7 @@ test("real models: sample gallery analyses and shows limitations", async ({ page
   await expect(card.locator(".chip-status")).toBeVisible();
   await expect(card.locator(".conf-bar-main")).toBeVisible();
   await card.locator("details.result-details > summary").click();
-  await expect(card).toContainText("Stage 1:");
+  await expect(card.locator(".details-table")).toHaveCount(2);
   await expect(card).toContainText("Limits:");
   await expect(card.getByRole("link", { name: "Report a wrong result" })).toBeVisible();
   // Export is one dropdown with the four formats.

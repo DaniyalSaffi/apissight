@@ -57,3 +57,28 @@ export function strengthFor(probability: number, threshold: number): Strength | 
   if (probability >= normalizeThreshold(threshold)) return "weak";
   return null;
 }
+
+/**
+ * "Other possibilities": classes at/above threshold EXCLUDING top-1.
+ * Top class appears in headline and Details only, never here.
+ */
+export function otherPossibilities(
+  probabilities: StageProbabilities[] | null | undefined,
+  topLabel: string | null | undefined,
+  threshold: number,
+): StageProbabilities[] {
+  return classesAboveThreshold(probabilities, threshold).filter(
+    (entry) => entry.label !== topLabel,
+  );
+}
+
+/** All probabilities sorted highest first (Details table). */
+export function sortedProbabilities(
+  probabilities: StageProbabilities[] | null | undefined,
+): StageProbabilities[] {
+  if (!probabilities) return [];
+  return probabilities
+    .map((entry, index) => ({ entry, index }))
+    .sort((a, b) => b.entry.probability - a.entry.probability || a.index - b.index)
+    .map(({ entry }) => entry);
+}
