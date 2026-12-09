@@ -15,7 +15,8 @@
     "pretest:e2e": "node tests/fixtures/generate-stub-models.mjs",
     "preview": "npm run preview --workspace=apps/web",
     "test": "node --experimental-strip-types --test tests/unit/*.test.mjs",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "check:i18n": "node --experimental-strip-types scripts/check-i18n.mjs"
   },
   "version": "0.1.0",
   "workspaces": [
