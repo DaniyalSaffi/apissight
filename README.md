@@ -30,9 +30,10 @@ local research notes (entries #37–#42) and the local open-items list
   parity/measurement run exists. See the local open-items list (metrics
   decision record) and `docs/PARITY_REPORT.md`.
 - The Detector page runs the **Phase 2 detector UI** (queue, result cards,
-  history, exports, charts, offline support) but shows a friendly
-  **"Live demo coming soon"** state until the converted models exist and
-  parity passes. No mock predictions. See `ml/COLAB_RUNBOOK.md`.
+  history, exports, charts, offline support) with the converted models
+  published in `apps/web/public/models/` by owner decision on 2026-12-09
+  (Option A). All rights reserved; no licence is granted. The original
+  `.h5` files are not published. No mock predictions.
 - The site makes no licence, open-source, patent, market, or "field-validated"
   claims. Wording is deliberately cautious: this is a prototype for
   decision support, not a replacement for expert inspection.
@@ -79,7 +80,7 @@ apps/web/            Astro site (showcase pages + detector + DE/UR shells)
   public/manifest.webmanifest + sw.js + icons/   PWA (offline app shell)
 packages/core/         Shared types + inference interfaces (incl. detector types)
 packages/ui/           Design tokens (honey palette, type scale)
-packages/models/       Converted model output — EMPTY until conversion + parity pass
+packages/models/       Model manifest templates (published weights live in apps/web/public/models/)
 ml/                    Conversion + parity scripts, Colab runbook (no training)
   parity_images/       Unlabelled parity image set (gitignored; backend-agreement only)
 docs/                  Pages setup, parity report, model-publishing note
@@ -104,9 +105,9 @@ release automatically on push to `main` and on manual dispatch.
 ## Documents
 
 - `docs/GITHUB_PAGES_SETUP.md` — click-by-click Pages setup.
-- `docs/PARITY_REPORT.md` — parity template; pending until the Colab run.
-- `docs/MODEL_PUBLISHING.md` — decision note: how converted model weights may
-  be published once the IP decision is recorded.
+- `docs/PARITY_REPORT.md` — browser parity report; passed 2026-11-12.
+- `docs/MODEL_PUBLISHING.md` — decision note: Option A chosen 2026-12-09;
+  converted weights are in the public repo, originals stay unpublished.
 - `ml/COLAB_RUNBOOK.md` — exact Colab steps for conversion + parity.
 - `ml/README.md` — dashboard-reference mapping to Phase 2 detector requirements.
 

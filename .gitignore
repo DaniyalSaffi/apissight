@@ -10,7 +10,8 @@ apps/web/.astro/
 .env.*
 !.env.example
 
-# Models — never commit originals or converted weights until the IP decision is recorded
+# Models — never commit originals. Converted weights are published in
+# apps/web/public/models/ by owner decision 2026-12-09 (option A).
 ml/originals/
 ml/converted/
 *.h5
@@ -29,8 +30,6 @@ ml/parity-data/
 ml/parity-results/
 # Collected parity images (licensed, unlabelled) — kept out of the public repo
 ml/parity_images/
-# Converted models served by the site — kept out until the IP decision is recorded
-apps/web/public/models/
 
 # Test artefacts — generated fixtures and reports, never committed
 tests/fixtures/stub-valid/
