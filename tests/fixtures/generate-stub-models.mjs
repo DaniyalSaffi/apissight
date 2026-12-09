@@ -12,8 +12,9 @@
  * stub-valid: Stage 1 top label is "0 ..." (gate passes), Stage 2 top is DWV.
  * stub-invalid: Stage 1 top label is "1 ..." (gate blocks Stage 2).
  *
- * The sets are also copied into apps/web/dist/{models,models-invalid} so the
- * preview server serves them as real files. Route interception is NOT used:
+ * The sets are also copied into apps/web/dist/{models-stub-valid,models-invalid}
+ * so the preview server serves them as real files without overwriting the
+ * published real models in dist/models. Route interception is NOT used:
  * the detector loads its models inside a Web Worker, and the registered
  * service worker handles same-origin requests, so intercepted routes never
  * reach the worker's fetches. The build must run before the tests
@@ -144,6 +145,6 @@ if (!existsSync(distDir)) {
   console.error("apps/web/dist not found. Run `npm run build` before `npm run test:e2e`.");
   process.exit(1);
 }
-cpSync(join(root, "stub-valid"), join(distDir, "models"), { recursive: true });
+cpSync(join(root, "stub-valid"), join(distDir, "models-stub-valid"), { recursive: true });
 cpSync(join(root, "stub-invalid"), join(distDir, "models-invalid"), { recursive: true });
-console.log("Copied stub sets into apps/web/dist/{models,models-invalid} (test runtime only, never shipped).");
+console.log("Copied stub sets into apps/web/dist/{models-stub-valid,models-invalid} (test runtime only, never shipped).");
