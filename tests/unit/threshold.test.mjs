@@ -66,3 +66,22 @@ test("normalizeThreshold clamps to 5-50% in 5% steps", () => {
   assert.equal(normalizeThreshold(0.23), 0.25);
   assert.equal(normalizeThreshold(Number.NaN), 0.2);
 });
+
+import { otherPossibilities, sortedProbabilities } from "../../apps/web/src/lib/detector/threshold.ts";
+
+test("other possibilities excludes top-1 (hotfix)", () => {
+  const healthy = probs([0.994, 0.002, 0.002, 0.002]);
+  assert.deepEqual(otherPossibilities(healthy, "Healthy Honey Bee or Healthy Beehive", 0.2), []);
+  const example = probs([0.028, 0.36, 0.613, 0.0]);
+  assert.deepEqual(
+    otherPossibilities(example, "Varroa Mite Infestation", 0.2).map((e) => [e.label, e.probability]),
+    [["Deformed Wing Virus (DWV)", 0.36]],
+  );
+});
+
+test("sortedProbabilities highest first for Details", () => {
+  assert.deepEqual(
+    sortedProbabilities(probs([0.028, 0.36, 0.613, 0])).map((e) => e.probability),
+    [0.613, 0.36, 0.028, 0],
+  );
+});
