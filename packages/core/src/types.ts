@@ -136,6 +136,15 @@ export interface DetectorSettings {
   classThreshold: number;
   /** Disease chart counts the top prediction, or every class above threshold. */
   chartCountMode: "top" | "above-threshold";
+  /**
+   * Video snapshot limits (D2b). Settings may lower these, never raise
+   * them: hard caps are 300 MB, 180 s and 120 frames. Always pass stored
+   * settings through clampVideoSettings() (detector/video.ts) before use,
+   * because older stored settings may lack these fields entirely.
+   */
+  maxVideoSizeMb: number;
+  maxVideoDurationSec: number;
+  maxVideoFrames: number;
 }
 
 export const DEFAULT_SETTINGS: DetectorSettings = {
@@ -144,6 +153,9 @@ export const DEFAULT_SETTINGS: DetectorSettings = {
   autoAnalyse: false,
   classThreshold: 0.2,
   chartCountMode: "top",
+  maxVideoSizeMb: 300,
+  maxVideoDurationSec: 180,
+  maxVideoFrames: 120,
 };
 
 /** Healthy vs diseased badge rule, from the dashboard reference code. */
@@ -175,6 +187,16 @@ export interface QueueItem {
   selected: boolean;
   /** Upload batch this item arrived in; the latest batch is highlighted. */
   batch: number;
+  /** Video snapshots only (D2b): id of the video group they came from. */
+  videoGroupId?: string;
+  /** Video snapshots only: original video file name, for display/exports. */
+  videoGroupName?: string;
+  /**
+   * Video snapshots only: position in the video in seconds. This is the
+   * actual time the browser reached after seeking (video.currentTime),
+   * which can differ slightly from the requested snapshot time.
+   */
+  videoTimestampSec?: number;
 }
 
 /** One analysed image, as stored in history and exports. */
@@ -190,6 +212,12 @@ export interface HistoryItem {
   stage1Probabilities: StageProbabilities[];
   stage2Probabilities: StageProbabilities[] | null;
   reanalysedAt?: string | null;
+  /** Queue item id, so summary cells can scroll to the result card. */
+  queueId?: string;
+  /** Video snapshots only (D2b): group id/name and actual timestamp. */
+  videoGroupId?: string;
+  videoGroupName?: string;
+  videoTimestampSec?: number;
 }
 
 export interface HistoryRun {
