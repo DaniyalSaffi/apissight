@@ -35,6 +35,7 @@ ml/parity_images/
 tests/fixtures/stub-valid/
 tests/fixtures/stub-invalid/
 test-results/
+test-results/video-fixtures/
 playwright-report/
 playwright/.cache/
 

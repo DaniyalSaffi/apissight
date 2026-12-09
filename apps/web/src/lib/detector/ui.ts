@@ -27,9 +27,24 @@ import {
   sortedProbabilities,
   strengthFor,
 } from "./threshold.ts";
-import { clearRuns, deleteRun, listRuns, saveRun } from "./history";
+import { clearRuns, deleteRun, historyItemFromQueueItem, listRuns, saveRun } from "./history";
 import { clearCharts, renderCharts } from "./charts";
 import { exportCsv, exportJson, exportPdf, exportXlsx } from "./exports";
+import {
+  clampVideoSettings,
+  estimateSnapshots,
+  extractSnapshots,
+  formatTimestamp,
+  isVideoFile,
+  normalizeIntervalSec,
+  probeVideo,
+  snapshotFileName,
+  snapshotTimestamps,
+  suggestedInterval,
+  summariseVideo,
+  validateVideoMeta,
+  type ExtractedSnapshot,
+} from "./video.ts";
 import {
   getDetectorStrings,
   localizeErrorMessage,
@@ -58,16 +73,22 @@ function percent(value: number): string {
 }
 
 function loadSettings(): DetectorSettings {
+  let parsed: Partial<DetectorSettings> = {};
   try {
     const raw = localStorage.getItem(SETTINGS_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw) as Partial<DetectorSettings>;
-      return { ...DEFAULT_SETTINGS, ...parsed };
-    }
+    if (raw) parsed = JSON.parse(raw) as Partial<DetectorSettings>;
   } catch {
     /* Fall through to defaults. */
   }
-  return { ...DEFAULT_SETTINGS };
+  // Defaults merge first so settings stored before D2b (no video fields)
+  // still load; clampVideoSettings also accepts the legacy videoMax*
+  // spellings and enforces the hard caps (300 MB / 180 s / 120 frames).
+  const merged = { ...DEFAULT_SETTINGS, ...parsed };
+  const limits = clampVideoSettings(parsed);
+  merged.maxVideoSizeMb = limits.maxVideoSizeMb;
+  merged.maxVideoDurationSec = limits.maxVideoDurationSec;
+  merged.maxVideoFrames = limits.maxVideoFrames;
+  return merged;
 }
 
 function saveSettings(settings: DetectorSettings): void {
@@ -113,20 +134,7 @@ async function makeThumbnail(file: File): Promise<string | null> {
 }
 
 function queueItemToHistory(item: QueueItem): HistoryItem | null {
-  if (!item.result || !item.analysedAt) return null;
-  return {
-    file: item.fileName,
-    analysedAt: item.analysedAt,
-    thumbnail: item.thumbnail,
-    stage1: item.result.stage1.label,
-    stage1Confidence: item.result.stage1.confidence,
-    valid: item.result.valid,
-    stage2: item.result.stage2?.label ?? null,
-    stage2Confidence: item.result.stage2?.confidence ?? null,
-    stage1Probabilities: item.result.stage1.probabilities,
-    stage2Probabilities: item.result.stage2?.probabilities ?? null,
-    reanalysedAt: item.reanalysedAt,
-  };
+  return historyItemFromQueueItem(item);
 }
 
 export function initDetector(urls: DetectorUrls): void {
@@ -145,6 +153,7 @@ export function initDetector(urls: DetectorUrls): void {
   const settings = loadSettings();
   settings.classThreshold = normalizeThreshold(settings.classThreshold);
   if (settings.chartCountMode !== "above-threshold") settings.chartCountMode = "top";
+  const collapsedVideoGroups = new Set<string>();
   const queue = new QueueController(lang);
   let statusFilter: string = "all";
   let viewingRun: HistoryRun | null = null;
@@ -240,7 +249,12 @@ export function initDetector(urls: DetectorUrls): void {
     setDisabled("btn-stop", !queue.running);
     setDisabled(
       "btn-restart",
-      !ready || queue.items.every((item) => item.status !== "completed" && item.status !== "failed"),
+      !ready ||
+        queue.items.every(
+          (item) =>
+            (item.status !== "completed" && item.status !== "failed") ||
+            !queue.hasBlob(item.id),
+        ),
     );
     setDisabled("btn-clear-queue", queue.items.length === 0);
     const selected = queue.items.filter((item) => item.selected).length;
@@ -291,8 +305,33 @@ export function initDetector(urls: DetectorUrls): void {
       queueList.innerHTML = `<li class="muted">${escapeHtml(s.queueEmptyFiltered)}</li>`;
       return;
     }
+    const groupHeader = (item: QueueItem): string => {
+      if (!item.videoGroupId) return "";
+      const groupItems = queue.itemsInGroup(item.videoGroupId);
+      const collapsed = collapsedVideoGroups.has(item.videoGroupId);
+      const byStatus = new Map<string, number>();
+      for (const entry of groupItems) {
+        byStatus.set(entry.status, (byStatus.get(entry.status) ?? 0) + 1);
+      }
+      const summary = [...byStatus.entries()]
+        .map(([status, count]) => `${count} ${queueStatusLabel(status)}`)
+        .join(" \u00b7 ");
+      return `<li class="queue-group-header" data-video-group="${escapeHtml(item.videoGroupId)}">
+        <button type="button" class="btn-small" data-group-toggle="${escapeHtml(item.videoGroupId)}" aria-expanded="${String(!collapsed)}" aria-label="${escapeHtml(s.videoGroupToggle(item.videoGroupName ?? ""))}">${collapsed ? "\u25b8" : "\u25be"} <span class="queue-group-name" dir="ltr">${escapeHtml(item.videoGroupName ?? "")}</span></button>
+        <span class="queue-group-summary"><span class="chip chip-video-time">${escapeHtml(s.videoGroupCount(groupItems.length))}</span><span class="muted small">${escapeHtml(summary)}</span></span>
+        <button type="button" class="btn-small" data-group-analyse="${escapeHtml(item.videoGroupId)}">${escapeHtml(s.videoGroupAnalyse)}</button>
+        <button type="button" class="btn-small" data-group-remove="${escapeHtml(item.videoGroupId)}">${escapeHtml(s.videoGroupRemove)}</button>
+      </li>`;
+    };
+    const seenGroups = new Set<string>();
     queueList.innerHTML = visible
       .map((item) => {
+        let header = "";
+        if (item.videoGroupId && !seenGroups.has(item.videoGroupId)) {
+          seenGroups.add(item.videoGroupId);
+          header = groupHeader(item);
+        }
+        if (item.videoGroupId && collapsedVideoGroups.has(item.videoGroupId)) return header;
         const justAdded = item.batch === queue.latestBatch && item.status === "new";
         const canAnalyse =
           (item.status === "new" || item.status === "failed" || item.status === "completed") &&
@@ -306,6 +345,8 @@ export function initDetector(urls: DetectorUrls): void {
           </label>
           <span class="muted small">${formatBytes(item.fileSize)}</span>
           <span class="chip chip-${item.status}">${escapeHtml(queueStatusLabel(item.status))}</span>
+          ${item.videoTimestampSec !== undefined ? `<span class="chip chip-video-time">${escapeHtml(s.videoAtTime(formatTimestamp(item.videoTimestampSec)))}</span>` : ""}
+          ${item.videoGroupId && item.status === "completed" && !queue.hasBlob(item.id) ? `<span class="muted small">${escapeHtml(s.videoReleasedNote)}</span>` : ""}
           ${justAdded ? `<span class="chip chip-just-added">${escapeHtml(s.justAdded)}</span>` : ""}
           ${item.error ? `<span class="queue-error small">${escapeHtml(localizeErrorMessage(item.error, lang))}</span>` : ""}
           <span class="queue-actions">
@@ -319,7 +360,7 @@ export function initDetector(urls: DetectorUrls): void {
             </details>
           </span>
         </li>`;
-        return card;
+        return header + card;
       })
       .join("");
     queueList.querySelectorAll<HTMLInputElement>("[data-select]").forEach((checkbox) => {
@@ -340,6 +381,64 @@ export function initDetector(urls: DetectorUrls): void {
         if (!id) return;
         // Removing the processing image cancels it cleanly (queue.ts).
         queue.remove(id);
+        renderResults();
+        void refreshCharts();
+        syncControls();
+      });
+    });
+    queueList.querySelectorAll<HTMLButtonElement>("[data-group-toggle]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const id = button.getAttribute("data-group-toggle");
+        if (!id) return;
+        if (collapsedVideoGroups.has(id)) collapsedVideoGroups.delete(id);
+        else collapsedVideoGroups.add(id);
+        renderQueue();
+      });
+    });
+    queueList.querySelectorAll<HTMLButtonElement>("[data-group-analyse]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const id = button.getAttribute("data-group-analyse");
+        if (!id) return;
+        if (client.status !== "ready") {
+          toast(s.modelNotReady);
+          return;
+        }
+        const ids = queue
+          .itemsInGroup(id)
+          .filter(
+            (item) =>
+              queue.hasBlob(item.id) &&
+              (item.status === "new" || item.status === "failed"),
+          )
+          .map((item) => item.id);
+        if (ids.length === 0) {
+          const released = queue
+            .itemsInGroup(id)
+            .some((item) => item.status === "completed" && !queue.hasBlob(item.id));
+          toast(released ? s.videoReleasedNote : s.nothingToAnalyse);
+          return;
+        }
+        viewingRun = null;
+        const wasRunning = queue.running;
+        const outcome = queue.enqueue(ids, classify);
+        if (wasRunning) toast(s.addedToRun(ids.length));
+        else if (outcome instanceof Promise) {
+          void outcome.then(async (result) => {
+            syncControls();
+            await refreshCharts();
+            toast(result === "stopped" ? s.analysisStopped : s.analysisFinished);
+          });
+        }
+        syncControls();
+      });
+    });
+    queueList.querySelectorAll<HTMLButtonElement>("[data-group-remove]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const id = button.getAttribute("data-group-remove");
+        if (!id) return;
+        // Removing a processing snapshot cancels it cleanly (queue.ts).
+        queue.removeGroup(id);
+        collapsedVideoGroups.delete(id);
         renderResults();
         void refreshCharts();
         syncControls();
@@ -379,9 +478,104 @@ export function initDetector(urls: DetectorUrls): void {
   }
 
 
+
+  /** Colour class for a summary cell/swatch, by top Stage 2 label. */
+  function hexClassFor(item: HistoryItem): string {
+    if (!item.valid || !item.stage2) return "hex-invalid";
+    if (isHealthyLabel(item.stage2, settings.healthyKeyword)) return "hex-healthy";
+    if (item.stage2.includes("Deformed Wing")) return "hex-dwv";
+    if (item.stage2.includes("Varroa")) return "hex-varroa";
+    if (item.stage2.includes("Chalkbrood")) return "hex-chalkbrood";
+    return "hex-invalid";
+  }
+
+  /**
+   * Non-diagnostic per-video summary (D2b): counts of snapshot results
+   * only, one hex cell per analysed snapshot in video order. Clicking a
+   * cell scrolls to and highlights that snapshot's result card. There is
+   * deliberately no overall video diagnosis.
+   */
+  function renderVideoSummaries(items: HistoryItem[]): void {
+    const wrap = $("video-summaries");
+    if (!wrap) return;
+    const groups = new Map<string, HistoryItem[]>();
+    for (const item of items) {
+      if (!item.videoGroupId) continue;
+      const list = groups.get(item.videoGroupId) ?? [];
+      list.push(item);
+      groups.set(item.videoGroupId, list);
+    }
+    if (groups.size === 0) {
+      wrap.innerHTML = "";
+      return;
+    }
+    wrap.innerHTML = [...groups.entries()]
+      .map(([groupId, groupItems]) => {
+        const sorted = [...groupItems].sort(
+          (a, b) => (a.videoTimestampSec ?? 0) - (b.videoTimestampSec ?? 0),
+        );
+        const name = sorted[0].videoGroupName ?? "";
+        const summary = summariseVideo(sorted, settings.healthyKeyword);
+        const cellLabel = (item: HistoryItem): string =>
+          !item.valid || !item.stage2
+            ? s.chipInvalid
+            : localizeStageLabel(2, item.stage2, lang);
+        const legendEntries = new Map<string, string>();
+        for (const item of sorted) legendEntries.set(hexClassFor(item), cellLabel(item));
+        return `<section class="card video-summary" data-video-summary="${escapeHtml(groupId)}" aria-label="${escapeHtml(s.videoSummaryTitle(name))}">
+          <h3>${escapeHtml(s.videoSummaryTitle(name))}</h3>
+          <ul class="video-summary-counts">
+            <li>${escapeHtml(s.videoSummaryFrames(summary.analysed))}</li>
+            <li>${escapeHtml(s.videoSummaryNotHoneybee(summary.notHoneybee))}</li>
+            ${summary.topClassCounts
+              .map(
+                (entry) =>
+                  `<li>${escapeHtml(s.videoSummaryClassCount(localizeStageLabel(2, entry.label, lang), entry.count))}</li>`,
+              )
+              .join("")}
+          </ul>
+          <p class="small muted">${escapeHtml(s.videoSummaryLegend)}</p>
+          <ul class="video-summary-legend">
+            ${[...legendEntries.entries()]
+              .map(
+                ([cls, label]) =>
+                  `<li><span class="hex-swatch ${cls}" aria-hidden="true"></span><span>${escapeHtml(label)}</span></li>`,
+              )
+              .join("")}
+          </ul>
+          <div class="hex-strip" role="group" aria-label="${escapeHtml(s.videoSummaryTitle(name))}">
+            ${sorted
+              .map((item) => {
+                const time = formatTimestamp(item.videoTimestampSec ?? 0);
+                const label = cellLabel(item);
+                return `<button type="button" class="hex-cell ${hexClassFor(item)}" data-summary-target="${escapeHtml(item.queueId ?? "")}" aria-label="${escapeHtml(s.videoSummaryCell(time, label))}" title="${escapeHtml(s.videoSummaryCell(time, label))}">${escapeHtml(time)}</button>`;
+              })
+              .join("")}
+          </div>
+          <p class="small muted">${escapeHtml(s.videoSummaryNote)} ${escapeHtml(s.predictionNotDiagnosis)}.</p>
+        </section>`;
+      })
+      .join("");
+    wrap.querySelectorAll<HTMLButtonElement>("[data-summary-target]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const id = button.getAttribute("data-summary-target");
+        if (!id) return;
+        const target =
+          document.querySelector<HTMLElement>(`[data-queue-id="${CSS.escape(id)}"]`) ??
+          document.querySelector<HTMLElement>(`.queue-item[data-id="${CSS.escape(id)}"]`);
+        if (!target) return;
+        target.scrollIntoView({ behavior: "smooth", block: "center" });
+        target.classList.add("result-card-highlight");
+        window.setTimeout(() => target.classList.remove("result-card-highlight"), 2500);
+        target.focus({ preventScroll: true });
+      });
+    });
+  }
+
   function renderResults(): void {
     if (!resultsGrid) return;
     const items = displayedItems();
+    renderVideoSummaries(items);
     if (resultsEmpty) resultsEmpty.hidden = items.length > 0;
     const backButton = $("btn-back-results");
     if (backButton) backButton.hidden = viewingRun === null;
@@ -450,10 +644,11 @@ export function initDetector(urls: DetectorUrls): void {
                   )}</p>`
                 : "";
         return `
-        <article class="card result-card" data-result-for="${index}">
+        <article class="card result-card" data-result-for="${index}" data-queue-id="${escapeHtml(item.queueId ?? "")}" tabindex="-1">
           ${item.thumbnail ? `<img src="${item.thumbnail}" alt="" class="result-thumb" />` : ""}
           <p class="result-status"><span class="chip chip-status ${statusClass}">${status}</span></p>
           <h3 class="result-file" title="${escapeHtml(item.file)}">${escapeHtml(item.file)}</h3>
+          ${item.videoTimestampSec !== undefined ? `<p class="result-video-line"><span class="chip chip-video-time">${escapeHtml(s.videoAtTime(formatTimestamp(item.videoTimestampSec)))}</span>${item.videoGroupName ? `<span class="muted small" dir="ltr">${escapeHtml(item.videoGroupName)}</span>` : ""}</p>` : ""}
           <p class="result-verdict">${escapeHtml(verdict)}</p>
           <p class="result-confidence">
             <span class="score-meta"><strong class="score-value">${percent(mainConfidence)}</strong> <span class="muted small">${s.confidenceWord}</span>${item.valid ? `<span class="chip chip-strength">${escapeHtml(strengthLabel(mainConfidence))}</span>` : ""}</span>
@@ -561,16 +756,35 @@ export function initDetector(urls: DetectorUrls): void {
     const clearHistoryBtn = $("btn-clear-history") as HTMLButtonElement | null;
     if (clearHistoryBtn) clearHistoryBtn.disabled = runs.length === 0;
     historyList.innerHTML = runs
-      .map(
-        (run) => `
+      .map((run) => {
+        const videoGroups = new Map<string, HistoryItem[]>();
+        for (const item of run.items) {
+          if (!item.videoGroupId) continue;
+          const list = videoGroups.get(item.videoGroupId) ?? [];
+          list.push(item);
+          videoGroups.set(item.videoGroupId, list);
+        }
+        const videoLines = [...videoGroups.values()]
+          .map((groupItems) => {
+            const sorted = [...groupItems].sort(
+              (a, b) => (a.videoTimestampSec ?? 0) - (b.videoTimestampSec ?? 0),
+            );
+            const times = sorted
+              .map((item) => formatTimestamp(item.videoTimestampSec ?? 0))
+              .join(", ");
+            return `<span class="history-video-line"><span class="chip chip-video-time">${escapeHtml(s.videoHistoryGroup(sorted[0].videoGroupName ?? "", sorted.length, times))}</span></span>`;
+          })
+          .join("");
+        return `
         <li class="history-item">
           <span>${escapeHtml(run.createdAt)}</span>
           <span>${escapeHtml(s.historyImages(run.items.length))}</span>
           <span class="muted small">${s.modelWord} ${escapeHtml(run.modelVersion === "unknown" ? s.unknownWord : run.modelVersion)}</span>
           <button type="button" class="btn-small" data-view-run="${escapeHtml(run.id)}">${s.view}</button>
           <button type="button" class="btn-small" data-delete-run="${escapeHtml(run.id)}">${s.deleteWord}</button>
-        </li>`,
-      )
+          ${videoLines}
+        </li>`;
+      })
       .join("");
     historyList.querySelectorAll<HTMLButtonElement>("[data-view-run]").forEach((button) => {
       button.addEventListener("click", async () => {
@@ -643,7 +857,10 @@ export function initDetector(urls: DetectorUrls): void {
   }
 
   async function addFiles(fileList: FileList | File[]): Promise<string[]> {
-    const incoming = [...fileList];
+    const all = [...fileList];
+    const videos = all.filter((file) => isVideoFile(file));
+    const incoming = all.filter((file) => !isVideoFile(file));
+    for (const video of videos) void openVideo(video);
     const batch = queue.nextBatch();
     const addedIds: string[] = [];
     for (const file of incoming) {
@@ -719,6 +936,590 @@ export function initDetector(urls: DetectorUrls): void {
     const element = $(id);
     if (element) element.addEventListener("click", handler);
   };
+  // ---- Video snapshots (D2b) -------------------------------------------
+  // One video at a time in the panel; further videos queue and open when
+  // the panel closes (toast says so). Snapshots are lossless PNG blobs
+  // added to the normal queue (grouped, duplicates allowed), so Stop /
+  // Pause / Resume / Restart / filter / selection all work unchanged.
+  // The video is only ever read in this browser; nothing is uploaded.
+  //
+  // Blob release decision: a snapshot's full PNG is released as soon as
+  // its analysis completes (queue.onChange below), per "PNG blobs only
+  // until analysed or removed". A failed snapshot keeps its blob so
+  // Retry works; it is released on later success or removal. Released
+  // snapshots cannot be re-analysed: the queue card shows
+  // videoReleasedNote, analyse/re-analyse scopes skip them (queue.ts
+  // hasBlob checks), and the user can extract the frame again.
+  interface PanelSnapshot {
+    id: string;
+    actualSec: number;
+    thumbnail: string | null;
+    blob: Blob | null;
+    selected: boolean;
+    failed: boolean;
+  }
+  let videoFile: File | null = null;
+  let videoObjectUrl: string | null = null;
+  let videoDuration = 0;
+  let videoWidth = 0;
+  let videoHeight = 0;
+  let videoGroupId = "";
+  let panelSnapshots: PanelSnapshot[] = [];
+  let videoExtracting = false;
+  let videoProbing = false;
+  let videoIntervalMode: number | "custom" = 2;
+  // Suggested interval can exceed the 60 s custom-input cap when the
+  // frame cap is tiny; it is honoured only via the one-click button.
+  let videoIntervalOverride: number | null = null;
+  let extractAbort: AbortController | null = null;
+  let probeAbort: AbortController | null = null;
+  let videoGeneration = 0;
+  let dialogTrigger: HTMLElement | null = null;
+  let dialogObjectUrl: string | null = null;
+  const pendingVideos: File[] = [];
+
+  const videoPanel = $("video-panel");
+  const videoError = $("video-error");
+  const videoBody = $("video-body");
+  const videoPreview = $<HTMLVideoElement>("video-preview");
+  const videoScrubber = $<HTMLInputElement>("video-scrubber");
+
+  const videoLimits = () => clampVideoSettings(settings);
+
+  function videoIntervalSec(): number {
+    if (videoIntervalOverride !== null) return videoIntervalOverride;
+    if (videoIntervalMode === "custom") {
+      const input = $<HTMLInputElement>("video-custom-interval");
+      return normalizeIntervalSec(Number(input?.value ?? 3));
+    }
+    return videoIntervalMode;
+  }
+
+  function showVideoError(message: string | null): void {
+    if (!videoError) return;
+    videoError.hidden = !message;
+    videoError.textContent = message ?? "";
+  }
+
+  function setVideoStatus(message: string | null): void {
+    const status = $("video-status");
+    if (!status) return;
+    status.hidden = !message;
+    status.textContent = message ?? "";
+  }
+
+  function updateVideoLimitsLine(): void {
+    const limits = videoLimits();
+    const line = $("video-limits");
+    if (line) {
+      line.textContent = s.videoLimits(
+        limits.maxVideoSizeMb,
+        limits.maxVideoDurationSec,
+        limits.maxVideoFrames,
+      );
+    }
+  }
+
+  function updateVideoEstimate(): void {
+    const estimate = $("video-estimate");
+    const warning = $("video-cap-warning");
+    const extractBtn = $<HTMLButtonElement>("video-extract");
+    updateVideoLimitsLine();
+    if (!videoDuration) {
+      if (extractBtn) extractBtn.disabled = true;
+      return;
+    }
+    const count = estimateSnapshots(videoDuration, videoIntervalSec());
+    const cap = videoLimits().maxVideoFrames;
+    if (estimate) estimate.textContent = s.videoEstimate(count);
+    const over = count > cap;
+    if (warning) warning.hidden = !over;
+    if (over) {
+      const text = $("video-cap-text");
+      if (text) text.textContent = s.videoOverCap(count, cap);
+      const suggested = suggestedInterval(videoDuration, cap);
+      const useBtn = $<HTMLButtonElement>("video-use-suggested");
+      if (useBtn) {
+        useBtn.textContent = s.videoUseInterval(String(suggested));
+        useBtn.onclick = () => {
+          videoIntervalMode = "custom";
+          videoIntervalOverride = suggested;
+          const input = $<HTMLInputElement>("video-custom-interval");
+          if (input) input.value = String(suggested);
+          syncVideoIntervalButtons();
+          updateVideoEstimate();
+        };
+      }
+    }
+    if (extractBtn) extractBtn.disabled = over || videoExtracting || videoProbing;
+  }
+
+  function syncVideoIntervalButtons(): void {
+    document.querySelectorAll<HTMLButtonElement>("[data-video-interval]").forEach((button) => {
+      const value = button.getAttribute("data-video-interval");
+      const active =
+        value === "custom" ? videoIntervalMode === "custom" : Number(value) === videoIntervalMode;
+      button.setAttribute("aria-pressed", String(active));
+    });
+    const wrap = $("video-custom-wrap");
+    if (wrap) wrap.hidden = videoIntervalMode !== "custom";
+  }
+
+  function syncVideoAnalyseButtons(): void {
+    const usable = panelSnapshots.filter((snap) => !snap.failed && snap.blob);
+    const selected = usable.filter((snap) => snap.selected);
+    const selectedBtn = $<HTMLButtonElement>("video-analyse-selected");
+    const allBtn = $<HTMLButtonElement>("video-analyse-all");
+    if (selectedBtn) {
+      selectedBtn.textContent = s.videoAnalyseSelected(selected.length);
+      selectedBtn.disabled = selected.length === 0;
+    }
+    if (allBtn) {
+      allBtn.textContent = s.videoAnalyseAll(usable.length);
+      allBtn.disabled = usable.length === 0;
+    }
+    const removeSelected = $<HTMLButtonElement>("video-remove-selected");
+    if (removeSelected) {
+      removeSelected.disabled = !panelSnapshots.some((snap) => snap.selected);
+    }
+  }
+
+  function renderPanelSnapshots(): void {
+    const wrap = $("video-snapshots-wrap");
+    const grid = $("video-snapshot-grid");
+    if (!wrap || !grid) return;
+    wrap.hidden = panelSnapshots.length === 0;
+    grid.innerHTML = panelSnapshots
+      .map((snap) => {
+        const time = formatTimestamp(snap.actualSec);
+        return `<li class="video-snapshot${snap.failed ? " video-snapshot-failed" : ""}" data-snapshot="${escapeHtml(snap.id)}">
+          ${
+            snap.thumbnail && !snap.failed
+              ? `<button type="button" class="video-snapshot-thumb" data-snapshot-preview="${escapeHtml(snap.id)}" aria-label="${escapeHtml(s.videoPreviewSnapshot(time))}"><img src="${snap.thumbnail}" alt="" /></button>`
+              : `<span class="video-snapshot-thumb video-snapshot-empty" aria-hidden="true"></span>`
+          }
+          <span class="video-snapshot-time">${escapeHtml(time)}</span>
+          ${snap.failed ? `<span class="chip chip-failed">${escapeHtml(s.videoFrameFailed)}</span>` : ""}
+          <label class="queue-select">
+            <input type="checkbox" data-snapshot-select="${escapeHtml(snap.id)}" ${snap.selected ? "checked" : ""} ${snap.failed ? "disabled" : ""} aria-label="${escapeHtml(s.videoSelectSnapshot(time))}" />
+          </label>
+          <button type="button" class="btn-small video-snapshot-remove" data-snapshot-remove="${escapeHtml(snap.id)}" aria-label="${escapeHtml(s.videoRemoveSnapshot(time))}">\u00d7</button>
+        </li>`;
+      })
+      .join("");
+    grid.querySelectorAll<HTMLInputElement>("[data-snapshot-select]").forEach((checkbox) => {
+      checkbox.addEventListener("change", () => {
+        const snap = panelSnapshots.find(
+          (entry) => entry.id === checkbox.getAttribute("data-snapshot-select"),
+        );
+        if (snap) snap.selected = checkbox.checked;
+        syncVideoAnalyseButtons();
+      });
+    });
+    grid.querySelectorAll<HTMLButtonElement>("[data-snapshot-remove]").forEach((button) => {
+      button.addEventListener("click", () => {
+        panelSnapshots = panelSnapshots.filter(
+          (entry) => entry.id !== button.getAttribute("data-snapshot-remove"),
+        );
+        renderPanelSnapshots();
+      });
+    });
+    grid.querySelectorAll<HTMLButtonElement>("[data-snapshot-preview]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const snap = panelSnapshots.find(
+          (entry) => entry.id === button.getAttribute("data-snapshot-preview"),
+        );
+        if (!snap || snap.failed) return;
+        const dialog = $<HTMLDialogElement>("video-snapshot-dialog");
+        const img = $<HTMLImageElement>("video-snapshot-dialog-img");
+        const caption = $("video-snapshot-dialog-caption");
+        if (dialogObjectUrl) URL.revokeObjectURL(dialogObjectUrl);
+        dialogObjectUrl = snap.blob ? URL.createObjectURL(snap.blob) : null;
+        if (img) img.src = dialogObjectUrl ?? snap.thumbnail ?? "";
+        if (caption) {
+          caption.textContent = `${videoFile?.name ?? ""} ${s.videoAtTime(formatTimestamp(snap.actualSec))}`;
+        }
+        dialogTrigger = button;
+        if (dialog && typeof dialog.showModal === "function") dialog.showModal();
+        else dialog?.setAttribute("open", "");
+        $<HTMLButtonElement>("video-snapshot-dialog-close")?.focus();
+      });
+    });
+    syncVideoAnalyseButtons();
+  }
+
+  function closeSnapshotDialog(): void {
+    const dialog = $<HTMLDialogElement>("video-snapshot-dialog");
+    if (dialog?.open) dialog.close();
+    dialog?.removeAttribute("open");
+  }
+
+  function videoErrorMessage(code: string, width = 0, height = 0): string {
+    const limits = videoLimits();
+    switch (code) {
+      case "too-large":
+        return s.videoErrTooLarge(limits.maxVideoSizeMb);
+      case "too-long":
+        return s.videoErrTooLong(limits.maxVideoDurationSec);
+      case "no-video-track":
+        return s.videoErrNoTrack;
+      case "resolution-too-high":
+        return s.videoErrResolution(width, height);
+      case "corrupted":
+        return s.videoErrCorrupted;
+      case "zero-duration":
+      case "infinite-duration":
+      case "bad-duration":
+        return s.videoErrBadDuration;
+      default:
+        // unsupported-codec / unsupported-container / probe-timeout / no-dom
+        return s.videoErrUnsupported;
+    }
+  }
+
+  function refuseVideo(message: string): void {
+    if (videoBody) videoBody.hidden = true;
+    setVideoStatus(null);
+    showVideoError(message);
+    updateVideoLimitsLine();
+  }
+
+  async function openVideo(file: File): Promise<void> {
+    if (videoPanel && !videoPanel.hidden && videoFile) {
+      // Sequential handling: one panel at a time, never stuck.
+      pendingVideos.push(file);
+      toast(s.videoQueued(pendingVideos.length));
+      return;
+    }
+    const generation = ++videoGeneration;
+    videoFile = file;
+    panelSnapshots = [];
+    videoDuration = 0;
+    videoWidth = 0;
+    videoHeight = 0;
+    videoGroupId = crypto.randomUUID();
+    videoIntervalMode = 2;
+    videoIntervalOverride = null;
+    if (videoPanel) videoPanel.hidden = false;
+    showVideoError(null);
+    if (videoBody) videoBody.hidden = false;
+    renderPanelSnapshots();
+    syncVideoIntervalButtons();
+    updateVideoLimitsLine();
+    const nameEl = $("video-name");
+    if (nameEl) nameEl.textContent = file.name;
+    const metaEl = $("video-meta");
+    if (metaEl) metaEl.textContent = "";
+    const estimate = $("video-estimate");
+    if (estimate) estimate.textContent = "";
+    videoPanel?.scrollIntoView({ behavior: "smooth", block: "start" });
+
+    const limits = videoLimits();
+    // Size first: no need to probe a file that will be refused anyway.
+    if (file.size > limits.maxVideoSizeMb * 1024 * 1024) {
+      refuseVideo(s.videoErrTooLarge(limits.maxVideoSizeMb));
+      return;
+    }
+    setVideoStatus(s.videoProbing);
+    videoProbing = true;
+    updateVideoEstimate();
+    probeAbort = new AbortController();
+    let probe;
+    try {
+      probe = await probeVideo(file, { signal: probeAbort.signal });
+    } catch {
+      // Aborted by closing the panel; nothing to show.
+      return;
+    } finally {
+      if (generation === videoGeneration) {
+        videoProbing = false;
+        setVideoStatus(null);
+      }
+    }
+    if (generation !== videoGeneration) return;
+    if (probe.errorCode) {
+      refuseVideo(videoErrorMessage(probe.errorCode, probe.width, probe.height));
+      return;
+    }
+    const problem = validateVideoMeta(
+      {
+        sizeBytes: file.size,
+        durationSec: probe.durationSec,
+        width: probe.width,
+        height: probe.height,
+      },
+      limits,
+    );
+    if (problem) {
+      refuseVideo(videoErrorMessage(problem, probe.width, probe.height));
+      return;
+    }
+    videoDuration = probe.durationSec;
+    videoWidth = probe.width;
+    videoHeight = probe.height;
+    if (metaEl) {
+      metaEl.textContent = s.videoMeta(
+        formatTimestamp(probe.durationSec),
+        probe.width,
+        probe.height,
+      );
+    }
+    if (videoObjectUrl) URL.revokeObjectURL(videoObjectUrl);
+    videoObjectUrl = URL.createObjectURL(file);
+    if (videoPreview) {
+      videoPreview.src = videoObjectUrl;
+      videoPreview.load();
+    }
+    if (videoScrubber) {
+      videoScrubber.max = String(videoDuration);
+      videoScrubber.value = "0";
+    }
+    syncScrubberLabel();
+    updateVideoEstimate();
+  }
+
+  function syncScrubberLabel(): void {
+    const label = $("video-current-time");
+    if (label) {
+      label.textContent = `${formatTimestamp(videoPreview?.currentTime ?? 0)} / ${formatTimestamp(videoDuration)}`;
+    }
+    if (videoScrubber && videoPreview && document.activeElement !== videoScrubber) {
+      videoScrubber.value = String(videoPreview.currentTime);
+    }
+  }
+
+  function closeVideoPanel(): void {
+    videoGeneration += 1;
+    probeAbort?.abort();
+    extractAbort?.abort();
+    videoProbing = false;
+    videoFile = null;
+    panelSnapshots = [];
+    videoDuration = 0;
+    if (videoObjectUrl) URL.revokeObjectURL(videoObjectUrl);
+    videoObjectUrl = null;
+    if (videoPreview) {
+      videoPreview.pause();
+      videoPreview.removeAttribute("src");
+      videoPreview.load();
+    }
+    if (videoPanel) videoPanel.hidden = true;
+    showVideoError(null);
+    setVideoStatus(null);
+    const next = pendingVideos.shift();
+    if (next) void openVideo(next);
+  }
+
+  async function runExtraction(): Promise<void> {
+    if (!videoFile || videoExtracting || !videoDuration) return;
+    // Settings may have been lowered while the panel was open.
+    const problem = validateVideoMeta(
+      {
+        sizeBytes: videoFile.size,
+        durationSec: videoDuration,
+        width: videoWidth,
+        height: videoHeight,
+      },
+      videoLimits(),
+    );
+    if (problem) {
+      showVideoError(videoErrorMessage(problem, videoWidth, videoHeight));
+      return;
+    }
+    const timestamps = snapshotTimestamps(videoDuration, videoIntervalSec());
+    if (timestamps.length > videoLimits().maxVideoFrames) {
+      updateVideoEstimate();
+      return;
+    }
+    const generation = videoGeneration;
+    const file = videoFile;
+    videoExtracting = true;
+    panelSnapshots = [];
+    renderPanelSnapshots();
+    showVideoError(null);
+    const extractBtn = $<HTMLButtonElement>("video-extract");
+    const cancelBtn = $<HTMLButtonElement>("video-cancel");
+    const progressWrap = $("video-progress-wrap");
+    const progress = $<HTMLProgressElement>("video-progress");
+    const progressText = $("video-progress-text");
+    if (extractBtn) extractBtn.disabled = true;
+    if (cancelBtn) cancelBtn.hidden = false;
+    if (progressWrap) progressWrap.hidden = false;
+    if (progress) {
+      progress.max = timestamps.length;
+      progress.value = 0;
+    }
+    if (progressText) progressText.textContent = s.videoExtracting(0, timestamps.length);
+    videoPreview?.pause();
+    extractAbort = new AbortController();
+    const toPanel = (snap: ExtractedSnapshot): PanelSnapshot => ({
+      id: crypto.randomUUID(),
+      actualSec: snap.actualTimestampSec,
+      thumbnail: snap.thumbnail,
+      blob: snap.pngBlob,
+      selected: !snap.failed,
+      failed: snap.failed,
+    });
+    let result;
+    try {
+      result = await extractSnapshots(file, timestamps, {
+        signal: extractAbort.signal,
+        onProgress: ({ completed, total, snapshot }) => {
+          if (generation !== videoGeneration) return;
+          if (snapshot) {
+            panelSnapshots.push(toPanel(snapshot));
+            renderPanelSnapshots();
+          }
+          if (progress) progress.value = completed;
+          if (progressText) {
+            progressText.textContent = s.videoExtracting(completed, total);
+          }
+        },
+      });
+    } catch (error) {
+      console.warn("Video extraction failed:", error);
+      if (generation === videoGeneration) showVideoError(s.videoErrUnsupported);
+      result = null;
+    } finally {
+      if (generation === videoGeneration) {
+        videoExtracting = false;
+        if (cancelBtn) cancelBtn.hidden = true;
+        if (progressWrap) progressWrap.hidden = true;
+        updateVideoEstimate();
+        renderPanelSnapshots();
+      } else {
+        videoExtracting = false;
+      }
+    }
+    if (!result || generation !== videoGeneration) return;
+    if (result.cancelled) {
+      toast(s.videoExtractionCancelled);
+    } else if (result.memoryCapReached) {
+      showVideoError(s.videoErrMemory);
+    } else if (result.errorCode) {
+      showVideoError(videoErrorMessage(result.errorCode));
+    } else if (result.failedCount > 0) {
+      showVideoError(s.videoErrSeekSome(result.failedCount));
+    }
+  }
+
+  /** Move snapshots into the normal queue and analyse them there. */
+  function analysePanelSnapshots(selectedOnly: boolean): void {
+    if (!videoFile) return;
+    const chosen = panelSnapshots.filter(
+      (snap) => !snap.failed && snap.blob && (!selectedOnly || snap.selected),
+    );
+    if (chosen.length === 0) return;
+    const batch = queue.nextBatch();
+    const ids: string[] = [];
+    for (const snap of chosen) {
+      const item = queue.add({
+        id: crypto.randomUUID(),
+        fileName: snapshotFileName(videoFile.name, snap.actualSec),
+        fileSize: snap.blob?.size ?? 0,
+        // Still scenes produce identical frames; snapshots are never
+        // dropped as duplicates, so the hash is unique per snapshot.
+        sha1: `video-${videoGroupId}-${snap.id}`,
+        thumbnail: snap.thumbnail,
+        blob: snap.blob as Blob,
+        batch,
+        allowDuplicate: true,
+        videoGroupId,
+        videoGroupName: videoFile.name,
+        videoTimestampSec: snap.actualSec,
+      });
+      ids.push(item.id);
+    }
+    const chosenIds = new Set(chosen.map((snap) => snap.id));
+    panelSnapshots = panelSnapshots.filter((snap) => !chosenIds.has(snap.id));
+    renderPanelSnapshots();
+    renderQueue();
+    toast(s.videoSnapshotsAdded(ids.length));
+    if (client.status !== "ready") {
+      toast(s.modelNotReady);
+      syncControls();
+      return;
+    }
+    viewingRun = null;
+    const wasRunning = queue.running;
+    const outcome = queue.enqueue(ids, classify);
+    if (wasRunning) toast(s.addedToRun(ids.length));
+    else if (outcome instanceof Promise) {
+      void outcome.then(async (result) => {
+        syncControls();
+        await refreshCharts();
+        toast(result === "stopped" ? s.analysisStopped : s.analysisFinished);
+      });
+    }
+    syncControls();
+  }
+
+  document.querySelectorAll<HTMLButtonElement>("[data-video-interval]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const value = button.getAttribute("data-video-interval");
+      videoIntervalMode = value === "custom" ? "custom" : Number(value);
+      videoIntervalOverride = null;
+      syncVideoIntervalButtons();
+      updateVideoEstimate();
+    });
+  });
+  $<HTMLInputElement>("video-custom-interval")?.addEventListener("input", () => {
+    videoIntervalOverride = null;
+    updateVideoEstimate();
+  });
+  onClick("video-extract", () => void runExtraction());
+  onClick("video-cancel", () => extractAbort?.abort());
+  onClick("video-close", closeVideoPanel);
+  onClick("video-select-all", () => {
+    panelSnapshots.forEach((snap) => (snap.selected = !snap.failed));
+    renderPanelSnapshots();
+  });
+  onClick("video-select-none", () => {
+    panelSnapshots.forEach((snap) => (snap.selected = false));
+    renderPanelSnapshots();
+  });
+  onClick("video-remove-selected", () => {
+    panelSnapshots = panelSnapshots.filter((snap) => !snap.selected);
+    renderPanelSnapshots();
+  });
+  onClick("video-analyse-selected", () => analysePanelSnapshots(true));
+  onClick("video-analyse-all", () => analysePanelSnapshots(false));
+  onClick("video-snapshot-dialog-close", closeSnapshotDialog);
+  const snapshotDialog = $<HTMLDialogElement>("video-snapshot-dialog");
+  snapshotDialog?.addEventListener("click", (event) => {
+    // Click on the backdrop (the dialog element itself) closes.
+    if (event.target === snapshotDialog) closeSnapshotDialog();
+  });
+  snapshotDialog?.addEventListener("close", () => {
+    if (dialogObjectUrl) URL.revokeObjectURL(dialogObjectUrl);
+    dialogObjectUrl = null;
+    dialogTrigger?.focus();
+    dialogTrigger = null;
+  });
+  videoPreview?.addEventListener("timeupdate", syncScrubberLabel);
+  videoPreview?.addEventListener("loadedmetadata", syncScrubberLabel);
+  videoScrubber?.addEventListener("input", () => {
+    if (!videoPreview || !videoDuration) return;
+    try {
+      videoPreview.currentTime = Number(videoScrubber.value);
+    } catch {
+      /* scrubbing still works via native controls */
+    }
+    const label = $("video-current-time");
+    if (label) {
+      label.textContent = `${formatTimestamp(Number(videoScrubber.value))} / ${formatTimestamp(videoDuration)}`;
+    }
+  });
+
+  // Warn before closing the tab mid-extraction or mid-analysis; results
+  // and snapshots only exist in this page.
+  window.addEventListener("beforeunload", (event) => {
+    if (videoExtracting || queue.running) {
+      event.preventDefault();
+      event.returnValue = "";
+    }
+  });
+
   onClick("btn-analyse", () => void runScope("new"));
   onClick("btn-add-current", () => void runScope("new"));
   // Split-button dropdown.
@@ -927,6 +1728,31 @@ export function initDetector(urls: DetectorUrls): void {
     });
   }
 
+  // Video limits (Settings), clamped to the hard caps on save and
+  // persisted with the existing settings storage.
+  const videoSettingInputs: Array<
+    [string, "maxVideoSizeMb" | "maxVideoDurationSec" | "maxVideoFrames"]
+  > = [
+    ["setting-video-size", "maxVideoSizeMb"],
+    ["setting-video-duration", "maxVideoDurationSec"],
+    ["setting-video-frames", "maxVideoFrames"],
+  ];
+  for (const [id, key] of videoSettingInputs) {
+    const input = $<HTMLInputElement>(id);
+    if (!input) continue;
+    input.value = String(settings[key]);
+    input.addEventListener("change", () => {
+      settings[key] = Number(input.value);
+      const limits = clampVideoSettings(settings);
+      settings.maxVideoSizeMb = limits.maxVideoSizeMb;
+      settings.maxVideoDurationSec = limits.maxVideoDurationSec;
+      settings.maxVideoFrames = limits.maxVideoFrames;
+      input.value = String(settings[key]);
+      saveSettings(settings);
+      updateVideoEstimate();
+    });
+  }
+
   // Threshold (Settings + results toolbar stay in sync; display only, so
   // changing it re-renders from stored probabilities without re-running).
   const thresholdSelect = $<HTMLSelectElement>("threshold-select");
@@ -1029,6 +1855,11 @@ export function initDetector(urls: DetectorUrls): void {
 
   client.onStatus((status, reason, modelVersion, detail) => setStatusBanner(status, reason, modelVersion, detail));
   queue.onChange = () => {
+    // Release full snapshot PNGs once analysed (see decision note in the
+    // video section); failed snapshots keep theirs for Retry.
+    for (const item of queue.items) {
+      if (item.videoGroupId && item.status === "completed") queue.releaseBlob(item.id);
+    }
     renderQueue();
     renderResults();
     syncControls();

@@ -308,3 +308,57 @@ test("latest batch is tracked for the just-added highlight", () => {
   assert.ok(b.batch > a.batch);
   assert.equal(queue.latestBatch, b.batch);
 });
+
+test("video snapshots: allowDuplicate keeps identical frames, group helpers work", async () => {
+  const queue = new QueueController("en");
+  const addSnap = (id, sec) =>
+    queue.add({
+      id,
+      fileName: `clip @ 0:0${sec}.png`,
+      fileSize: 10,
+      sha1: "identical-frame",
+      thumbnail: null,
+      blob: new Blob([id]),
+      allowDuplicate: true,
+      videoGroupId: "g1",
+      videoGroupName: "clip.mp4",
+      videoTimestampSec: sec,
+    });
+  const a = addSnap("a", 0);
+  const b = addSnap("b", 2);
+  assert.equal(a.status, "new");
+  assert.equal(b.status, "new", "identical snapshot frames are not duplicates");
+  assert.equal(b.videoGroupId, "g1");
+  assert.equal(b.videoTimestampSec, 2);
+  assert.deepEqual(queue.itemsInGroup("g1").map((i) => i.id), ["a", "b"]);
+  assert.deepEqual(queue.itemsInGroup("nope"), []);
+
+  await queue.enqueue(["a"], async () => fakeResult());
+  assert.equal(queue.items[0].status, "completed");
+  assert.equal(queue.releaseBlob("a"), true);
+  assert.equal(queue.releaseBlob("a"), false);
+  assert.equal(queue.hasBlob("a"), false);
+  assert.equal(queue.scopeCount("reanalyse-completed"), 0);
+  assert.equal(queue.analyseSingle("a", async () => fakeResult()), false);
+  // Enqueueing a released item skips it instead of failing its result.
+  assert.equal(await queue.enqueue(["a"], async () => fakeResult()), "finished");
+  assert.equal(queue.items[0].status, "completed");
+  assert.ok(queue.items[0].result);
+
+  // Photo duplicate detection is unchanged without allowDuplicate.
+  const photo = queue.add({
+    id: "p",
+    fileName: "p.jpg",
+    fileSize: 10,
+    sha1: "identical-frame",
+    thumbnail: null,
+    blob: new Blob(["p"]),
+  });
+  assert.equal(photo.status, "duplicate");
+  assert.equal("videoGroupId" in photo, false);
+
+  assert.equal(queue.releaseGroupBlobs("g1"), 1, "only b still held a blob");
+  const removed = queue.removeGroup("g1");
+  assert.deepEqual(removed.map((i) => i.id), ["a", "b"]);
+  assert.deepEqual(queue.items.map((i) => i.id), ["p"]);
+});
