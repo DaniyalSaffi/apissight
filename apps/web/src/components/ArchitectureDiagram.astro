@@ -1,0 +1,61 @@
+---
+/** Original system-architecture diagram for the website detector.
+ * Token-coloured so it follows light/dark themes. Labels are localised
+ * by the caller; the figure carries a text alternative via role="img". */
+interface Props {
+  alt: string;
+  labels: {
+    photo: string;
+    photoSub: string;
+    stage1: string;
+    stage1Sub: string;
+    gate: string;
+    gateSub: string;
+    stage2: string;
+    stage2Sub: string;
+    result: string;
+    resultSub: string;
+    invalid: string;
+  };
+}
+const { alt, labels: l } = Astro.props as Props;
+---
+<figure class="architecture-figure">
+  <svg viewBox="0 0 960 300" role="img" aria-label={alt}>
+    <defs>
+      <marker id="arch-arrowhead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor"></path>
+      </marker>
+    </defs>
+    <rect class="arch-box" x="10" y="105" width="160" height="90" rx="14"></rect>
+    <text class="arch-text" x="90" y="142" text-anchor="middle">{l.photo}</text>
+    <text class="arch-sub" x="90" y="166" text-anchor="middle">{l.photoSub}</text>
+
+    <path class="arch-arrow" d="M 172 150 L 208 150"></path>
+
+    <rect class="arch-box-accent" x="212" y="105" width="170" height="90" rx="14"></rect>
+    <text class="arch-text" x="297" y="142" text-anchor="middle">{l.stage1}</text>
+    <text class="arch-sub" x="297" y="166" text-anchor="middle">{l.stage1Sub}</text>
+
+    <path class="arch-arrow" d="M 384 150 L 420 150"></path>
+
+    <polygon class="arch-box" points="500,95 575,150 500,205 425,150"></polygon>
+    <text class="arch-text" x="500" y="144" text-anchor="middle">{l.gate}</text>
+    <text class="arch-sub" x="500" y="166" text-anchor="middle">{l.gateSub}</text>
+
+    <path class="arch-arrow" d="M 500 207 L 500 248"></path>
+    <text class="arch-sub" x="512" y="266">{l.invalid}</text>
+
+    <path class="arch-arrow" d="M 577 150 L 613 150"></path>
+
+    <rect class="arch-box-accent" x="617" y="105" width="170" height="90" rx="14"></rect>
+    <text class="arch-text" x="702" y="142" text-anchor="middle">{l.stage2}</text>
+    <text class="arch-sub" x="702" y="166" text-anchor="middle">{l.stage2Sub}</text>
+
+    <path class="arch-arrow" d="M 789 150 L 825 150"></path>
+
+    <rect class="arch-box" x="829" y="105" width="121" height="90" rx="14"></rect>
+    <text class="arch-text" x="889" y="142" text-anchor="middle">{l.result}</text>
+    <text class="arch-sub" x="889" y="166" text-anchor="middle">{l.resultSub}</text>
+  </svg>
+</figure>
