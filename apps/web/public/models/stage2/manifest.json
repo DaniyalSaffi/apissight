@@ -1,0 +1,20 @@
+{
+  "version": "1.0.0-converted",
+  "stage": 2,
+  "inputSize": 224,
+  "inputRange": [
+    -1,
+    1
+  ],
+  "labels": [
+    "0 Healthy Honey Bee or Healthy Beehive",
+    "1 Deformed Wing Virus (DWV)",
+    "2 Varroa Mite Infestation",
+    "3 Chalkbrood Disease"
+  ],
+  "validPrefix": "0",
+  "convertedFrom": "keras_model__1.h5",
+  "sourceSha256": "b0e75a17983bdc8df74b4d854dd8c619ce1835c25627aaf6ce6d434e768fc0f4",
+  "parityReport": null,
+  "note": "Converted output only. Do not ship until docs/PARITY_REPORT.md passes."
+}
