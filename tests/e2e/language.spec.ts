@@ -80,3 +80,18 @@ test("DE/UR 404 pages are localised", async ({ page }) => {
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   await expect(page.locator("main")).not.toContainText("The page you asked for");
 });
+
+test("references and accessibility pages exist in all languages with switcher keeping page", async ({ page }) => {
+  await page.goto("/references/");
+  await expect(page.locator(".reference-list li")).toHaveCount(27);
+  await page.locator("#lang-btn").click();
+  await page.locator('#lang-menu a[data-lang-choice="ur"]').click();
+  await expect(page).toHaveURL(/\/ur\/references\/$/);
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await expect(page.locator(".reference-list li")).toHaveCount(27);
+  await page.goto("/de/accessibility/");
+  await expect(page.locator("html")).toHaveAttribute("lang", "de");
+  await expect(page.locator("main")).not.toContainText("Accessibility statement");
+  await page.goto("/ur/accessibility/");
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+});

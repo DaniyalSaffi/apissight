@@ -386,6 +386,8 @@ export function initDetector(urls: DetectorUrls): void {
       console.error("History failed to load:", error);
     }
     if (historyEmpty) historyEmpty.hidden = runs.length > 0;
+    const clearHistoryBtn = $("btn-clear-history") as HTMLButtonElement | null;
+    if (clearHistoryBtn) clearHistoryBtn.disabled = runs.length === 0;
     historyList.innerHTML = runs
       .map(
         (run) => `

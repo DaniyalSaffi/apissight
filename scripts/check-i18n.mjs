@@ -147,6 +147,8 @@ function extractText(html) {
   }
   const title = html.match(/<title>([^<]*)<\/title>/)?.[1] ?? "";
   const body = html
+    // Bibliographic entries keep their original language (marked lang="en").
+    .replace(/<li lang="en"[\s\S]*?<\/li>/g, " ")
     .replace(/<script[\s\S]*?<\/script>/g, " ")
     .replace(/<style[\s\S]*?<\/style>/g, " ")
     .replace(/<[^>]+>/g, " ");

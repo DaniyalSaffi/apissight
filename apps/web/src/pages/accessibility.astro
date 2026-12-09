@@ -1,0 +1,9 @@
+---
+import BaseLayout from "../components/BaseLayout.astro";
+import AccessibilityPage from "../components/pages/AccessibilityPage.astro";
+import { getDict } from "../i18n/index";
+const t = getDict("en");
+---
+<BaseLayout title={t.pages.accessibility} description={t.meta.accessibility}>
+  <AccessibilityPage lang="en" />
+</BaseLayout>

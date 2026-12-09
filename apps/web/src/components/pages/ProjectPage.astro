@@ -3,6 +3,7 @@ import PageHeader from "../PageHeader.astro";
 import PlaceholderBox from "../PlaceholderBox.astro";
 import Tabs from "../ui/Tabs.astro";
 import Accordion from "../ui/Accordion.astro";
+import ArchitectureDiagram from "../ArchitectureDiagram.astro";
 import { href, type LangCode } from "../../site.config";
 import { localizePath } from "../../i18n/index";
 
@@ -117,6 +118,31 @@ const copy = {
     limitLastBefore:
       "Small expert checks in the report gave mixed agreement, weakest on subtle and early-stage cases (§11.8). The reported figures are published with sources on the",
     limitLastAfter: "page.",
+    abstractH: "Abstract",
+    abstractP:
+      "Summary of the report abstract, in plain words: honeybee decline from disease, environmental stress and parasites threatens pollination and food security. The project set out to check colony health from photos, without opening the hive or installing hardware in it. Two image classifiers do the checking on this site: the first asks whether a photo shows a honeybee or a beehive, and the second, which runs only when the first says yes, flags possible signs of Varroa mite infestation, Deformed Wing Virus (DWV) or Chalkbrood Disease, or reports the image as healthy. Bee counting from images is research described in the report; no counting model is part of this demo. Results are decision support only and do not replace inspection by a qualified apiary expert.",
+    archAlt:
+      "Diagram: a photo goes to Stage 1, which checks for a honeybee or beehive. A gate passes only honeybee or beehive images to Stage 2, which checks health. Other images stop as invalid. The result is shown on the device.",
+    arch: {
+      photo: "Photo", photoSub: "on your device",
+      stage1: "Stage 1", stage1Sub: "bee or beehive?",
+      gate: "Gate", gateSub: "label starts 0?",
+      stage2: "Stage 2", stage2Sub: "health check",
+      result: "Result", resultSub: "on device",
+      invalid: "No: invalid image, Stage 2 does not run",
+    },
+    trainingH: "Training summary",
+    trainingP:
+      "The report describes MobileNet-style classifiers trained on public datasets, web-collected material and field photos, with augmentation and a training/checking split (§4.3–§4.5, Chapter 9). Dataset sizes per model, and why they are not verified as the training data for the supplied files, are on the",
+    futureH: "Future work",
+    futureP:
+      "The report's future work (Chapter 13) includes a mobile app, offline use, and wider monitoring. On this site, planned work is listed on the",
+    roadmapLink: "Roadmap",
+    futureAfter: "page. Nothing there is offered as a current feature.",
+    ackH: "Acknowledgements",
+    ackP:
+      "Summarised from the report's acknowledgements: SAWiE Ecosystem, the industrial partner, under Fritz Böhmler; supervisor Muhammad Bilal; co-supervisor Shehzad Arif; the Department of Computer Science, Namal University; and the technical and support staff who helped with facilities and implementation.",
+    referencesLink: "References",
     placeholder: "journey video and project photos, with rights and permissions confirmed",
     allSources: "All sources",
     srcReport:
@@ -222,6 +248,31 @@ const copy = {
     limitLastBefore:
       "Kleine Expertenprüfungen im Bericht ergaben gemischte Übereinstimmung, am schwächsten bei subtilen und frühen Fällen (§11.8). Die berichteten Zahlen sind mit Quellen auf der Seite",
     limitLastAfter: "veröffentlicht.",
+    abstractH: "Zusammenfassung",
+    abstractP:
+      "Zusammenfassung des Abstracts des Berichts, in einfachen Worten: Der Rückgang der Honigbienen durch Krankheiten, Umweltbelastungen und Parasiten bedroht Bestäubung und Ernährungssicherheit. Das Projekt wollte die Gesundheit von Völkern anhand von Fotos prüfen, ohne die Beute zu öffnen oder Hardware darin zu installieren. Zwei Bildklassifikatoren übernehmen die Prüfung auf dieser Website: Der erste fragt, ob ein Foto eine Honigbiene oder einen Bienenstock zeigt, und der zweite, der nur läuft, wenn der erste Ja sagt, meldet mögliche Anzeichen von Varroa-Milbenbefall, Flügeldeformationsvirus (DWV) oder Kalkbrut oder meldet das Bild als gesund. Bienenzählung aus Bildern ist im Bericht beschriebene Forschung; kein Zählmodell ist Teil dieser Demo. Ergebnisse sind nur Entscheidungshilfe und ersetzen keine Inspektion durch eine qualifizierte Bienenexpertin oder einen qualifizierten Bienenexperten.",
+    archAlt:
+      "Diagramm: Ein Foto geht an Stufe 1, die auf Honigbiene oder Bienenstock prüft. Eine Sperre lässt nur Bienen- oder Bienenstockbilder an Stufe 2 weiter, die die Gesundheit prüft. Andere Bilder stoppen als ungültig. Das Ergebnis wird auf dem Gerät gezeigt.",
+    arch: {
+      photo: "Foto", photoSub: "auf Ihrem Gerät",
+      stage1: "Stufe 1", stage1Sub: "Biene oder Stock?",
+      gate: "Sperre", gateSub: "Label beginnt 0?",
+      stage2: "Stufe 2", stage2Sub: "Gesundheitsprüfung",
+      result: "Ergebnis", resultSub: "auf dem Gerät",
+      invalid: "Nein: ungültiges Bild, Stufe 2 läuft nicht",
+    },
+    trainingH: "Trainingsübersicht",
+    trainingP:
+      "Der Bericht beschreibt Klassifikatoren im MobileNet-Stil, trainiert auf öffentlichen Datensätzen, aus dem Web gesammeltem Material und Feldfotos, mit Augmentierung und einer Aufteilung in Training und Prüfung (§4.3–§4.5, Kapitel 9). Die Datensatzgrößen je Modell und warum sie nicht als Trainingsdaten für die bereitgestellten Dateien geprüft sind, stehen auf der Seite",
+    futureH: "Zukünftige Arbeit",
+    futureP:
+      "Die zukünftige Arbeit des Berichts (Kapitel 13) umfasst eine mobile App, Offline-Nutzung und breitere Überwachung. Auf dieser Website ist geplante Arbeit auf der Seite",
+    roadmapLink: "Fahrplan",
+    futureAfter: "aufgeführt. Nichts davon wird als aktuelle Funktion angeboten.",
+    ackH: "Danksagung",
+    ackP:
+      "Zusammengefasst aus der Danksagung des Berichts: SAWiE Ecosystem, der Industriepartner, unter Fritz Böhmler; Betreuer Muhammad Bilal; Mitbetreuer Shehzad Arif; das Department of Computer Science, Namal University; sowie das technische und unterstützende Personal, das bei Einrichtungen und Umsetzung half.",
+    referencesLink: "Literatur",
     placeholder: "Verlaufsvideo und Projektfotos, mit bestätigten Rechten und Genehmigungen",
     allSources: "Alle Quellen",
     srcReport:
@@ -326,6 +377,31 @@ const copy = {
     limitLastBefore:
       "رپورٹ میں چھوٹی ماہر جانچوں نے مخلوط اتفاق دیا، باریک اور ابتدائی مرحلے کے معاملات پر سب سے کمزور (§11.8)۔ رپورٹ شدہ اعداد ذرائع کے ساتھ",
     limitLastAfter: "کے صفحے پر شائع ہیں۔",
+    abstractH: "خلاصہ",
+    abstractP:
+      "رپورٹ کے خلاصے کا سادہ الفاظ میں خلاصہ: بیماری، ماحولیاتی دباؤ اور پرجیویوں سے شہد کی مکھیوں کی کمی پولینیشن اور غذائی تحفظ کو خطرے میں ڈالتی ہے۔ منصوبے کا مقصد چھتہ کھولے یا اس میں ہارڈویئر لگائے بغیر تصاویر سے کالونی کی صحت جانچنا تھا۔ اس سائٹ پر دو تصویری درجہ بند جانچ کرتے ہیں: پہلا پوچھتا ہے کہ آیا تصویر شہد کی مکھی یا چھتہ دکھاتی ہے، اور دوسرا، جو صرف پہلے کے ہاں کہنے پر چلتا ہے، وروا مائٹ کے حملے، پروں کی خرابی کے وائرس (DWV) یا چاک بروڈ کی ممکنہ علامات کی نشاندہی کرتا ہے، یا تصویر کو صحت مند بتاتا ہے۔ تصاویر سے مکھیوں کی گنتی رپورٹ میں بیان کردہ تحقیق ہے؛ کوئی گنتی ماڈل اس ڈیمو کا حصہ نہیں۔ نتائج صرف فیصلہ سازی میں مدد ہیں اور اہل ماہر کے معائنے کی جگہ نہیں لیتے۔",
+    archAlt:
+      "خاکہ: تصویر مرحلہ 1 کو جاتی ہے، جو شہد کی مکھی یا چھتے کی جانچ کرتا ہے۔ گیٹ صرف مکھی یا چھتے کی تصاویر مرحلہ 2 کو دیتا ہے، جو صحت جانچتا ہے۔ دیگر تصاویر غلط کے طور پر رک جاتی ہیں۔ نتیجہ آلے پر دکھایا جاتا ہے۔",
+    arch: {
+      photo: "تصویر", photoSub: "آپ کے آلے پر",
+      stage1: "مرحلہ 1", stage1Sub: "مکھی یا چھتہ؟",
+      gate: "گیٹ", gateSub: "لیبل 0 سے شروع؟",
+      stage2: "مرحلہ 2", stage2Sub: "صحت کی جانچ",
+      result: "نتیجہ", resultSub: "آلے پر",
+      invalid: "نہیں: غلط تصویر، مرحلہ 2 نہیں چلتا",
+    },
+    trainingH: "تربیت کا خلاصہ",
+    trainingP:
+      "رپورٹ MobileNet طرز کے درجہ بند بیان کرتی ہے جو عوامی ڈیٹا سیٹس، ویب سے جمع کردہ مواد اور فیلڈ تصاویر پر تربیت یافتہ ہیں، اضافے اور تربیت/جانچ تقسیم کے ساتھ (§4.3–§4.5، باب 9)۔ فی ماڈل ڈیٹا سیٹ کے سائز، اور وہ فراہم کردہ فائلوں کے تربیتی ڈیٹا کے طور پر تصدیق شدہ کیوں نہیں،",
+    futureH: "مستقبل کا کام",
+    futureP:
+      "رپورٹ کے مستقبل کے کام (باب 13) میں موبائل ایپ، آف لائن استعمال، اور وسیع تر نگرانی شامل ہے۔ اس سائٹ پر منصوبہ بند کام",
+    roadmapLink: "روڈ میپ",
+    futureAfter: "کے صفحے پر درج ہے۔ وہاں کچھ بھی موجودہ خصوصیت کے طور پر پیش نہیں کیا جاتا۔",
+    ackH: "تشکر",
+    ackP:
+      "رپورٹ کے تشکر سے خلاصہ: SAWiE Ecosystem، صنعتی شراکت دار، Fritz Böhmler کی قیادت میں؛ نگران Muhammad Bilal؛ شریک نگران Shehzad Arif؛ شعبہ کمپیوٹر سائنس، نمل یونیورسٹی؛ اور تکنیکی و معاون عملہ جس نے سہولتوں اور عمل درآمد میں مدد کی۔",
+    referencesLink: "حوالہ جات",
     placeholder: "سفر کی ویڈیو اور منصوبے کی تصاویر، حقوق اور اجازتوں کی تصدیق کے ساتھ",
     allSources: "تمام ذرائع",
     srcReport:
@@ -350,6 +426,9 @@ const tabIds = ["problem", "approach", "data", "models", "limits"];
       {t.noteBefore}
       <a href={lh("/research")}>{t.researchLink}</a> {t.noteAfter}
     </p>
+
+    <h2>{t.abstractH}</h2>
+    <p>{t.abstractP}</p>
 
     <Tabs
       id="project-tabs"
@@ -381,7 +460,7 @@ const tabIds = ["problem", "approach", "data", "models", "limits"];
         <Accordion title={t.sources}>
               <h3>{t.whyH}</h3>
               <p>{t.whyP}</p>
-              <div class="table-wrap">
+              <div class="table-wrap" tabindex="0">
                 <table>
                   <thead>
                     <tr>{t.statHeads.map((head) => <th>{head}</th>)}</tr>
@@ -411,6 +490,7 @@ const tabIds = ["problem", "approach", "data", "models", "limits"];
               <li><strong>{step[0]}</strong> — {step[1]}</li>
             ))}
           </ol>
+          <ArchitectureDiagram alt={t.archAlt} labels={t.arch} />
           <p>
             {t.prepBefore}
             <a href={lh("/models-data")}>{t.modelsDataLink}</a>.
@@ -440,7 +520,7 @@ const tabIds = ["problem", "approach", "data", "models", "limits"];
         <h2>{t.tabs[3]}</h2>
           <h3>{t.modelsH}</h3>
           <p>{t.modelsP}</p>
-          <div class="table-wrap">
+          <div class="table-wrap" tabindex="0">
             <table>
               <thead>
                 <tr>{t.modelHeads.map((head) => <th>{head}</th>)}</tr>
@@ -457,6 +537,11 @@ const tabIds = ["problem", "approach", "data", "models", "limits"];
             </table>
           </div>
           <p class="small muted">{t.modelsNote}</p>
+          <h3>{t.trainingH}</h3>
+          <p>
+            {t.trainingP}
+            <a href={lh("/models-data")}>{t.modelsDataLink}</a>.
+          </p>
 
       </div>
       <div class="tab-panel" data-tab-panel="limits" role="tabpanel" id="project-tabs-panel-limits">
@@ -473,10 +558,18 @@ const tabIds = ["problem", "approach", "data", "models", "limits"];
 
       </div>
     </Tabs>
+    <h2>{t.futureH}</h2>
+    <p>
+      {t.futureP}
+      <a href={lh("/roadmap")}>{t.roadmapLink}</a> {t.futureAfter}
+    </p>
+    <h2>{t.ackH}</h2>
+    <p>{t.ackP}</p>
     <Accordion title={t.allSources}>
           <ul>
             <li>{t.srcReport}</li>
             <li><a href={lh("/research")}>{t.srcResearchLink}</a> {t.srcAnd} <a href={lh("/models-data")}>{t.srcModelCard}</a>.</li>
+            <li><a href={lh("/references")}>{t.referencesLink}</a>.</li>
             <li>{t.srcIpbes} <a href="https://files.ipbes.net/ipbes-web-prod-public-files/spm_deliverable_3a_pollination_20170222.pdf" rel="noopener">PDF</a>. {t.accessed}</li>
             <li>{t.srcGray} <a href="https://doi.org/10.1080/00218839.2019.1615661" rel="noopener">doi:10.1080/00218839.2019.1615661</a>. {t.accessed}</li>
             <li>{t.srcBrod} <a href="https://strathprints.strath.ac.uk/64589/1/Brodschneider_etal_JAR_2018_Multi_country_loss_rates_of_honey_bee_colonies_during_winter.pdf" rel="noopener">PDF</a>. {t.accessed}</li>

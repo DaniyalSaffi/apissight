@@ -1,0 +1,9 @@
+---
+import BaseLayout from "../../components/BaseLayout.astro";
+import ReferencesPage from "../../components/pages/ReferencesPage.astro";
+import { getDict } from "../../i18n/index";
+const t = getDict("de");
+---
+<BaseLayout title={t.pages.references} description={t.meta.references} lang="de" dir="ltr">
+  <ReferencesPage lang="de" />
+</BaseLayout>

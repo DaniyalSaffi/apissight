@@ -327,7 +327,7 @@ const tabIds = ["overview", "labels", "limitations", "parity", "versions"];
       <div class="tab-panel" data-tab-panel="overview" role="tabpanel" id="models-tabs-panel-overview">
         <h2>{t.tabs[0]}</h2>
           <h3>{t.inScopeH}</h3>
-          <div class="table-wrap">
+          <div class="table-wrap" tabindex="0">
             <table>
               <thead><tr>{t.tableHeads.map((head) => <th>{head}</th>)}</tr></thead>
               <tbody>

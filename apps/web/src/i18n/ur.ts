@@ -31,6 +31,7 @@ export const ur: Dictionary = {
     press: "پریس",
     faq: "سوالات",
     contact: "رابطہ",
+    references: "حوالہ جات",
   },
   footer: {
     privacy: "پرائیویسی",
@@ -40,6 +41,7 @@ export const ur: Dictionary = {
     contact: "رابطہ",
     credits: "تصویری کریڈٹ",
     press: "پریس",
+    accessibility: "رسائی",
     contactLabel: "رابطہ:",
     email: "ای میل",
     about: "نمل یونیورسٹی کے شعبہ کمپیوٹر سائنس کا فائنل ایئر منصوبہ ہے۔",
@@ -103,6 +105,8 @@ export const ur: Dictionary = {
     imprint: "امپرنٹ",
     search: "تلاش",
     notFound: "صفحہ نہیں ملا",
+    references: "حوالہ جات",
+    accessibility: "رسائی کا بیان",
   },
   releaseBanner: "ابتدائی ریلیز: کچھ حصے ابھی مکمل ہو رہے ہیں۔",
   translationNote:
@@ -153,6 +157,8 @@ export const ur: Dictionary = {
     imprint: "امپرنٹ پلیس ہولڈرز۔ آغاز سے پہلے آپریٹر کی تفصیلات فراہم کرنا ہوں گی۔",
     search: "ApisSight سائٹ کے ہر صفحے کو تلاش کریں۔",
     notFound: "آپ کا مطلوبہ صفحہ موجود نہیں۔",
+    references: "فائنل ایئر منصوبے کی رپورٹ کی حوالہ جات کی فہرست، جیسے لکھی گئی ہے۔",
+    accessibility: "یہ سائٹ قابل استعمال کیسے رہتی ہے: کی بورڈ رسائی، تھیمز، زبانیں، اور مسئلہ کیسے رپورٹ کریں۔",
   },
   aiTranslationNote: "AI کی مدد سے ترجمہ کیا گیا؛ مقامی جائزہ جاری ہے۔",
 };

@@ -28,6 +28,7 @@ export const en = {
     press: "Press",
     faq: "FAQ",
     contact: "Contact",
+    references: "References",
   },
   footer: {
     privacy: "Privacy",
@@ -37,6 +38,7 @@ export const en = {
     contact: "Contact",
     credits: "Image credits",
     press: "Press",
+    accessibility: "Accessibility",
     contactLabel: "Contact:",
     email: "Email",
     about: "is a final-year project from the Department of Computer Science, Namal University.",
@@ -100,6 +102,8 @@ export const en = {
     imprint: "Imprint",
     search: "Search",
     notFound: "Page not found",
+    references: "References",
+    accessibility: "Accessibility statement",
   },
   releaseBanner: "Early release: some sections are still being completed.",
   translationNote: "",
@@ -149,6 +153,8 @@ export const en = {
     imprint: "Imprint placeholders. Operator details must be supplied before launch.",
     search: "Search every page of the ApisSight site.",
     notFound: "The page you asked for does not exist.",
+    references: "The reference list from the final-year project report, reproduced as written.",
+    accessibility: "How this site aims to stay usable: keyboard access, themes, languages, and how to report a problem.",
   },
   aiTranslationNote: "",
 } as const;

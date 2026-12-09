@@ -57,6 +57,7 @@ const navGroups = [
       { path: "/project#how-it-works", label: t.nav.howItWorks },
       { path: "/models-data", label: t.nav.modelsData },
       { path: "/research", label: t.nav.research },
+      { path: "/references", label: t.nav.references },
       { path: "/roadmap", label: t.nav.roadmap },
     ],
   },
@@ -90,6 +91,7 @@ const footerGroups = [
       { path: "/detector", label: t.nav.detector },
       { path: "/models-data", label: t.nav.modelsData },
       { path: "/research", label: t.nav.research },
+      { path: "/references", label: t.nav.references },
       { path: "/roadmap", label: t.nav.roadmap },
     ],
   },
@@ -119,6 +121,7 @@ const footerGroups = [
       { path: "/privacy", label: t.footer.privacy },
       { path: "/terms", label: t.footer.terms },
       { path: "/imprint", label: t.footer.imprint },
+      { path: "/accessibility", label: t.footer.accessibility },
       { path: "/contact", label: t.footer.contact },
     ],
   },
@@ -550,6 +553,11 @@ const languages: Array<{ code: LangCode; label: string; short: string }> = [
         if (input) input.focus();
       });
       if (searchDialog && searchClose) searchClose.addEventListener("click", () => searchDialog.close());
+      // Esc must close even from the search input, where the browser
+      // otherwise only clears the typed text.
+      if (searchDialog) searchDialog.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") { event.preventDefault(); searchDialog.close(); }
+      });
       if (searchDialog) searchDialog.addEventListener("click", (event) => {
         const rect = searchDialog.getBoundingClientRect();
         const inside = event.clientX >= rect.left && event.clientX <= rect.right &&

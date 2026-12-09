@@ -172,7 +172,7 @@ const icons = {
         <p class="small muted">{s.historyNote}</p>
         <div class="btn-row">
           <button type="button" id="btn-save-run" class="btn" disabled><Fragment set:html={icons.save} /> {s.saveRun}</button>
-          <button type="button" id="btn-clear-history" class="btn btn-secondary"><Fragment set:html={icons.clear} /> {s.deleteSavedRuns}</button>
+          <button type="button" id="btn-clear-history" class="btn btn-secondary" disabled><Fragment set:html={icons.clear} /> {s.deleteSavedRuns}</button>
         </div>
         <h3>{s.savedRunsHeading}</h3>
         <p id="history-empty" class="muted">{s.historyEmpty}</p>
@@ -228,7 +228,7 @@ const icons = {
 
       <h3>{s.realClassNames}</h3>
       <p>{s.realClassIntro}</p>
-      <div class="table-wrap">
+      <div class="table-wrap" tabindex="0">
         <table>
           <thead><tr><th>{s.tableStage}</th><th>{s.tableLabelExact}</th><th>{s.tableMeaning}</th></tr></thead>
           <tbody>
