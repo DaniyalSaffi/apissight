@@ -66,11 +66,73 @@ const icons = {
         <p><strong>{s.dropzoneStrong}</strong></p>
         <p class="small muted">{s.dropzoneHelp}</p>
       </div>
-      <input id="file-input" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden />
+      <input id="file-input" type="file" accept="image/*,video/*" multiple hidden />
     <p class="detector-chips">
       <span class="chip chip-privacy"><Fragment set:html={icons.lock} /> {s.runsOnDevice}</span>
       <span class="chip">{s.photosNotUploaded}</span>
     </p>
+
+      <section id="video-panel" class="video-panel" hidden aria-label={s.videoPanelTitle}>
+        <div class="panel-head">
+          <h2>{s.videoPanelTitle}</h2>
+          <button type="button" id="video-close" class="btn-small">{s.videoClose}</button>
+        </div>
+        <p class="small muted">{s.videoPanelPrivacy}</p>
+        <p id="video-error" class="notice notice-warn" role="alert" hidden></p>
+        <div id="video-body">
+          <video id="video-preview" controls playsinline preload="metadata" aria-label={s.videoPreviewAria}></video>
+          <p class="video-scrubber-row">
+            <label for="video-scrubber">{s.videoScrubberLabel}</label>
+            <input id="video-scrubber" type="range" min="0" max="0" step="0.1" value="0" aria-label={s.videoScrubberLabel} />
+            <span id="video-current-time" class="small muted" dir="ltr">0:00 / 0:00</span>
+          </p>
+          <p id="video-status" class="small muted" role="status" hidden></p>
+          <p id="video-limits" class="small muted"></p>
+          <p class="small"><strong id="video-name" dir="ltr"></strong><br /><span id="video-meta" class="muted"></span></p>
+          <div class="video-interval" role="group" aria-label={s.videoIntervalLabel}>
+            <span>{s.videoIntervalLabel}</span>
+            <button type="button" class="filter-chip" data-video-interval="1" aria-pressed="false">{s.videoIntervalSec("1")}</button>
+            <button type="button" class="filter-chip" data-video-interval="2" aria-pressed="true">{s.videoIntervalSec("2")}</button>
+            <button type="button" class="filter-chip" data-video-interval="5" aria-pressed="false">{s.videoIntervalSec("5")}</button>
+            <button type="button" class="filter-chip" data-video-interval="10" aria-pressed="false">{s.videoIntervalSec("10")}</button>
+            <button type="button" class="filter-chip" data-video-interval="custom" aria-pressed="false">{s.videoCustom}</button>
+            <label id="video-custom-wrap" hidden>
+              {s.videoCustomLabel}
+              <input id="video-custom-interval" type="number" min="0.5" max="60" step="0.5" value="3" />
+            </label>
+          </div>
+          <p class="small" id="video-estimate" aria-live="polite"></p>
+          <p id="video-cap-warning" class="notice notice-warn small" hidden>
+            <span id="video-cap-text"></span>
+            <button type="button" id="video-use-suggested" class="btn-small"></button>
+          </p>
+          <div class="btn-row">
+            <button type="button" id="video-extract" class="btn">{s.videoExtract}</button>
+            <button type="button" id="video-cancel" class="btn btn-secondary" hidden>{s.videoCancel}</button>
+          </div>
+          <p id="video-progress-wrap" hidden>
+            <span id="video-progress-text" aria-live="polite"></span>
+            <progress id="video-progress" value="0" max="100" aria-label={s.videoExtract}></progress>
+          </p>
+          <div id="video-snapshots-wrap" hidden>
+            <div class="selection-bar">
+              <button type="button" class="btn-small" id="video-select-all">{s.selectAll}</button>
+              <button type="button" class="btn-small" id="video-select-none">{s.selectNone}</button>
+              <button type="button" class="btn-small" id="video-remove-selected">{s.videoRemoveSelected}</button>
+            </div>
+            <ul id="video-snapshot-grid" class="video-snapshot-grid"></ul>
+            <div class="btn-row">
+              <button type="button" id="video-analyse-selected" class="btn"></button>
+              <button type="button" id="video-analyse-all" class="btn btn-secondary"></button>
+            </div>
+          </div>
+        </div>
+        <dialog id="video-snapshot-dialog" class="video-dialog">
+          <img id="video-snapshot-dialog-img" alt="" />
+          <p id="video-snapshot-dialog-caption" class="small muted"></p>
+          <button type="button" id="video-snapshot-dialog-close" class="btn-small">{s.videoClosePreview}</button>
+        </dialog>
+      </section>
 
       <Accordion title={s.trySample} class="sample-row">
         <p class="small muted">{s.sampleIntro}</p>
@@ -181,6 +243,7 @@ const icons = {
         <p id="results-note" class="notice" hidden></p>
         <p><button type="button" id="btn-back-results" class="btn" hidden>{s.backToResults}</button></p>
         <p id="results-empty" class="muted">{s.resultsEmpty}</p>
+        <div id="video-summaries"></div>
         <div id="results-grid" class="results-grid"></div>
       </section>
 
@@ -210,7 +273,7 @@ const icons = {
 
       <section data-tab-panel="history" role="tabpanel" id="detector-tabs-panel-history" aria-labelledby="detector-tabs-tab-history" class="tab-panel">
         <h2>{s.historyHeading}</h2>
-        <p class="small muted">{s.historyNote}</p>
+        <p class="small muted">{s.historyNote} {s.historyVideoNote}</p>
         <div class="btn-row">
           <button type="button" id="btn-save-run" class="btn" disabled><Fragment set:html={icons.save} /> {s.saveRun}</button>
           <button type="button" id="btn-clear-history" class="btn btn-secondary" disabled><Fragment set:html={icons.clear} /> {s.deleteSavedRuns}</button>
@@ -241,6 +304,21 @@ const icons = {
               ))}
             </select>
             <span class="small muted">{s.thresholdHelp}</span>
+          </label>
+          <label>
+            {s.videoSettingsSize}
+            <input id="setting-video-size" type="number" min="1" max="300" step="1" />
+            <span class="small muted">{s.videoSettingsSizeHelp}</span>
+          </label>
+          <label>
+            {s.videoSettingsDuration}
+            <input id="setting-video-duration" type="number" min="5" max="180" step="1" />
+            <span class="small muted">{s.videoSettingsDurationHelp}</span>
+          </label>
+          <label>
+            {s.videoSettingsFrames}
+            <input id="setting-video-frames" type="number" min="1" max="120" step="1" />
+            <span class="small muted">{s.videoSettingsFramesHelp}</span>
           </label>
           <label class="checkbox-label">
             <input id="setting-auto" type="checkbox" />
