@@ -1,10 +1,11 @@
 ---
-import { SITE } from "../site.config";
+import { getDict } from "../i18n/index";
+import type { LangCode } from "../site.config";
+const lang: LangCode = Astro.props.lang ?? (Astro.url.pathname.includes("/de/") ? "de" : Astro.url.pathname.includes("/ur/") ? "ur" : "en");
+const t = getDict(lang).disclaimerBox;
 ---
 
-<aside class="disclaimer" aria-label="Important notice">
-  <p><strong>Decision support only.</strong> {SITE.disclaimer}</p>
-  <p class="small" style="margin-bottom:0">
-    This tool supports, but does not replace, inspection by a qualified apiary expert.
-  </p>
+<aside class="disclaimer" aria-label={t.label}>
+  <p><strong>{t.decision}</strong> {t.confirm}</p>
+  <p class="small" style="margin-bottom:0">{t.support}</p>
 </aside>
