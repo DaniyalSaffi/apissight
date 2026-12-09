@@ -28,6 +28,7 @@ import type {
 } from "@apissight/core";
 import { assembleInferenceResult, isValidStage1Label, topLabelIndex } from "@apissight/core";
 import { preprocessPixels } from "./preprocess";
+import { validateImageDimensions } from "./queue";
 
 type TfModule = typeof import("@tensorflow/tfjs");
 type LayersModel = import("@tensorflow/tfjs").LayersModel;
@@ -39,6 +40,8 @@ let stage1Labels: string[] = [];
 let stage2Labels: string[] = [];
 let modelVersion = "";
 let activeVariant: PreprocessVariant = "pillow";
+let testHooksEnabled = false;
+let activeBackend = "";
 
 const ctx = self as unknown as {
   postMessage(message: WorkerResponse): void;
@@ -59,9 +62,42 @@ async function fetchManifest(url: string): Promise<ModelManifest | null> {
   }
 }
 
+function progress(progressValue: number, message: string): void {
+  post({ type: "status", status: "loading", progress: progressValue, message, backend: activeBackend || undefined });
+}
+
+async function selectBackend(tfModule: TfModule, wasmBaseUrl?: string): Promise<string> {
+  // Prefer WebGL. If it is unavailable or fails to initialise, fall back to
+  // the self-hosted WASM backend, then CPU. The page never freezes either
+  // way: inference and preprocessing stay in this worker.
+  try {
+    if (await tfModule.setBackend("webgl")) {
+      await tfModule.ready();
+      return tfModule.getBackend();
+    }
+  } catch {
+    /* Fall through to WASM. */
+  }
+  try {
+    const wasm = await import("@tensorflow/tfjs-backend-wasm");
+    if (wasmBaseUrl) wasm.setWasmPaths(wasmBaseUrl.endsWith("/") ? wasmBaseUrl : `${wasmBaseUrl}/`);
+    if (await tfModule.setBackend("wasm")) {
+      await tfModule.ready();
+      return tfModule.getBackend();
+    }
+  } catch {
+    /* Fall through to CPU. */
+  }
+  await tfModule.setBackend("cpu");
+  await tfModule.ready();
+  return tfModule.getBackend();
+}
+
 async function init(message: Extract<WorkerRequest, { type: "init" }>): Promise<void> {
-  activeVariant = message.preprocessVariant ?? "pillow";
-  post({ type: "status", status: "loading" });
+  testHooksEnabled = message.testHooks === true;
+  // Production lock: only test builds may select a non-shipped variant.
+  activeVariant = testHooksEnabled ? (message.preprocessVariant ?? "pillow") : "pillow";
+  progress(5, "Checking model files");
   const [manifest1, manifest2] = await Promise.all([
     fetchManifest(message.stage1ManifestUrl),
     fetchManifest(message.stage2ManifestUrl),
@@ -70,26 +106,36 @@ async function init(message: Extract<WorkerRequest, { type: "init" }>): Promise<
     post({
       type: "status",
       status: "not-loaded",
-      reason:
-        "Model files not found. Convert the supplied Keras models with ml/convert_to_tfjs.py and copy the output into public/models/ (see ml/README.md).",
+      progress: 0,
+      reason: "Model files not found on this site.",
     });
     return;
   }
   try {
+    progress(15, "Loading TensorFlow.js");
     tf = await import("@tensorflow/tfjs");
-    await tf.ready();
-    stage1Model = await tf.loadLayersModel(message.stage1ModelUrl);
-    stage2Model = await tf.loadLayersModel(message.stage2ModelUrl);
+    progress(30, "Choosing the fastest available backend");
+    activeBackend = await selectBackend(tf, message.wasmBaseUrl);
+    progress(45, `Loading Stage 1 model (${activeBackend})`);
+    stage1Model = await tf.loadLayersModel(message.stage1ModelUrl, {
+      onProgress: (fraction: number) => progress(45 + Math.round(fraction * 20), "Loading Stage 1 model"),
+    });
+    progress(70, "Loading Stage 2 model");
+    stage2Model = await tf.loadLayersModel(message.stage2ModelUrl, {
+      onProgress: (fraction: number) => progress(70 + Math.round(fraction * 25), "Loading Stage 2 model"),
+    });
     stage1Labels = manifest1.labels;
     stage2Labels = manifest2.labels;
     modelVersion = manifest1.version;
-    post({ type: "status", status: "ready", modelVersion });
+    post({ type: "status", status: "ready", modelVersion, progress: 100, backend: activeBackend });
   } catch (error) {
     stage1Model = null;
     stage2Model = null;
     post({
       type: "status",
       status: "not-loaded",
+      progress: 0,
+      backend: activeBackend || undefined,
       reason: `Model files found but failed to load: ${error instanceof Error ? error.message : String(error)}`,
     });
   }
@@ -128,6 +174,8 @@ async function classify(id: string, image: Blob): Promise<void> {
   let input: ReturnType<TfModule["tensor"]> | null = null;
   try {
     bitmap = await createImageBitmap(image, decodeOptions());
+    const sizeProblem = validateImageDimensions(bitmap.width, bitmap.height);
+    if (sizeProblem) throw new Error(sizeProblem);
     input = prepareInput(currentTf, bitmap);
     const stage1Output = stage1Model.predict(input) as ReturnType<TfModule["tensor"]>;
     const stage1Values = (await stage1Output.data()) as Float32Array;
@@ -169,10 +217,15 @@ async function classify(id: string, image: Blob): Promise<void> {
  * 224x224 RGB pixels, without running any model. Used by the parity run
  * (pixel-level test) through the ?pixels=1 page hook. No models needed.
  */
-async function pixels(id: string, image: Blob): Promise<void> {
+async function pixels(id: string, image: Blob, bypassSizeLimit = false): Promise<void> {
   let bitmap: ImageBitmap | null = null;
   try {
+    if (!testHooksEnabled) throw new Error("Pixel hook is available in test builds only.");
     bitmap = await createImageBitmap(image, decodeOptions());
+    if (!bypassSizeLimit) {
+      const sizeProblem = validateImageDimensions(bitmap.width, bitmap.height);
+      if (sizeProblem) throw new Error(sizeProblem);
+    }
     const rgb = preprocessPixels(bitmap, activeVariant, 224);
     post({ type: "pixels-result", id, pixels: rgb });
   } catch (error) {
@@ -197,7 +250,7 @@ ctx.onmessage = (event: MessageEvent<WorkerRequest>) => {
     } else if (message.type === "classify") {
       await classify(message.id, message.image);
     } else if (message.type === "pixels") {
-      await pixels(message.id, message.image);
+      await pixels(message.id, message.image, message.bypassSizeLimit === true);
     }
   });
 };

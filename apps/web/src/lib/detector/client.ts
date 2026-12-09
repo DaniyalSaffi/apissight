@@ -19,12 +19,27 @@ export interface DetectorUrls {
   stage2ModelUrl: string;
   /** Preprocessing variant for the worker. Defaults to "pillow". */
   preprocessVariant?: PreprocessVariant;
+  /** Test builds only; production forces "pillow" and hides pixel hooks. */
+  testHooks?: boolean;
+  /** Same-origin folder containing TF.js WASM backend files. */
+  wasmBaseUrl?: string;
+  /** GitHub issue-template URL for wrong-result reports. */
+  wrongResultUrl?: string;
+  /** Mailto fallback for wrong-result reports. */
+  wrongResultMailto?: string;
+}
+
+export interface DetectorStatusDetail {
+  progress?: number;
+  message?: string;
+  backend?: string;
 }
 
 type StatusListener = (
   status: DetectorStatus,
   reason?: string,
   modelVersion?: string,
+  detail?: DetectorStatusDetail,
 ) => void;
 
 const CLASSIFY_TIMEOUT_MS = 120_000;
@@ -33,6 +48,7 @@ export class DetectorClient implements InferenceProvider {
   readonly name = "tfjs-worker";
   status: DetectorStatus = "loading";
   modelVersion = "";
+  backend = "";
 
   private worker: Worker;
   private urls: DetectorUrls;
@@ -66,7 +82,9 @@ export class DetectorClient implements InferenceProvider {
       stage1ModelUrl: this.urls.stage1ModelUrl,
       stage2ManifestUrl: this.urls.stage2ManifestUrl,
       stage2ModelUrl: this.urls.stage2ModelUrl,
-      preprocessVariant: this.urls.preprocessVariant ?? "pillow",
+      preprocessVariant: this.urls.testHooks ? (this.urls.preprocessVariant ?? "pillow") : "pillow",
+      testHooks: this.urls.testHooks === true,
+      wasmBaseUrl: this.urls.wasmBaseUrl,
     });
     return new Promise((resolve) => {
       this.loadWaiters.push(resolve);
@@ -93,7 +111,10 @@ export class DetectorClient implements InferenceProvider {
    * RGB pixels, without running any model. Used by the parity run through
    * the ?pixels=1 page hook. No models needed.
    */
-  getPixels(image: Blob): Promise<Uint8Array> {
+  getPixels(image: Blob, options: { bypassSizeLimit?: boolean } = {}): Promise<Uint8Array> {
+    if (!this.urls.testHooks) {
+      return Promise.reject(new Error("Pixel hook is available in test builds only."));
+    }
     const id = crypto.randomUUID();
     return new Promise((resolve, reject) => {
       const timer = window.setTimeout(() => {
@@ -101,7 +122,7 @@ export class DetectorClient implements InferenceProvider {
         reject(new Error("Preprocessing timed out after 120 seconds."));
       }, CLASSIFY_TIMEOUT_MS);
       this.pendingPixels.set(id, { resolve, reject, timer });
-      this.worker.postMessage({ type: "pixels", id, image });
+      this.worker.postMessage({ type: "pixels", id, image, bypassSizeLimit: options.bypassSizeLimit === true });
     });
   }
 
@@ -118,8 +139,13 @@ export class DetectorClient implements InferenceProvider {
 
   private handle(message: WorkerResponse): void {
     if (message.type === "status") {
-      this.modelVersion = message.modelVersion ?? "";
-      this.setStatus(message.status, message.reason, message.modelVersion);
+      this.modelVersion = message.modelVersion ?? this.modelVersion;
+      this.backend = message.backend ?? this.backend;
+      this.setStatus(message.status, message.reason, message.modelVersion, {
+        progress: message.progress,
+        message: message.message,
+        backend: message.backend,
+      });
       if (message.status !== "loading") {
         const waiters = this.loadWaiters;
         this.loadWaiters = [];
@@ -159,8 +185,13 @@ export class DetectorClient implements InferenceProvider {
     }
   }
 
-  private setStatus(status: DetectorStatus, reason?: string, modelVersion?: string): void {
+  private setStatus(
+    status: DetectorStatus,
+    reason?: string,
+    modelVersion?: string,
+    detail?: DetectorStatusDetail,
+  ): void {
     this.status = status;
-    this.listeners.forEach((listener) => listener(status, reason, modelVersion));
+    this.listeners.forEach((listener) => listener(status, reason, modelVersion, detail));
   }
 }

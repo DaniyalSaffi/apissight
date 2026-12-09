@@ -1,8 +1,7 @@
 /**
  * Detector UI: upload queue, analysis controls, result cards, charts,
  * history, and exports. All analysis runs on the device through the
- * inference worker. Until the converted models exist, every analysis
- * control stays disabled and the page shows a "coming soon" state.
+ * inference worker, one image at a time, so the page stays responsive.
  * No fake or mock predictions are ever shown.
  */
 import {
@@ -13,8 +12,8 @@ import {
   type HistoryRun,
   type QueueItem,
 } from "@apissight/core";
-import { DetectorClient, type DetectorStatus, type DetectorUrls } from "./client";
-import { QueueController, validateImageFile } from "./queue";
+import { DetectorClient, type DetectorStatus, type DetectorStatusDetail, type DetectorUrls } from "./client";
+import { QueueController, validateImageDimensions, validateImageFile } from "./queue";
 import { clearRuns, deleteRun, listRuns, saveRun } from "./history";
 import { clearCharts, renderCharts } from "./charts";
 import { exportCsv, exportJson, exportPdf, exportXlsx } from "./exports";
@@ -76,6 +75,10 @@ async function sha1Hex(file: File): Promise<string> {
 async function makeThumbnail(file: File): Promise<string | null> {
   try {
     const bitmap = await createImageBitmap(file);
+    if (validateImageDimensions(bitmap.width, bitmap.height)) {
+      bitmap.close();
+      return null;
+    }
     const scale = Math.min(1, 256 / Math.max(bitmap.width, bitmap.height));
     const canvas = document.createElement("canvas");
     canvas.width = Math.max(1, Math.round(bitmap.width * scale));
@@ -108,11 +111,14 @@ function queueItemToHistory(item: QueueItem): HistoryItem | null {
 
 export function initDetector(urls: DetectorUrls): void {
   const client = new DetectorClient(urls);
-  // Parity hook: ?pixels=1 exposes the worker preprocessing so the parity
-  // run can compare browser pixels against the Python reference arrays.
-  if (new URLSearchParams(location.search).get("pixels") === "1") {
-    (window as unknown as { __apissightPixels: (image: Blob) => Promise<Uint8Array> }).__apissightPixels =
-      (image: Blob) => client.getPixels(image);
+  // Parity hook: test builds only. Production builds ignore ?pixels= and
+  // never expose worker preprocessing to the page.
+  if (urls.testHooks && new URLSearchParams(location.search).get("pixels") === "1") {
+    const hookWindow = window as unknown as {
+      __apissightPixels: (image: Blob, options?: { bypassSizeLimit?: boolean }) => Promise<Uint8Array>;
+    };
+    hookWindow.__apissightPixels = (image: Blob, options?: { bypassSizeLimit?: boolean }) =>
+      client.getPixels(image, options);
   }
   const settings = loadSettings();
   const queue = new QueueController();
@@ -270,7 +276,13 @@ export function initDetector(urls: DetectorUrls): void {
             ${probabilityBars(item.stage1Probabilities, item.stage1)}
             ${item.stage2Probabilities && item.stage2 ? `<h4>Stage 2</h4>${probabilityBars(item.stage2Probabilities, item.stage2)}` : ""}
           </details>
-          <p><button type="button" class="btn-small" data-download-json="${index}">Download this result (JSON)</button></p>
+          <p class="small muted">Limits: Stage 1 can accept some non-honeybee images with high confidence, and Stage 2 always chooses one of its four labels for images that pass. Close-ups of comb, larvae or mites without bees may be rejected. This is not a measured error rate.</p>
+          <p>
+            <button type="button" class="btn-small" data-download-json="${index}">Download this result (JSON)</button>
+            ${urls.wrongResultUrl ? `<a class="btn-small" href="${escapeHtml(urls.wrongResultUrl)}" rel="noopener">Report a wrong result</a>` : ""}
+            ${urls.wrongResultMailto ? `<a class="btn-small" href="${escapeHtml(urls.wrongResultMailto)}">Email a wrong result</a>` : ""}
+          </p>
+          <p class="small muted">For wrong-result reports, do not attach photos containing people or location data.</p>
         </article>`;
       })
       .join("");
@@ -354,7 +366,7 @@ export function initDetector(urls: DetectorUrls): void {
   async function analyseSingle(id: string): Promise<void> {
     if (queue.running) return;
     if (client.status !== "ready") {
-      toast("The live demo is coming soon. Analysis is unavailable until the models are verified and installed.");
+      toast("The model is not ready yet. Wait for loading to finish, then try again.");
       return;
     }
     viewingRun = null;
@@ -367,7 +379,7 @@ export function initDetector(urls: DetectorUrls): void {
   async function runQueue(): Promise<void> {
     if (queue.running) return;
     if (client.status !== "ready") {
-      toast("The live demo is coming soon. Analysis is unavailable until the models are verified and installed.");
+      toast("The model is not ready yet. Wait for loading to finish, then try again.");
       return;
     }
     if (!queue.items.some((item) => item.status === "queued")) {
@@ -388,6 +400,18 @@ export function initDetector(urls: DetectorUrls): void {
       const problem = validateImageFile(file);
       if (problem) {
         toast(`Skipped ${file.name}: ${problem}.`);
+        continue;
+      }
+      try {
+        const bitmap = await createImageBitmap(file);
+        const sizeProblem = validateImageDimensions(bitmap.width, bitmap.height);
+        bitmap.close();
+        if (sizeProblem) {
+          toast(`Skipped ${file.name}: ${sizeProblem}.`);
+          continue;
+        }
+      } catch {
+        toast(`Skipped ${file.name}: this photo could not be read; try another image.`);
         continue;
       }
       const sha1 = await sha1Hex(file);
@@ -411,17 +435,18 @@ export function initDetector(urls: DetectorUrls): void {
     }
   }
 
-  function setStatusBanner(status: DetectorStatus, reason?: string, modelVersion?: string): void {
+  function setStatusBanner(status: DetectorStatus, reason?: string, modelVersion?: string, detail?: DetectorStatusDetail): void {
     if (!statusEl) return;
     if (status === "loading") {
+      const progress = Math.max(0, Math.min(100, detail?.progress ?? 0));
       statusEl.className = "notice";
-      statusEl.innerHTML = "<strong>Checking for models…</strong> Looking for the converted model files.";
+      statusEl.innerHTML = `<strong>Loading models… ${progress}%</strong> ${escapeHtml(detail?.message ?? "Preparing the detector.")}<progress class="model-progress" value="${progress}" max="100" aria-label="Model loading progress"></progress>`;
     } else if (status === "ready") {
       statusEl.className = "notice notice-ok";
-      statusEl.innerHTML = `<strong>Model ready.</strong> Version ${escapeHtml(modelVersion ?? "unknown")}. Images are analysed on this device and are not uploaded.`;
+      statusEl.innerHTML = `<strong>Model ready.</strong> Version ${escapeHtml(modelVersion ?? client.modelVersion ?? "unknown")}${detail?.backend || client.backend ? ` · backend ${escapeHtml(detail?.backend ?? client.backend)}` : ""}. Images are analysed on this device and are not uploaded.`;
     } else {
-      statusEl.className = "notice";
-      statusEl.innerHTML = "<strong>Live demo coming soon: the models are being verified.</strong> You can still add images to the queue; analysis starts once the models are installed. No predictions are shown until then.";
+      statusEl.className = "notice notice-warn";
+      statusEl.innerHTML = "<strong>Model unavailable.</strong> The detector could not load its model files. Check your connection, then try again. No predictions are shown until the model loads.";
       if (reason) console.warn("Detector models not loaded:", reason);
     }
     syncControls();
@@ -576,6 +601,29 @@ export function initDetector(urls: DetectorUrls): void {
     });
   }
 
+  // Sample gallery: licensed stock images already on this site.
+  document.querySelectorAll<HTMLButtonElement>("[data-sample-url]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      const url = button.getAttribute("data-sample-url");
+      const name = button.getAttribute("data-sample-name") ?? "sample.jpg";
+      if (!url) return;
+      button.disabled = true;
+      try {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error(`sample fetch failed (${response.status})`);
+        const blob = await response.blob();
+        const file = new File([blob], name, { type: blob.type || "image/jpeg" });
+        await addFiles([file]);
+        if (client.status === "ready") void runQueue();
+        else toast("Sample added. Analysis starts when the model is ready.");
+      } catch (error) {
+        toast(`Could not load the sample: ${error instanceof Error ? error.message : String(error)}`);
+      } finally {
+        button.disabled = false;
+      }
+    });
+  });
+
   // Offline notice.
   const updateOnline = () => {
     if (offlineNote) offlineNote.hidden = navigator.onLine;
@@ -584,7 +632,7 @@ export function initDetector(urls: DetectorUrls): void {
   window.addEventListener("offline", updateOnline);
   updateOnline();
 
-  client.onStatus((status, reason, modelVersion) => setStatusBanner(status, reason, modelVersion));
+  client.onStatus((status, reason, modelVersion, detail) => setStatusBanner(status, reason, modelVersion, detail));
   queue.onChange = () => {
     renderQueue();
     renderResults();

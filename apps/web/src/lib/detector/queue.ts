@@ -10,7 +10,22 @@
 import type { InferenceResult, QueueItem } from "@apissight/core";
 
 export const MAX_FILE_BYTES = 20 * 1024 * 1024;
+/** Friendly decoded-size limit. Analysis runs in a worker, one image at a
+ * time, but very large photos still cost too much memory on phones. */
+export const MAX_IMAGE_PIXELS = 20_000_000;
+export const MAX_IMAGE_DIMENSION = 8000;
 export const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
+
+/** Returns a friendly error for decoded dimensions, or null when acceptable. */
+export function validateImageDimensions(width: number, height: number): string | null {
+  if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) {
+    return "this photo could not be read; try another image";
+  }
+  if (width > MAX_IMAGE_DIMENSION || height > MAX_IMAGE_DIMENSION || width * height > MAX_IMAGE_PIXELS) {
+    return "this photo is too large; try a smaller one (up to about 20 megapixels)";
+  }
+  return null;
+}
 
 /** Returns an error reason, or null when the file is acceptable. */
 export function validateImageFile(file: { type: string; size: number }): string | null {
