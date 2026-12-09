@@ -1,0 +1,11 @@
+---
+import BaseLayout from "../../components/BaseLayout.astro";
+import FieldWorkPage from "../../components/pages/FieldWorkPage.astro";
+import { getDict } from "../../i18n/index";
+
+const t = getDict("ur");
+---
+
+<BaseLayout title={t.pages.fieldWork} lang="ur" dir="rtl">
+  <FieldWorkPage lang="ur" />
+</BaseLayout>

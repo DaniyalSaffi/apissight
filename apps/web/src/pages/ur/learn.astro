@@ -1,0 +1,11 @@
+---
+import BaseLayout from "../../components/BaseLayout.astro";
+import LearnPage from "../../components/pages/LearnPage.astro";
+import { getDict } from "../../i18n/index";
+
+const t = getDict("ur");
+---
+
+<BaseLayout title={t.pages.learn} lang="ur" dir="rtl">
+  <LearnPage lang="ur" />
+</BaseLayout>
