@@ -9,6 +9,13 @@ import type {
   PreprocessVariant,
   WorkerResponse,
 } from "@apissight/core";
+import {
+  getDetectorStrings,
+  localizeErrorMessage,
+  localizeWorkerMessage,
+  normalizeDetectorLang,
+  type DetectorLang,
+} from "./strings.ts";
 
 export type DetectorStatus = "loading" | "ready" | "not-loaded";
 
@@ -27,6 +34,8 @@ export interface DetectorUrls {
   wrongResultUrl?: string;
   /** Mailto fallback for wrong-result reports. */
   wrongResultMailto?: string;
+  /** Page language for status/error text. Defaults to English. */
+  lang?: DetectorLang;
 }
 
 export interface DetectorStatusDetail {
@@ -61,16 +70,25 @@ export class DetectorClient implements InferenceProvider {
     { resolve: (pixels: Uint8Array) => void; reject: (error: Error) => void; timer: number }
   >();
   private listeners = new Set<StatusListener>();
+  private lang: DetectorLang;
   private loadWaiters: Array<() => void> = [];
 
   constructor(urls: DetectorUrls) {
     this.urls = urls;
+    this.lang = normalizeDetectorLang(urls.lang);
     this.worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
     this.worker.onmessage = (event: MessageEvent<WorkerResponse>) => {
       this.handle(event.data);
     };
     this.worker.onerror = (event) => {
-      this.setStatus("not-loaded", event.message || "The inference worker failed to start.");
+      // Worker errors arrive in English; map them here so the page only
+      // ever sees text in its own language (unknown details pass through).
+      this.setStatus(
+        "not-loaded",
+        event.message
+          ? localizeErrorMessage(event.message, this.lang)
+          : getDetectorStrings(this.lang).workerFailedStart,
+      );
     };
   }
 
@@ -93,13 +111,13 @@ export class DetectorClient implements InferenceProvider {
 
   classify(image: Blob): Promise<InferenceResult> {
     if (this.status !== "ready") {
-      return Promise.reject(new Error("Model not loaded."));
+      return Promise.reject(new Error(getDetectorStrings(this.lang).modelNotLoaded));
     }
     const id = crypto.randomUUID();
     return new Promise((resolve, reject) => {
       const timer = window.setTimeout(() => {
         this.pending.delete(id);
-        reject(new Error("Analysis timed out after 120 seconds."));
+        reject(new Error(getDetectorStrings(this.lang).analysisTimeout));
       }, CLASSIFY_TIMEOUT_MS);
       this.pending.set(id, { resolve, reject, timer });
       this.worker.postMessage({ type: "classify", id, image });
@@ -113,13 +131,13 @@ export class DetectorClient implements InferenceProvider {
    */
   getPixels(image: Blob, options: { bypassSizeLimit?: boolean } = {}): Promise<Uint8Array> {
     if (!this.urls.testHooks) {
-      return Promise.reject(new Error("Pixel hook is available in test builds only."));
+      return Promise.reject(new Error(getDetectorStrings(this.lang).pixelHookTestOnly));
     }
     const id = crypto.randomUUID();
     return new Promise((resolve, reject) => {
       const timer = window.setTimeout(() => {
         this.pendingPixels.delete(id);
-        reject(new Error("Preprocessing timed out after 120 seconds."));
+        reject(new Error(getDetectorStrings(this.lang).preprocessingTimeout));
       }, CLASSIFY_TIMEOUT_MS);
       this.pendingPixels.set(id, { resolve, reject, timer });
       this.worker.postMessage({ type: "pixels", id, image, bypassSizeLimit: options.bypassSizeLimit === true });
@@ -141,11 +159,16 @@ export class DetectorClient implements InferenceProvider {
     if (message.type === "status") {
       this.modelVersion = message.modelVersion ?? this.modelVersion;
       this.backend = message.backend ?? this.backend;
-      this.setStatus(message.status, message.reason, message.modelVersion, {
-        progress: message.progress,
-        message: message.message,
-        backend: message.backend,
-      });
+      this.setStatus(
+        message.status,
+        message.reason ? localizeErrorMessage(message.reason, this.lang) : undefined,
+        message.modelVersion,
+        {
+          progress: message.progress,
+          message: localizeWorkerMessage(message.message, this.lang),
+          backend: message.backend,
+        },
+      );
       if (message.status !== "loading") {
         const waiters = this.loadWaiters;
         this.loadWaiters = [];
@@ -171,16 +194,16 @@ export class DetectorClient implements InferenceProvider {
         if (entry) {
           window.clearTimeout(entry.timer);
           this.pending.delete(message.id);
-          entry.reject(new Error(message.message));
+          entry.reject(new Error(localizeErrorMessage(message.message, this.lang)));
         }
         const pixelsEntry = this.pendingPixels.get(message.id);
         if (pixelsEntry) {
           window.clearTimeout(pixelsEntry.timer);
           this.pendingPixels.delete(message.id);
-          pixelsEntry.reject(new Error(message.message));
+          pixelsEntry.reject(new Error(localizeErrorMessage(message.message, this.lang)));
         }
       } else {
-        this.setStatus("not-loaded", message.message);
+        this.setStatus("not-loaded", localizeErrorMessage(message.message, this.lang));
       }
     }
   }

@@ -8,6 +8,11 @@
  * pause/resume/stop/restart only affect queued work.
  */
 import type { InferenceResult, QueueItem } from "@apissight/core";
+import {
+  getDetectorStrings,
+  normalizeDetectorLang,
+  type DetectorLang,
+} from "./strings.ts";
 
 export const MAX_FILE_BYTES = 20 * 1024 * 1024;
 /** Friendly decoded-size limit. Analysis runs in a worker, one image at a
@@ -16,24 +21,37 @@ export const MAX_IMAGE_PIXELS = 20_000_000;
 export const MAX_IMAGE_DIMENSION = 8000;
 export const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
-/** Returns a friendly error for decoded dimensions, or null when acceptable. */
-export function validateImageDimensions(width: number, height: number): string | null {
+/**
+ * Returns a friendly error for decoded dimensions, or null when acceptable.
+ * The worker calls this without a language (English) and the client/UI
+ * layer maps the message; the page passes its language directly.
+ */
+export function validateImageDimensions(
+  width: number,
+  height: number,
+  lang: DetectorLang | string = "en",
+): string | null {
+  const s = getDetectorStrings(lang);
   if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) {
-    return "this photo could not be read; try another image";
+    return s.photoUnreadable;
   }
   if (width > MAX_IMAGE_DIMENSION || height > MAX_IMAGE_DIMENSION || width * height > MAX_IMAGE_PIXELS) {
-    return "this photo is too large; try a smaller one (up to about 20 megapixels)";
+    return s.photoTooLarge;
   }
   return null;
 }
 
 /** Returns an error reason, or null when the file is acceptable. */
-export function validateImageFile(file: { type: string; size: number }): string | null {
+export function validateImageFile(
+  file: { type: string; size: number },
+  lang: DetectorLang | string = "en",
+): string | null {
+  const s = getDetectorStrings(lang);
   if (!ACCEPTED_TYPES.includes(file.type)) {
-    return "only JPEG, PNG, and WebP images are accepted";
+    return s.onlyImageTypes;
   }
   if (file.size > MAX_FILE_BYTES) {
-    return "larger than 20 MB";
+    return s.largerThan20Mb;
   }
   return null;
 }
@@ -62,6 +80,12 @@ export class QueueController {
 
   private blobs = new Map<string, Blob>();
   private stopRequested = false;
+  private lang: DetectorLang;
+
+  /** Language for queue-generated error text; defaults to English. */
+  constructor(lang: DetectorLang | string = "en") {
+    this.lang = normalizeDetectorLang(lang);
+  }
 
   /** Add a file. A SHA-1 already in the queue marks the new item "duplicate". */
   add(file: NewQueueFile): QueueItem {
@@ -74,7 +98,7 @@ export class QueueController {
       thumbnail: file.thumbnail,
       status: duplicate ? "duplicate" : "queued",
       result: null,
-      error: duplicate ? "Duplicate of an image already in the queue." : null,
+      error: duplicate ? getDetectorStrings(this.lang).duplicateError : null,
       analysedAt: null,
     };
     this.items.push(item);
@@ -173,7 +197,7 @@ export class QueueController {
       const blob = this.blobs.get(item.id);
       if (!blob) {
         item.status = "error";
-        item.error = "File no longer available.";
+        item.error = getDetectorStrings(this.lang).fileUnavailable;
         this.onChange();
         continue;
       }
