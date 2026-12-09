@@ -22,7 +22,7 @@ const en = {
     "A two-stage photo check: Stage 1 asks whether the photo shows a honeybee or a beehive, and Stage 2 runs only when Stage 1 says yes.",
   liveBadge: "Live detector — runs on your device",
   runsOnDevice: "Runs on your device",
-  photosNotUploaded: "Photos are not uploaded",
+  photosNotUploaded: "Photos and videos are not uploaded",
   readBeforeUse: "Read before use",
   limitationsAria: "Detector limitations",
   limitsLead: "Please read results with these limits in mind.",
@@ -48,10 +48,9 @@ const en = {
   noscriptStrong: "The detector needs JavaScript.",
   noscriptText:
     "The explanation below still applies, but no analysis can run without JavaScript.",
-  dropzoneStrong: "Drop images here, paste an image, or choose files.",
+  dropzoneStrong: "Drop images or a short video here, paste an image, or choose files.",
   dropzoneHelp:
-    "JPEG, PNG, or WebP images up to 20 MB each. Larger files are refused with a clear message. On a phone, choosing files offers the camera. Everything is analysed on this device and is not uploaded.",
-  dropzoneAria: "Add images: drop them here, paste an image, or choose files",
+    "JPEG, PNG, or WebP images up to 20 MB each, or a short video (up to 3 minutes) for snapshots. Larger files are refused with a clear message. On a phone, choosing files offers the camera, including recording a video. Everything is analysed on this device and is not uploaded.",
   trySample: "Try a sample",
   sampleIntro:
     "Licensed stock photos already used on this site. Illustrative images only; sample results are not accuracy measurements.",
@@ -354,6 +353,87 @@ const en = {
   exportPdfStage2Skipped: "Stage 2: skipped (invalid image)",
   exportPdfStage2: (label: string, percent: string) =>
     `Stage 2: ${label} (${percent}%)`,
+  // Video snapshots (D2b)
+  videoPanelTitle: "Video snapshots",
+  videoPanelPrivacy:
+    "Everything runs in your browser. The video is never uploaded, and snapshots are analysed on this device like photos.",
+  videoClose: "Close video panel",
+  videoPreviewAria: "Video preview",
+  videoMeta: (duration: string, width: number, height: number) =>
+    `Duration ${duration} \u00b7 ${width} by ${height} pixels`,
+  videoIntervalLabel: "Snapshot every",
+  videoIntervalSec: (sec: string) => `${sec} s`,
+  videoCustom: "Custom",
+  videoCustomLabel: "Custom interval in seconds (0.5 to 60)",
+  videoEstimate: (count: number) => `about ${count} snapshot(s)`,
+  videoOverCap: (count: number, cap: number) =>
+    `${count} snapshots is more than the limit of ${cap} per video. Use a longer interval, or raise the limit in Settings (maximum 120).`,
+  videoUseInterval: (sec: string) => `Use ${sec} s instead`,
+  videoExtract: "Extract snapshots",
+  videoExtracting: (done: number, total: number) => `Extracting ${done} of ${total}`,
+  videoCancel: "Cancel",
+  videoExtractionCancelled: "Extraction cancelled. Snapshots taken so far are kept below.",
+  videoFrameFailed: "Could not read this frame",
+  videoSelectSnapshot: (time: string) => `Select snapshot at ${time}`,
+  videoRemoveSnapshot: (time: string) => `Remove snapshot at ${time}`,
+  videoPreviewSnapshot: (time: string) => `Larger preview of snapshot at ${time}`,
+  videoRemoveSelected: "Remove selected",
+  videoAnalyseSelected: (count: number) => `Analyse selected snapshots (${count})`,
+  videoAnalyseAll: (count: number) => `Analyse all snapshots (${count})`,
+  videoSnapshotsAdded: (count: number) => `${count} snapshot(s) added to the queue below.`,
+  videoGroupAnalyse: "Analyse group",
+  videoGroupRemove: "Remove group",
+  videoGroupToggle: (name: string) => `Show or hide snapshots from ${name}`,
+  videoAtTime: (time: string) => `at ${time}`,
+  videoSummaryTitle: (name: string) => `Video summary: ${name}`,
+  videoSummaryNote:
+    "Counts of the snapshot results only. This is not a diagnosis for the video as a whole; each snapshot keeps its own result above.",
+  videoSummaryFrames: (count: number) => `${count} frame(s) analysed`,
+  videoSummaryNotHoneybee: (count: number) => `${count} not a honeybee image`,
+  videoSummaryCell: (time: string, label: string) => `Snapshot at ${time}: ${label}`,
+  videoErrTooLarge: (maxMb: number) =>
+    `This video is too large (limit ${maxMb} MB). Please choose a shorter or smaller video, or raise the limit in Settings (maximum 300 MB).`,
+  videoErrTooLong: (maxSec: number) =>
+    `This video is too long (limit ${maxSec} seconds). Please trim it first, or raise the limit in Settings (maximum 180 seconds).`,
+  videoErrNoTrack:
+    "No video track was found in this file. Please choose a video file, for example MP4 (H.264) or WebM.",
+  videoErrBadDuration:
+    "The length of this video could not be read, or it is a live stream. Please choose a finished video file, for example MP4 (H.264) or WebM.",
+  videoErrResolution: (width: number, height: number) =>
+    `This video is ${width} by ${height} pixels, which is too large to extract snapshots from here (maximum 3840 by 2160). Please export it at a lower resolution and try again.`,
+  videoErrUnsupported:
+    "This video could not be opened. The format may not be supported by this browser, or the file may be damaged. Please try MP4 (H.264) or WebM.",
+  videoErrMemory:
+    "Extraction stopped to protect memory: the snapshots taken so far are kept. Analyse or remove some, or use a longer interval.",
+  videoErrSeekSome: (count: number) =>
+    `${count} frame(s) could not be read and are marked below. The rest can still be analysed.`,
+  videoSettingsSize: "Video: maximum file size (MB)",
+  videoSettingsSizeHelp: "Hard limit 300 MB. Larger videos are refused with a message.",
+  videoSettingsDuration: "Video: maximum length (seconds)",
+  videoSettingsDurationHelp: "Hard limit 180 seconds (3 minutes).",
+  videoSettingsFrames: "Video: maximum snapshots per video",
+  videoSettingsFramesHelp: "Hard limit 120 snapshots per video.",
+  historyVideoNote:
+    "Video snapshots are saved as thumbnails and results only; the video itself and the full snapshot images are not stored, so saved snapshots cannot be re-analysed.",
+  exportVideo: "Video",
+  exportVideoTimestamp: "Video timestamp",
+  exportPdfVideo: (name: string, time: string) => `Video: ${name} at ${time}`,
+  videoProbing: "Reading this video\u2026",
+  videoLimits: (maxMb: number, maxSec: number, maxFrames: number) =>
+    `Limits for this video: up to ${maxMb} MB, ${maxSec} seconds, and ${maxFrames} snapshots. You can lower or raise them in Settings, up to the hard limits.`,
+  videoScrubberLabel: "Video position",
+  videoQueued: (count: number) =>
+    `${count} more video(s) waiting. Close this panel to open the next one.`,
+  videoClosePreview: "Close preview",
+  videoGroupCount: (count: number) => `${count} snapshot(s)`,
+  videoReleasedNote:
+    "The full snapshot image was released after analysis to save memory, so this snapshot cannot be re-analysed. Extract it from the video again if you need a new analysis.",
+  videoSummaryLegend: "One cell per analysed snapshot, in video order:",
+  videoSummaryClassCount: (label: string, count: number) => `${label}: ${count}`,
+  videoHistoryGroup: (name: string, count: number, times: string) =>
+    `Video ${name}: ${count} snapshot(s) at ${times}`,
+  videoErrCorrupted:
+    "This video appears to be damaged and could not be read. Please try another copy, for example MP4 (H.264) or WebM.",
   exportPdfAnalysed: (when: string) => `Analysed: ${when}`,
 };
 
@@ -365,7 +445,7 @@ const de: DetectorStrings = {
     "Eine Foto-Prüfung in zwei Stufen: Stufe 1 fragt, ob das Foto eine Honigbiene oder einen Bienenstock zeigt, und Stufe 2 läuft nur, wenn Stufe 1 mit Ja antwortet.",
   liveBadge: "Live-Detektor — läuft auf Ihrem Gerät",
   runsOnDevice: "Läuft auf Ihrem Gerät",
-  photosNotUploaded: "Fotos werden nicht hochgeladen",
+  photosNotUploaded: "Fotos und Videos werden nicht hochgeladen",
   readBeforeUse: "Vor der Verwendung lesen",
   limitationsAria: "Grenzen des Detektors",
   limitsLead: "Bitte lesen Sie die Ergebnisse mit diesen Grenzen im Blick.",
@@ -393,10 +473,9 @@ const de: DetectorStrings = {
   noscriptText:
     "Die Erklärung unten gilt weiterhin, aber ohne JavaScript kann keine Analyse laufen.",
   dropzoneStrong:
-    "Ziehen Sie Bilder hierher, fügen Sie ein Bild ein oder wählen Sie Dateien aus.",
+    "Ziehen Sie Bilder oder ein kurzes Video hierher, fügen Sie ein Bild ein oder wählen Sie Dateien aus.",
   dropzoneHelp:
-    "JPEG-, PNG- oder WebP-Bilder bis zu 20 MB pro Bild. Größere Dateien werden mit einer klaren Meldung abgelehnt. Auf dem Telefon bietet die Dateiauswahl auch die Kamera an. Alles wird auf diesem Gerät analysiert und nicht hochgeladen.",
-  dropzoneAria: "Bilder hinzufügen: hierher ziehen, ein Bild einfügen oder Dateien auswählen",
+    "JPEG-, PNG- oder WebP-Bilder bis zu 20 MB pro Bild, oder ein kurzes Video (bis zu 3 Minuten) für Schnappschüsse. Größere Dateien werden mit einer klaren Meldung abgelehnt. Auf dem Telefon bietet die Dateiauswahl auch die Kamera an, einschließlich Videoaufnahme. Alles wird auf diesem Gerät analysiert und nicht hochgeladen.",
   trySample: "Beispiel ausprobieren",
   sampleIntro:
     "Lizenzierte Stockfotos, die bereits auf dieser Website verwendet werden. Nur Beispielbilder; Beispielergebnisse sind keine Genauigkeitsmessungen.",
@@ -703,6 +782,86 @@ const de: DetectorStrings = {
   exportPdfStage2Skipped: "Stufe 2: übersprungen (ungültiges Bild)",
   exportPdfStage2: (label: string, percent: string) =>
     `Stufe 2: ${label} (${percent}%)`,
+  videoPanelTitle: "Video-Schnappschüsse",
+  videoPanelPrivacy:
+    "Alles läuft in Ihrem Browser. Das Video wird niemals hochgeladen, und die Schnappschüsse werden wie Fotos auf diesem Gerät analysiert.",
+  videoClose: "Video-Bereich schließen",
+  videoPreviewAria: "Video-Vorschau",
+  videoMeta: (duration: string, width: number, height: number) =>
+    `Dauer ${duration} \u00b7 ${width} mal ${height} Pixel`,
+  videoIntervalLabel: "Schnappschuss alle",
+  videoIntervalSec: (sec: string) => `${sec} s`,
+  videoCustom: "Eigene Wahl",
+  videoCustomLabel: "Eigenes Intervall in Sekunden (0,5 bis 60)",
+  videoEstimate: (count: number) => `etwa ${count} Schnappschuss/Schnappschüsse`,
+  videoOverCap: (count: number, cap: number) =>
+    `${count} Schnappschüsse sind mehr als die Grenze von ${cap} pro Video. Verwenden Sie ein längeres Intervall, oder erhöhen Sie die Grenze in den Einstellungen (höchstens 120).`,
+  videoUseInterval: (sec: string) => `Stattdessen ${sec} s verwenden`,
+  videoExtract: "Schnappschüsse erstellen",
+  videoExtracting: (done: number, total: number) => `Erstelle ${done} von ${total}`,
+  videoCancel: "Abbrechen",
+  videoExtractionCancelled: "Erstellung abgebrochen. Die bisherigen Schnappschüsse bleiben unten erhalten.",
+  videoFrameFailed: "Dieses Bild konnte nicht gelesen werden",
+  videoSelectSnapshot: (time: string) => `Schnappschuss bei ${time} auswählen`,
+  videoRemoveSnapshot: (time: string) => `Schnappschuss bei ${time} entfernen`,
+  videoPreviewSnapshot: (time: string) => `Größere Vorschau des Schnappschusses bei ${time}`,
+  videoRemoveSelected: "Ausgewählte entfernen",
+  videoAnalyseSelected: (count: number) => `Ausgewählte Schnappschüsse analysieren (${count})`,
+  videoAnalyseAll: (count: number) => `Alle Schnappschüsse analysieren (${count})`,
+  videoSnapshotsAdded: (count: number) => `${count} Schnappschuss/Schnappschüsse zur Warteschlange unten hinzugefügt.`,
+  videoGroupAnalyse: "Gruppe analysieren",
+  videoGroupRemove: "Gruppe entfernen",
+  videoGroupToggle: (name: string) => `Schnappschüsse aus ${name} anzeigen oder ausblenden`,
+  videoAtTime: (time: string) => `bei ${time}`,
+  videoSummaryTitle: (name: string) => `Video-Zusammenfassung: ${name}`,
+  videoSummaryNote:
+    "Nur Zählungen der Schnappschuss-Ergebnisse. Dies ist keine Diagnose für das Video als Ganzes; jeder Schnappschuss behält sein eigenes Ergebnis oben.",
+  videoSummaryFrames: (count: number) => `${count} Bild(er) analysiert`,
+  videoSummaryNotHoneybee: (count: number) => `${count} kein Honigbienen-Bild`,
+  videoSummaryCell: (time: string, label: string) => `Schnappschuss bei ${time}: ${label}`,
+  videoErrTooLarge: (maxMb: number) =>
+    `Dieses Video ist zu groß (Grenze ${maxMb} MB). Bitte wählen Sie ein kürzeres oder kleineres Video, oder erhöhen Sie die Grenze in den Einstellungen (höchstens 300 MB).`,
+  videoErrTooLong: (maxSec: number) =>
+    `Dieses Video ist zu lang (Grenze ${maxSec} Sekunden). Bitte kürzen Sie es zuerst, oder erhöhen Sie die Grenze in den Einstellungen (höchstens 180 Sekunden).`,
+  videoErrNoTrack:
+    "In dieser Datei wurde keine Videospur gefunden. Bitte wählen Sie eine Videodatei, zum Beispiel MP4 (H.264) oder WebM.",
+  videoErrBadDuration:
+    "Die Länge dieses Videos konnte nicht gelesen werden, oder es ist ein Livestream. Bitte wählen Sie eine fertige Videodatei, zum Beispiel MP4 (H.264) oder WebM.",
+  videoErrResolution: (width: number, height: number) =>
+    `Dieses Video hat ${width} mal ${height} Pixel und ist damit zu groß, um hier Schnappschüsse zu erstellen (höchstens 3840 mal 2160). Bitte exportieren Sie es in niedrigerer Auflösung und versuchen Sie es erneut.`,
+  videoErrUnsupported:
+    "Dieses Video konnte nicht geöffnet werden. Das Format wird von diesem Browser möglicherweise nicht unterstützt, oder die Datei ist beschädigt. Bitte versuchen Sie MP4 (H.264) oder WebM.",
+  videoErrMemory:
+    "Die Erstellung wurde zum Schutz des Speichers gestoppt: Die bisherigen Schnappschüsse bleiben erhalten. Analysieren oder entfernen Sie einige, oder verwenden Sie ein längeres Intervall.",
+  videoErrSeekSome: (count: number) =>
+    `${count} Bild(er) konnten nicht gelesen werden und sind unten markiert. Der Rest kann trotzdem analysiert werden.`,
+  videoSettingsSize: "Video: maximale Dateigröße (MB)",
+  videoSettingsSizeHelp: "Harte Grenze 300 MB. Größere Videos werden mit einer Meldung abgelehnt.",
+  videoSettingsDuration: "Video: maximale Länge (Sekunden)",
+  videoSettingsDurationHelp: "Harte Grenze 180 Sekunden (3 Minuten).",
+  videoSettingsFrames: "Video: maximale Schnappschüsse pro Video",
+  videoSettingsFramesHelp: "Harte Grenze 120 Schnappschüsse pro Video.",
+  historyVideoNote:
+    "Video-Schnappschüsse werden nur als Vorschaubilder und Ergebnisse gespeichert; das Video selbst und die vollständigen Schnappschuss-Bilder werden nicht gespeichert, daher können gespeicherte Schnappschüsse nicht erneut analysiert werden.",
+  exportVideo: "Video",
+  exportVideoTimestamp: "Video-Zeitpunkt",
+  exportPdfVideo: (name: string, time: string) => `Video: ${name} bei ${time}`,
+  videoProbing: "Dieses Video wird gelesen\u2026",
+  videoLimits: (maxMb: number, maxSec: number, maxFrames: number) =>
+    `Grenzen für dieses Video: bis zu ${maxMb} MB, ${maxSec} Sekunden und ${maxFrames} Schnappschüsse. Sie können sie in den Einstellungen bis zu den harten Grenzen senken oder erhöhen.`,
+  videoScrubberLabel: "Position im Video",
+  videoQueued: (count: number) =>
+    `${count} weitere(s) Video(s) wartet/warten. Schließen Sie diesen Bereich, um das nächste zu öffnen.`,
+  videoClosePreview: "Vorschau schließen",
+  videoGroupCount: (count: number) => `${count} Schnappschuss/Schnappschüsse`,
+  videoReleasedNote:
+    "Das vollständige Schnappschuss-Bild wurde nach der Analyse zum Speichersparen freigegeben, daher kann dieser Schnappschuss nicht erneut analysiert werden. Erstellen Sie ihn bei Bedarf erneut aus dem Video.",
+  videoSummaryLegend: "Eine Zelle pro analysiertem Schnappschuss, in der Reihenfolge des Videos:",
+  videoSummaryClassCount: (label: string, count: number) => `${label}: ${count}`,
+  videoHistoryGroup: (name: string, count: number, times: string) =>
+    `Video ${name}: ${count} Schnappschuss/Schnappschüsse bei ${times}`,
+  videoErrCorrupted:
+    "Dieses Video scheint beschädigt zu sein und konnte nicht gelesen werden. Bitte versuchen Sie eine andere Kopie, zum Beispiel MP4 (H.264) oder WebM.",
   exportPdfAnalysed: (when: string) => `Analysiert: ${when}`,
 };
 
@@ -712,7 +871,7 @@ const ur: DetectorStrings = {
     "دو مرحلوں کی تصویری جانچ: مرحلہ 1 پوچھتا ہے کہ آیا تصویر میں شہد کی مکھی یا چھتا ہے، اور مرحلہ 2 صرف اسی وقت چلتا ہے جب مرحلہ 1 ہاں کہے۔",
   liveBadge: "لائیو ڈیٹیکٹر — آپ کے آلے پر چلتا ہے",
   runsOnDevice: "آپ کے آلے پر چلتا ہے",
-  photosNotUploaded: "تصاویر اپ لوڈ نہیں ہوتیں",
+  photosNotUploaded: "تصاویر اور ویڈیوز اپ لوڈ نہیں ہوتیں",
   readBeforeUse: "استعمال سے پہلے پڑھیں",
   limitationsAria: "ڈیٹیکٹر کی حدود",
   limitsLead: "براہ کرم نتائج ان حدود کو ذہن میں رکھ کر پڑھیں۔",
@@ -739,10 +898,9 @@ const ur: DetectorStrings = {
   noscriptStrong: "ڈیٹیکٹر کے لیے JavaScript ضروری ہے۔",
   noscriptText:
     "نیچے دی گئی وضاحت پھر بھی لاگو ہوتی ہے، لیکن JavaScript کے بغیر کوئی تجزیہ نہیں چل سکتا۔",
-  dropzoneStrong: "تصاویر یہاں چھوڑیں، تصویر پیسٹ کریں، یا فائلیں منتخب کریں۔",
+  dropzoneStrong: "تصاویر یا مختصر ویڈیو یہاں چھوڑیں، تصویر پیسٹ کریں، یا فائلیں منتخب کریں۔",
   dropzoneHelp:
-    "JPEG، PNG یا WebP تصاویر، ہر ایک 20 MB تک۔ بڑی فائلیں واضح پیغام کے ساتھ مسترد کر دی جاتی ہیں۔ فون پر فائلیں منتخب کرنے سے کیمرہ بھی ملتا ہے۔ سب کچھ اسی آلے پر جانچا جاتا ہے اور اپ لوڈ نہیں ہوتا۔",
-  dropzoneAria: "تصاویر شامل کریں: یہاں چھوڑیں، تصویر پیسٹ کریں، یا فائلیں منتخب کریں",
+    "JPEG، PNG یا WebP تصاویر، ہر ایک 20 MB تک، یا اسنیپ شاٹس کے لیے مختصر ویڈیو (3 منٹ تک)۔ بڑی فائلیں واضح پیغام کے ساتھ مسترد کر دی جاتی ہیں۔ فون پر فائلیں منتخب کرنے سے کیمرہ بھی ملتا ہے، بشمول ویڈیو ریکارڈ کرنا۔ سب کچھ اسی آلے پر جانچا جاتا ہے اور اپ لوڈ نہیں ہوتا۔",
   trySample: "نمونہ آزمائیں",
   sampleIntro:
     "لائسنس یافتہ اسٹاک تصاویر جو پہلے ہی اس سائٹ پر استعمال ہو رہی ہیں۔ صرف مثالی تصاویر؛ نمونے کے نتائج درستگی کی پیمائش نہیں ہیں۔",
@@ -1044,6 +1202,86 @@ const ur: DetectorStrings = {
   exportPdfStage2Skipped: "Stage 2: skipped (invalid image)",
   exportPdfStage2: (label: string, percent: string) =>
     `Stage 2: ${label} (${percent}%)`,
+  videoPanelTitle: "ویڈیو کے اسنیپ شاٹس",
+  videoPanelPrivacy:
+    "سب کچھ آپ کے براؤزر میں چلتا ہے۔ ویڈیو کبھی اپ لوڈ نہیں ہوتی، اور اسنیپ شاٹس کا تجزیہ تصاویر کی طرح اسی آلے پر ہوتا ہے۔",
+  videoClose: "ویڈیو پینل بند کریں",
+  videoPreviewAria: "ویڈیو کی پیشگی جھلک",
+  videoMeta: (duration: string, width: number, height: number) =>
+    `دورانیہ ${duration} \u00b7 ${width} ضرب ${height} پکسل`,
+  videoIntervalLabel: "ہر اتنے وقفے پر اسنیپ شاٹ",
+  videoIntervalSec: (sec: string) => `${sec} سیکنڈ`,
+  videoCustom: "اپنی مرضی",
+  videoCustomLabel: "اپنی مرضی کا وقفہ سیکنڈ میں (0.5 سے 60)",
+  videoEstimate: (count: number) => `تقریباً ${count} اسنیپ شاٹ`,
+  videoOverCap: (count: number, cap: number) =>
+    `${count} اسنیپ شاٹ فی ویڈیو کی حد ${cap} سے زیادہ ہیں۔ لمبا وقفہ استعمال کریں، یا ترتیبات میں حد بڑھائیں (زیادہ سے زیادہ 120)۔`,
+  videoUseInterval: (sec: string) => `اس کے بجائے ${sec} سیکنڈ استعمال کریں`,
+  videoExtract: "اسنیپ شاٹس نکالیں",
+  videoExtracting: (done: number, total: number) => `${total} میں سے ${done} نکالے جا رہے ہیں`,
+  videoCancel: "منسوخ کریں",
+  videoExtractionCancelled: "نکالنا منسوخ کر دیا گیا۔ اب تک کے اسنیپ شاٹس نیچے موجود ہیں۔",
+  videoFrameFailed: "یہ فریم نہیں پڑھا جا سکا",
+  videoSelectSnapshot: (time: string) => `${time} پر اسنیپ شاٹ منتخب کریں`,
+  videoRemoveSnapshot: (time: string) => `${time} پر اسنیپ شاٹ ہٹائیں`,
+  videoPreviewSnapshot: (time: string) => `${time} پر اسنیپ شاٹ کی بڑی جھلک`,
+  videoRemoveSelected: "منتخب شدہ ہٹائیں",
+  videoAnalyseSelected: (count: number) => `منتخب اسنیپ شاٹس کا تجزیہ کریں (${count})`,
+  videoAnalyseAll: (count: number) => `تمام اسنیپ شاٹس کا تجزیہ کریں (${count})`,
+  videoSnapshotsAdded: (count: number) => `${count} اسنیپ شاٹ نیچے قطار میں شامل کر دیے گئے۔`,
+  videoGroupAnalyse: "گروپ کا تجزیہ کریں",
+  videoGroupRemove: "گروپ ہٹائیں",
+  videoGroupToggle: (name: string) => `${name} کے اسنیپ شاٹس دکھائیں یا چھپائیں`,
+  videoAtTime: (time: string) => `${time} پر`,
+  videoSummaryTitle: (name: string) => `ویڈیو کا خلاصہ: ${name}`,
+  videoSummaryNote:
+    "صرف اسنیپ شاٹ نتائج کی گنتی ہے۔ یہ پوری ویڈیو کی تشخیص نہیں ہے؛ ہر اسنیپ شاٹ کا اپنا نتیجہ اوپر موجود ہے۔",
+  videoSummaryFrames: (count: number) => `${count} فریم کا تجزیہ ہوا`,
+  videoSummaryNotHoneybee: (count: number) => `${count} شہد کی مکھی کی تصویر نہیں`,
+  videoSummaryCell: (time: string, label: string) => `${time} پر اسنیپ شاٹ: ${label}`,
+  videoErrTooLarge: (maxMb: number) =>
+    `یہ ویڈیو بہت بڑی ہے (حد ${maxMb} MB)۔ براہ کرم چھوٹی یا مختصر ویڈیو منتخب کریں، یا ترتیبات میں حد بڑھائیں (زیادہ سے زیادہ 300 MB)۔`,
+  videoErrTooLong: (maxSec: number) =>
+    `یہ ویڈیو بہت لمبی ہے (حد ${maxSec} سیکنڈ)۔ براہ کرم پہلے اسے مختصر کریں، یا ترتیبات میں حد بڑھائیں (زیادہ سے زیادہ 180 سیکنڈ)۔`,
+  videoErrNoTrack:
+    "اس فائل میں کوئی ویڈیو ٹریک نہیں ملا۔ براہ کرم ویڈیو فائل منتخب کریں، مثال کے طور پر MP4 (H.264) یا WebM۔",
+  videoErrBadDuration:
+    "اس ویڈیو کی لمبائی نہیں پڑھی جا سکی، یا یہ لائیو اسٹریم ہے۔ براہ کرم مکمل ویڈیو فائل منتخب کریں، مثال کے طور پر MP4 (H.264) یا WebM۔",
+  videoErrResolution: (width: number, height: number) =>
+    `یہ ویڈیو ${width} ضرب ${height} پکسل ہے، جو یہاں اسنیپ شاٹس نکالنے کے لیے بہت بڑی ہے (زیادہ سے زیادہ 3840 ضرب 2160)۔ براہ کرم اسے کم ریزولوشن میں برآمد کر کے دوبارہ کوشش کریں۔`,
+  videoErrUnsupported:
+    "یہ ویڈیو نہیں کھل سکی۔ ممکن ہے یہ فارمیٹ اس براؤزر میں معاون نہ ہو، یا فائل خراب ہو۔ براہ کرم MP4 (H.264) یا WebM آزمائیں۔",
+  videoErrMemory:
+    "میموری کی حفاظت کے لیے نکالنا روک دیا گیا: اب تک کے اسنیپ شاٹس موجود ہیں۔ کچھ کا تجزیہ کریں یا ہٹا دیں، یا لمبا وقفہ استعمال کریں۔",
+  videoErrSeekSome: (count: number) =>
+    `${count} فریم نہیں پڑھے جا سکے اور نیچے نشان زد ہیں۔ باقی کا تجزیہ پھر بھی ہو سکتا ہے۔`,
+  videoSettingsSize: "ویڈیو: زیادہ سے زیادہ فائل سائز (MB)",
+  videoSettingsSizeHelp: "سخت حد 300 MB ہے۔ بڑی ویڈیوز پیغام کے ساتھ مسترد کر دی جاتی ہیں۔",
+  videoSettingsDuration: "ویڈیو: زیادہ سے زیادہ لمبائی (سیکنڈ)",
+  videoSettingsDurationHelp: "سخت حد 180 سیکنڈ (3 منٹ) ہے۔",
+  videoSettingsFrames: "ویڈیو: فی ویڈیو زیادہ سے زیادہ اسنیپ شاٹس",
+  videoSettingsFramesHelp: "سخت حد فی ویڈیو 120 اسنیپ شاٹس ہے۔",
+  historyVideoNote:
+    "ویڈیو اسنیپ شاٹس صرف چھوٹی تصاویر اور نتائج کے طور پر محفوظ ہوتے ہیں؛ ویڈیو خود اور مکمل اسنیپ شاٹ تصاویر محفوظ نہیں ہوتیں، اس لیے محفوظ اسنیپ شاٹس کا دوبارہ تجزیہ نہیں ہو سکتا۔",
+  exportVideo: "ویڈیو",
+  exportVideoTimestamp: "ویڈیو کا وقت",
+  exportPdfVideo: (name: string, time: string) => `ویڈیو: ${name}، ${time} پر`,
+  videoProbing: "یہ ویڈیو پڑھی جا رہی ہے\u2026",
+  videoLimits: (maxMb: number, maxSec: number, maxFrames: number) =>
+    `اس ویڈیو کی حدود: ${maxMb} MB تک، ${maxSec} سیکنڈ، اور ${maxFrames} اسنیپ شاٹ۔ آپ ترتیبات میں انہیں سخت حدود تک کم یا زیادہ کر سکتے ہیں۔`,
+  videoScrubberLabel: "ویڈیو میں مقام",
+  videoQueued: (count: number) =>
+    `${count} مزید ویڈیو انتظار کر رہی ہیں۔ اگلی ویڈیو کھولنے کے لیے یہ پینل بند کریں۔`,
+  videoClosePreview: "پیشگی جھلک بند کریں",
+  videoGroupCount: (count: number) => `${count} اسنیپ شاٹ`,
+  videoReleasedNote:
+    "مکمل اسنیپ شاٹ تصویر تجزیے کے بعد میموری بچانے کے لیے چھوڑ دی گئی، اس لیے اس اسنیپ شاٹ کا دوبارہ تجزیہ نہیں ہو سکتا۔ نئے تجزیے کے لیے اسے ویڈیو سے دوبارہ نکالیں۔",
+  videoSummaryLegend: "ہر تجزیہ شدہ اسنیپ شاٹ کے لیے ایک خانہ، ویڈیو کی ترتیب میں:",
+  videoSummaryClassCount: (label: string, count: number) => `${label}: ${count}`,
+  videoHistoryGroup: (name: string, count: number, times: string) =>
+    `ویڈیو ${name}: ${count} اسنیپ شاٹ، اوقات ${times}`,
+  videoErrCorrupted:
+    "یہ ویڈیو خراب معلوم ہوتی ہے اور پڑھی نہیں جا سکی۔ براہ کرم دوسری نقل آزمائیں، مثال کے طور پر MP4 (H.264) یا WebM۔",
   exportPdfAnalysed: (when: string) => `Analysed: ${when}`,
 };
 

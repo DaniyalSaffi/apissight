@@ -95,6 +95,15 @@ export interface NewQueueFile {
   blob: Blob;
   /** Upload batch; defaults to a fresh batch per add() call. */
   batch?: number;
+  /**
+   * Video snapshots (D2b): identical frames are kept, never marked
+   * duplicate. Photo duplicate detection is unchanged without this.
+   */
+  allowDuplicate?: boolean;
+  videoGroupId?: string;
+  videoGroupName?: string;
+  /** Actual snapshot time reached in the video, in seconds. */
+  videoTimestampSec?: number;
 }
 
 export interface QueueSnapshot {
@@ -146,7 +155,8 @@ export class QueueController {
     const batch = file.batch ?? this.nextBatch();
     if (batch > this.latestBatch) this.latestBatch = batch;
     if (batch > this.batchCounter) this.batchCounter = batch;
-    const duplicate = this.items.some((item) => item.sha1 === file.sha1);
+    const duplicate =
+      !file.allowDuplicate && this.items.some((item) => item.sha1 === file.sha1);
     const item: QueueItem = {
       id: file.id,
       fileName: file.fileName,
@@ -160,6 +170,13 @@ export class QueueController {
       reanalysedAt: null,
       selected: false,
       batch,
+      ...(file.videoGroupId !== undefined ? { videoGroupId: file.videoGroupId } : {}),
+      ...(file.videoGroupName !== undefined
+        ? { videoGroupName: file.videoGroupName }
+        : {}),
+      ...(file.videoTimestampSec !== undefined
+        ? { videoTimestampSec: file.videoTimestampSec }
+        : {}),
     };
     this.items.push(item);
     this.blobs.set(item.id, file.blob);
@@ -231,6 +248,40 @@ export class QueueController {
 
   hasBlob(id: string): boolean {
     return this.blobs.has(id);
+  }
+
+  /**
+   * Drop the stored blob (video snapshots: the full PNG is kept only
+   * until analysed or removed, to bound memory). The item and its
+   * result stay; it can no longer be (re-)analysed, and enqueue()
+   * skips it instead of failing it. Returns true when a blob was held.
+   */
+  releaseBlob(id: string): boolean {
+    return this.blobs.delete(id);
+  }
+
+  /** Items belonging to one video group, in collection order. */
+  itemsInGroup(videoGroupId: string): QueueItem[] {
+    return this.items.filter((item) => item.videoGroupId === videoGroupId);
+  }
+
+  /** Release every held blob in a video group; returns how many. */
+  releaseGroupBlobs(videoGroupId: string): number {
+    let released = 0;
+    for (const item of this.itemsInGroup(videoGroupId)) {
+      if (this.blobs.delete(item.id)) released += 1;
+    }
+    return released;
+  }
+
+  /**
+   * Remove a whole video group (blobs included; a processing member is
+   * cancelled like remove()). Returns the removed items.
+   */
+  removeGroup(videoGroupId: string): QueueItem[] {
+    const removed = this.itemsInGroup(videoGroupId);
+    for (const item of removed) this.remove(item.id);
+    return removed;
   }
 
   // Selection -----------------------------------------------------------
@@ -329,6 +380,9 @@ export class QueueController {
       if (!item || item.status === "duplicate" || item.status === "pending" || item.status === "processing") {
         continue;
       }
+      // Released snapshot PNGs cannot be analysed again; skip quietly
+      // rather than overwriting a completed result with a failure.
+      if (!this.blobs.has(id)) continue;
       this.statusBeforeQueue.set(id, item.status);
       item.status = "pending";
       item.error = null;

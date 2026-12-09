@@ -25,6 +25,51 @@ import {
   type DetectorLang,
 } from "./strings.ts";
 import { classesAboveThreshold, normalizeThreshold } from "./threshold.ts";
+import { formatTimestamp, snapshotFileName } from "./video.ts";
+
+/** Snapshot queue/export file name ("clip @ 0:12.png"); see video.ts. */
+export { snapshotFileName };
+
+/**
+ * Video column headers. These keys belong in strings.ts (next D2b step);
+ * until they land there, exports fall back to the translations below so
+ * German/Urdu exports are already correct. Once strings.ts defines
+ * exportVideo / exportVideoTimestamp / exportPdfVideo, those values win
+ * automatically and this fallback can be deleted.
+ */
+interface VideoExportStrings {
+  exportVideo?: string;
+  exportVideoTimestamp?: string;
+  exportPdfVideo?: (name: string, time: string) => string;
+}
+const VIDEO_EXPORT_FALLBACK: Record<DetectorLang, Required<VideoExportStrings>> = {
+  en: {
+    exportVideo: "Video",
+    exportVideoTimestamp: "Video timestamp",
+    exportPdfVideo: (name, time) => `Video: ${name} at ${time}`,
+  },
+  de: {
+    exportVideo: "Video",
+    exportVideoTimestamp: "Video-Zeitpunkt",
+    exportPdfVideo: (name, time) => `Video: ${name} bei ${time}`,
+  },
+  ur: {
+    exportVideo: "ویڈیو",
+    exportVideoTimestamp: "ویڈیو کا وقت",
+    exportPdfVideo: (name, time) => `ویڈیو: ${name}، ${time} پر`,
+  },
+};
+function videoExportStrings(lang: DetectorLang | string): Required<VideoExportStrings> {
+  const normalized = normalizeDetectorLang(lang);
+  const fromStrings = getDetectorStrings(normalized) as VideoExportStrings;
+  const fallback = VIDEO_EXPORT_FALLBACK[normalized];
+  return {
+    exportVideo: fromStrings.exportVideo ?? fallback.exportVideo,
+    exportVideoTimestamp:
+      fromStrings.exportVideoTimestamp ?? fallback.exportVideoTimestamp,
+    exportPdfVideo: fromStrings.exportPdfVideo ?? fallback.exportPdfVideo,
+  };
+}
 
 /** Stage 2 raw labels, for stable probability columns even in a batch of
  * invalid images (which have no Stage 2 probabilities). */
@@ -44,6 +89,7 @@ export function rowsFromItems(
   threshold = 0.2,
 ): ExportRow[] {
   const s = getDetectorStrings(lang);
+  const video = videoExportStrings(lang);
   const t = normalizeThreshold(threshold);
   return items.map((item) => {
     const above = classesAboveThreshold(item.stage2Probabilities, t);
@@ -64,6 +110,13 @@ export function rowsFromItems(
         .map((entry) => `${entry.rawLabel} ${(entry.probability * 100).toFixed(1)}%`)
         .join("; "),
       [s.exportThresholdUsed]: `${Math.round(t * 100)}%`,
+      // D2b: video group + actual snapshot timestamp. Columns are always
+      // present (stable spreadsheet schema) and empty for photos.
+      [video.exportVideo]: item.videoGroupName ?? "",
+      [video.exportVideoTimestamp]:
+        item.videoTimestampSec === undefined
+          ? ""
+          : formatTimestamp(item.videoTimestampSec),
     };
     for (const rawLabel of STAGE2_RAW_LABELS) {
       const entry = item.stage2Probabilities?.find((e) => e.rawLabel === rawLabel);
@@ -144,6 +197,20 @@ export function buildJsonText(
     [s.exportJsonNoticeKey]: s.exportNotice,
     [s.exportJsonItemsKey]: items.map((item) => ({
       ...item,
+      // D2b: keep the machine-readable group/timestamp fields explicit
+      // (absent entirely for photos), plus a formatted timestamp.
+      ...(item.videoGroupId !== undefined
+        ? { videoGroupId: item.videoGroupId }
+        : {}),
+      ...(item.videoGroupName !== undefined
+        ? { videoGroupName: item.videoGroupName }
+        : {}),
+      ...(item.videoTimestampSec !== undefined
+        ? {
+            videoTimestampSec: item.videoTimestampSec,
+            videoTimestamp: formatTimestamp(item.videoTimestampSec),
+          }
+        : {}),
       above_threshold: classesAboveThreshold(item.stage2Probabilities, t).map(
         (entry) => ({ label: entry.rawLabel, probability: entry.probability }),
       ),
@@ -315,6 +382,18 @@ export async function buildPdfBytes(
       cursorY += 6 + (aboveLines.length - 1) * 4.5;
     }
     doc.text(s.exportPdfAnalysed(item.analysedAt), textX, cursorY);
+    if (item.videoGroupName !== undefined || item.videoTimestampSec !== undefined) {
+      cursorY += 6;
+      const videoLine = videoExportStrings(pdfLang).exportPdfVideo(
+        item.videoGroupName ?? "",
+        item.videoTimestampSec === undefined
+          ? ""
+          : formatTimestamp(item.videoTimestampSec),
+      );
+      const videoLines = doc.splitTextToSize(videoLine, pageWidth - textX - margin);
+      doc.text(videoLines, textX, cursorY);
+      cursorY += (videoLines.length - 1) * 4.5;
+    }
     y += Math.max(34, cursorY - y + 10);
   }
   return doc.output("arraybuffer");
