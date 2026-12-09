@@ -30,6 +30,7 @@ export const de: Dictionary = {
     press: "Presse",
     faq: "FAQ",
     contact: "Kontakt",
+    references: "Literatur",
   },
   footer: {
     privacy: "Datenschutz",
@@ -39,6 +40,7 @@ export const de: Dictionary = {
     contact: "Kontakt",
     credits: "Bildnachweise",
     press: "Presse",
+    accessibility: "Barrierefreiheit",
     contactLabel: "Kontakt:",
     email: "E-Mail",
     about: "ist ein Abschlussprojekt des Department of Computer Science der Namal University.",
@@ -102,6 +104,8 @@ export const de: Dictionary = {
     imprint: "Impressum",
     search: "Suche",
     notFound: "Seite nicht gefunden",
+    references: "Literatur",
+    accessibility: "Erklärung zur Barrierefreiheit",
   },
   releaseBanner: "Frühe Version: Einige Abschnitte werden noch fertiggestellt.",
   translationNote:
@@ -152,6 +156,8 @@ export const de: Dictionary = {
     imprint: "Impressum-Platzhalter. Betreiberdaten müssen vor dem Start ergänzt werden.",
     search: "Durchsuchen Sie jede Seite der ApisSight-Website.",
     notFound: "Die gesuchte Seite existiert nicht.",
+    references: "Das Literaturverzeichnis aus dem Bericht zum Abschlussprojekt, wiedergegeben wie geschrieben.",
+    accessibility: "Wie diese Website nutzbar bleiben soll: Tastaturzugang, Designs, Sprachen und wie Sie ein Problem melden.",
   },
   aiTranslationNote: "Mit KI-Unterstützung übersetzt; muttersprachliche Prüfung läuft.",
 };
