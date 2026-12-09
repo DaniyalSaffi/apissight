@@ -1,0 +1,45 @@
+---
+import PageHeader from "../PageHeader.astro";
+import { references } from "../../data/references";
+import { localizePath } from "../../i18n/index";
+import type { LangCode } from "../../site.config";
+
+const { lang = "en" } = Astro.props as { lang?: LangCode };
+const lh = (path: string) => localizePath(path, lang);
+
+const copy = {
+  en: {
+    title: "References",
+    intro: "The reference list from the final-year project report, reproduced as written.",
+    note: "Entries stay in their original language. The report gives no DOIs or web addresses for these entries, so none are linked here rather than guessing addresses. Sources cited elsewhere on this site, such as the pollination figures on the Project page, carry their own links where they appear.",
+    researchBefore: "How the report's results are summarised is on the",
+    researchLink: "Research",
+    researchAfter: "page.",
+  },
+  de: {
+    title: "Literatur",
+    intro: "Das Literaturverzeichnis aus dem Bericht zum Abschlussprojekt, wiedergegeben wie geschrieben.",
+    note: "Die Einträge bleiben in ihrer Originalsprache. Der Bericht nennt für diese Einträge keine DOIs oder Webadressen, daher wird hier nichts verlinkt, statt Adressen zu raten. Quellen, die anderswo auf dieser Website zitiert werden, etwa die Bestäubungszahlen auf der Projektseite, tragen ihre eigenen Links an der jeweiligen Stelle.",
+    researchBefore: "Wie die Ergebnisse des Berichts zusammengefasst werden, steht auf der Seite",
+    researchLink: "Forschung",
+    researchAfter: ".",
+  },
+  ur: {
+    title: "حوالہ جات",
+    intro: "فائنل ایئر منصوبے کی رپورٹ کی حوالہ جات کی فہرست، جیسے لکھی گئی ہے۔",
+    note: "اندراجات اپنی اصل زبان میں رہتے ہیں۔ رپورٹ ان اندراجات کے لیے کوئی DOI یا ویب پتے نہیں دیتی، اس لیے پتے اندازے سے لگانے کے بجائے یہاں کوئی لنک نہیں دیا گیا۔ اس سائٹ پر دوسری جگہ حوالہ دیے گئے ذرائع، جیسے منصوبے کے صفحے پر پولینیشن کے اعداد، اپنی جگہ پر اپنے لنکس رکھتے ہیں۔",
+    researchBefore: "رپورٹ کے نتائج کا خلاصہ کیسے پیش کیا گیا ہے، یہ",
+    researchLink: "تحقیق",
+    researchAfter: "کے صفحے پر ہے۔",
+  },
+};
+const t = copy[lang] ?? copy.en;
+---
+<PageHeader title={t.title} intro={t.intro} />
+<div class="container">
+  <p class="muted">{t.note}</p>
+  <ol class="reference-list">
+    {references.map((entry) => <li lang="en" dir="ltr">{entry}</li>)}
+  </ol>
+  <p>{t.researchBefore} <a href={lh("/research")}>{t.researchLink}</a> {t.researchAfter}</p>
+</div>

@@ -1,0 +1,65 @@
+---
+import PageHeader from "../PageHeader.astro";
+import { localizePath } from "../../i18n/index";
+import type { LangCode } from "../../site.config";
+
+const { lang = "en" } = Astro.props as { lang?: LangCode };
+const lh = (path: string) => localizePath(path, lang);
+
+const copy = {
+  en: {
+    title: "Accessibility statement",
+    intro: "How this site aims to stay usable, and how to report a problem.",
+    aimH: "What we aim for",
+    aim: "Pages should work with a keyboard alone, with visible focus and a skip link. Text and controls aim for clear contrast in light and dark themes. The site is available in English, German and Urdu, with right-to-left layout for Urdu. Motion is reduced when your device asks for that. Images carry alternative text, and charts carry text labels.",
+    detectorH: "The detector",
+    detector: "The photo check runs on your device. Every control has a text label, results are written as text as well as colour, and exports are available as CSV, JSON, Excel and PDF. The Urdu PDF export is in English, with a note shown in the interface, because the PDF tool cannot shape Urdu script reliably.",
+    limitsH: "Known limits",
+    limits: "This is an early-release student project site. German and Urdu text is machine-translated and native review is in progress, so wording may be imperfect. The contact form may be unavailable until its key is set; email, LinkedIn and WhatsApp buttons are offered instead.",
+    reportH: "Report a problem",
+    reportBefore: "If something is hard to use, please tell the team through the",
+    reportLink: "Contact",
+    reportAfter: "page. Say which page, which language and theme, and what happened.",
+  },
+  de: {
+    title: "Erklärung zur Barrierefreiheit",
+    intro: "Wie diese Website nutzbar bleiben soll und wie Sie ein Problem melden.",
+    aimH: "Unser Ziel",
+    aim: "Seiten sollen allein mit der Tastatur funktionieren, mit sichtbarem Fokus und einem Sprunglink. Text und Bedienelemente sollen in hellem und dunklem Design klaren Kontrast haben. Die Website ist auf Englisch, Deutsch und Urdu verfügbar, mit Rechts-nach-links-Layout für Urdu. Bewegung wird reduziert, wenn Ihr Gerät dies verlangt. Bilder tragen Alternativtext, und Diagramme tragen Textbeschriftungen.",
+    detectorH: "Der Detektor",
+    detector: "Die Fotoprüfung läuft auf Ihrem Gerät. Jedes Bedienelement hat eine Textbeschriftung, Ergebnisse werden als Text und nicht nur als Farbe geschrieben, und Exporte sind als CSV, JSON, Excel und PDF verfügbar. Der Urdu-PDF-Export ist auf Englisch, mit einem Hinweis in der Oberfläche, weil das PDF-Werkzeug Urdu-Schrift nicht zuverlässig formen kann.",
+    limitsH: "Bekannte Grenzen",
+    limits: "Dies ist die Website eines studentischen Projekts in früher Version. Deutscher und Urdu-Text ist maschinell übersetzt, und die Prüfung durch Muttersprachlerinnen und Muttersprachler läuft noch, daher kann die Formulierung unvollkommen sein. Das Kontaktformular kann nicht verfügbar sein, bis sein Schlüssel gesetzt ist; stattdessen werden E-Mail-, LinkedIn- und WhatsApp-Schaltflächen angeboten.",
+    reportH: "Ein Problem melden",
+    reportBefore: "Wenn etwas schwer zu nutzen ist, teilen Sie es dem Team bitte über die Seite",
+    reportLink: "Kontakt",
+    reportAfter: "mit. Nennen Sie die Seite, die Sprache und das Design und beschreiben Sie, was geschehen ist.",
+  },
+  ur: {
+    title: "رسائی کا بیان",
+    intro: "یہ سائٹ قابل استعمال کیسے رہتی ہے، اور مسئلہ کیسے رپورٹ کریں۔",
+    aimH: "ہمارا مقصد",
+    aim: "صفحات صرف کی بورڈ سے کام کریں، واضح فوکس اور اسکپ لنک کے ساتھ۔ متن اور کنٹرولز ہلکی اور گہری تھیم میں واضح تضاد رکھیں۔ سائٹ انگریزی، جرمن اور اردو میں دستیاب ہے، اردو کے لیے دائیں سے بائیں ترتیب کے ساتھ۔ جب آپ کا آلہ کہے تو حرکت کم کر دی جاتی ہے۔ تصاویر متبادل متن رکھتی ہیں، اور چارٹس متنی لیبل رکھتے ہیں۔",
+    detectorH: "ڈیٹیکٹر",
+    detector: "تصویر کی جانچ آپ کے آلے پر چلتی ہے۔ ہر کنٹرول کا متنی لیبل ہے، نتائج رنگ کے ساتھ متن کے طور پر بھی لکھے جاتے ہیں، اور ایکسپورٹ CSV، JSON، Excel اور PDF کے طور پر دستیاب ہیں۔ اردو PDF ایکسپورٹ انگریزی میں ہے، انٹرفیس میں نوٹ کے ساتھ، کیونکہ PDF ٹول اردو رسم الخط کو قابل اعتماد طریقے سے نہیں بنا سکتا۔",
+    limitsH: "معلوم حدود",
+    limits: "یہ ابتدائی ورژن کی طالب علم منصوبے کی سائٹ ہے۔ جرمن اور اردو متن مشینی ترجمہ ہے اور مقامی جائزہ جاری ہے، اس لیے الفاظ نامکمل ہو سکتے ہیں۔ رابطہ فارم اس وقت تک دستیاب نہیں ہو سکتا جب تک اس کی کلید مقرر نہ ہو؛ اس کے بجائے ای میل، LinkedIn اور WhatsApp بٹن پیش کیے جاتے ہیں۔",
+    reportH: "مسئلہ رپورٹ کریں",
+    reportBefore: "اگر کچھ استعمال کرنا مشکل ہو تو براہ کرم ٹیم کو",
+    reportLink: "رابطہ",
+    reportAfter: "کے صفحے سے بتائیں۔ صفحہ، زبان اور تھیم بتائیں، اور یہ کہ کیا ہوا۔",
+  },
+};
+const t = copy[lang] ?? copy.en;
+---
+<PageHeader title={t.title} intro={t.intro} />
+<div class="container">
+  <h2>{t.aimH}</h2>
+  <p>{t.aim}</p>
+  <h2>{t.detectorH}</h2>
+  <p>{t.detector}</p>
+  <h2>{t.limitsH}</h2>
+  <p>{t.limits}</p>
+  <h2>{t.reportH}</h2>
+  <p>{t.reportBefore} <a href={lh("/contact")}>{t.reportLink}</a> {t.reportAfter}</p>
+</div>

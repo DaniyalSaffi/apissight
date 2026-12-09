@@ -253,7 +253,7 @@ const t = copy[lang] ?? copy.en;
       {detailGroups.map((group) => (
         <Accordion title={group.group}>
           {group.note && <p class="small muted">{group.note}</p>}
-          <div class="table-wrap">
+          <div class="table-wrap" tabindex="0">
             <table>
               <thead>
                 <tr>{t.tableHeads.map((head) => <th>{head}</th>)}</tr>
