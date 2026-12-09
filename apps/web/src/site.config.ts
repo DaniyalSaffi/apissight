@@ -77,6 +77,9 @@ export const SITE = {
   /** Public research links (see the local research notes). Link only; no
    * copied photos, logos, or text. */
   links: {
+    githubRepo: "https://github.com/DaniyalSaffi/apissight",
+    wrongResultIssue:
+      "https://github.com/DaniyalSaffi/apissight/issues/new?template=wrong-result.yml",
     sawieWebsite: "https://sawie.net/",
     sawieAbout: "https://sawie.net/about/",
     sawieCeoAnnouncement:
