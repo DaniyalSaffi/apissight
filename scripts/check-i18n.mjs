@@ -98,7 +98,7 @@ const ALLOWLIST = [
   "Keras", "TensorFlow", "TensorFlow.js", "TF.js", "WebGL", "WASM",
   "YOLO", "DWV", "CSV", "JSON", "Excel", "PDF", "JPEG", "PNG", "WebP",
   "Pillow", "Lanczos", "ImageOps.fit", "Chromium", "Firefox", "WebKit",
-  "Pagefind", "Web3Forms", "needsReview", "FAQ", "RSS", "CEO",
+  "Pagefind", "Web3Forms", "FAQ", "RSS", "CEO",
   "Managing Director", "Stage 1", "Stage 2", "v1.0.0-converted",
   "model.json", "manifest.json", "group1-shard1of1.bin",
   "apps/web/public/models", "daniyals0316@gmail.com",
@@ -118,6 +118,9 @@ const ALLOWLIST = [
   "Apiary Inspectors of America", "IPBES", "COLOSS", "MobileNet", "ResNet",
   "CNN", "RGB", "SHA-256", "Nosema", "Varroa", "Chalkbrood", "PCR",
   "IndexedDB", "Google Fonts", "GitHub Pages", "Hex", "SVG", "API",
+  // Font family names and licence name (Credits page).
+  "Inter", "Fraunces", "Noto Naskh Arabic", "Noto Nastaliq Urdu",
+  "SIL Open Font License",
   "Healthy", "Open House & Career Fair", "Open House", "Career Fair", "CDC",
   "CEO and Managing Director of SAWiE, Germany", "Talagang Road",
 ];
@@ -217,6 +220,11 @@ if (!keysOnly) {
             if (dict.aiTranslationNote && !html.includes(dict.aiTranslationNote)) {
               leaked += 1;
               console.log(`  leakage ${rel}: missing AI translation footer note`);
+            }
+            // Internal flags must never be visible to visitors (D2a Part A).
+            if (/needsReview|\(needsReview\)/.test(extractText(html))) {
+              leaked += 1;
+              console.log(`  leakage ${rel}: internal flag "needsReview" visible`);
             }
             for (const hit of leakageHits(lang, extractText(html))) {
               leaked += 1;
