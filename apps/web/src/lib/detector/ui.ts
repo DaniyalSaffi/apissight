@@ -140,7 +140,7 @@ export function initDetector(urls: DetectorUrls): void {
   const chartsEmpty = $("charts-empty");
   const historyList = $("history-list");
   const historyEmpty = $("history-empty");
-  const toasts = $("toasts");
+  const toasts = $("detector-toasts") ?? $("toasts");
 
   function toast(message: string): void {
     if (!toasts) return;
@@ -178,6 +178,7 @@ export function initDetector(urls: DetectorUrls): void {
     setDisabled("btn-export-json", !hasItems);
     setDisabled("btn-export-xlsx", !hasItems);
     setDisabled("btn-export-pdf", !hasItems);
+    setDisabled("export-menu-btn", !hasItems);
     setDisabled("btn-save-run", viewingRun !== null || queue.items.every((item) => item.status !== "done"));
     if (retryButton) retryButton.hidden = client.status !== "not-loaded";
   }
@@ -188,14 +189,16 @@ export function initDetector(urls: DetectorUrls): void {
     queueList.innerHTML = queue.items
       .map(
         (item) => `
-        <li class="queue-item" data-id="${escapeHtml(item.id)}">
-          ${item.thumbnail ? `<img src="${item.thumbnail}" alt="" class="queue-thumb" />` : ""}
+        <li class="queue-item queue-card" data-id="${escapeHtml(item.id)}">
+          ${item.thumbnail ? `<img src="${item.thumbnail}" alt="" class="queue-thumb" />` : `<span class="queue-thumb queue-thumb-empty" aria-hidden="true"></span>`}
           <span class="queue-name">${escapeHtml(item.fileName)}</span>
           <span class="muted small">${formatBytes(item.fileSize)}</span>
           <span class="chip chip-${item.status}">${escapeHtml(item.status)}</span>
           ${item.error ? `<span class="queue-error small">${escapeHtml(item.error)}</span>` : ""}
-          <button type="button" class="btn-small" data-analyse-single="${escapeHtml(item.id)}" ${queue.running || item.status !== "queued" ? "disabled" : ""}>Analyse this image</button>
-          <button type="button" class="btn-small" data-remove="${escapeHtml(item.id)}" ${queue.running ? "disabled" : ""}>Remove</button>
+          <span class="queue-actions">
+            <button type="button" class="btn-small" data-analyse-single="${escapeHtml(item.id)}" ${queue.running || item.status !== "queued" ? "disabled" : ""}>Analyse this image</button>
+            <button type="button" class="btn-small" data-remove="${escapeHtml(item.id)}" ${queue.running ? "disabled" : ""}>Remove</button>
+          </span>
         </li>`,
       )
       .join("");
@@ -253,36 +256,50 @@ export function initDetector(urls: DetectorUrls): void {
         const lowConf =
           item.stage1Confidence < settings.lowConfidenceThreshold ||
           (item.stage2Confidence !== null && item.stage2Confidence < settings.lowConfidenceThreshold);
+        const status = !item.valid ? "Invalid" : healthy ? "Healthy" : "Diseased";
+        const statusClass = !item.valid ? "chip-invalid" : healthy ? "chip-healthy" : "chip-diseased";
+        const verdict = !item.valid
+          ? "Not a honeybee or beehive photo. Stage 2 was skipped."
+          : healthy
+            ? "No visible sign of the three diseases in this photo."
+            : `Possible sign of ${item.stage2 ?? "disease"}. Confirm with an inspector or lab.`;
+        const mainConfidence = item.valid && item.stage2Confidence !== null ? item.stage2Confidence : item.stage1Confidence;
         return `
         <article class="card result-card">
           ${item.thumbnail ? `<img src="${item.thumbnail}" alt="" class="result-thumb" />` : ""}
+          <p class="result-status"><span class="chip chip-status ${statusClass}">${status}</span></p>
           <h3>${escapeHtml(item.file)}</h3>
-          <p class="small muted">${escapeHtml(item.analysedAt)}</p>
-          <p><span class="chip chip-stage1">Stage 1: ${escapeHtml(item.stage1)}</span>
-          <span class="conf-bar"><span style="width:${Math.round(item.stage1Confidence * 100)}%"></span></span>
-          ${percent(item.stage1Confidence)}</p>
-          ${
-            item.valid
-              ? `<p><span class="chip ${healthy ? "chip-healthy" : "chip-diseased"}">${healthy ? "Healthy" : "Diseased"}</span></p>
-                 <p><span class="chip chip-stage2">Stage 2: ${escapeHtml(item.stage2 ?? "")}</span>
-                 <span class="conf-bar"><span style="width:${Math.round((item.stage2Confidence ?? 0) * 100)}%"></span></span>
-                 ${percent(item.stage2Confidence ?? 0)}</p>`
-              : `<p><span class="chip chip-invalid">Invalid image — Stage 2 skipped</span></p>`
-          }
-          ${lowConf ? `<p class="notice notice-warn small">Low confidence. Treat this result with extra caution and confirm with an inspector or lab.</p>` : ""}
-          <details>
-            <summary>All probabilities</summary>
-            <h4>Stage 1</h4>
-            ${probabilityBars(item.stage1Probabilities, item.stage1)}
-            ${item.stage2Probabilities && item.stage2 ? `<h4>Stage 2</h4>${probabilityBars(item.stage2Probabilities, item.stage2)}` : ""}
-          </details>
-          <p class="small muted">Limits: Stage 1 can accept some non-honeybee images with high confidence, and Stage 2 always chooses one of its four labels for images that pass. Close-ups of comb, larvae or mites without bees may be rejected. This is not a measured error rate.</p>
-          <p>
-            <button type="button" class="btn-small" data-download-json="${index}">Download this result (JSON)</button>
-            ${urls.wrongResultUrl ? `<a class="btn-small" href="${escapeHtml(urls.wrongResultUrl)}" rel="noopener">Report a wrong result</a>` : ""}
-            ${urls.wrongResultMailto ? `<a class="btn-small" href="${escapeHtml(urls.wrongResultMailto)}">Email a wrong result</a>` : ""}
+          <p class="result-verdict">${escapeHtml(verdict)}</p>
+          <p class="result-confidence">
+            <span class="conf-bar conf-bar-main" role="img" aria-label="Confidence ${percent(mainConfidence)}"><span style="width:${Math.round(mainConfidence * 100)}%"></span></span>
+            <strong>${percent(mainConfidence)}</strong> <span class="muted small">confidence</span>
           </p>
-          <p class="small muted">For wrong-result reports, do not attach photos containing people or location data.</p>
+          ${lowConf ? `<p class="notice notice-warn small">Low confidence. Treat this result with extra caution and confirm with an inspector or lab.</p>` : ""}
+          <details class="result-details">
+            <summary>Details</summary>
+            <p class="small muted">Analysed ${escapeHtml(item.analysedAt)}</p>
+            <p><span class="chip chip-stage1">Stage 1: ${escapeHtml(item.stage1)}</span>
+            <span class="conf-bar"><span style="width:${Math.round(item.stage1Confidence * 100)}%"></span></span>
+            ${percent(item.stage1Confidence)}</p>
+            ${
+              item.valid
+                ? `<p><span class="chip chip-stage2">Stage 2: ${escapeHtml(item.stage2 ?? "")}</span>
+                   <span class="conf-bar"><span style="width:${Math.round((item.stage2Confidence ?? 0) * 100)}%"></span></span>
+                   ${percent(item.stage2Confidence ?? 0)}</p>`
+                : `<p><span class="chip chip-invalid">Invalid image — Stage 2 skipped</span></p>`
+            }
+            <h4>All probabilities</h4>
+            <h5>Stage 1</h5>
+            ${probabilityBars(item.stage1Probabilities, item.stage1)}
+            ${item.stage2Probabilities && item.stage2 ? `<h5>Stage 2</h5>${probabilityBars(item.stage2Probabilities, item.stage2)}` : ""}
+            <p class="small muted">Limits: Stage 1 can accept some non-honeybee images with high confidence, and Stage 2 always chooses one of its four labels for images that pass. Close-ups of comb, larvae or mites without bees may be rejected. This is not a measured error rate.</p>
+            <p>
+              <button type="button" class="btn-small" data-download-json="${index}">Download this result (JSON)</button>
+              ${urls.wrongResultUrl ? `<a class="btn-small" href="${escapeHtml(urls.wrongResultUrl)}" rel="noopener">Report a wrong result</a>` : ""}
+              ${urls.wrongResultMailto ? `<a class="btn-small" href="${escapeHtml(urls.wrongResultMailto)}">Email a wrong result</a>` : ""}
+            </p>
+            <p class="small muted">For wrong-result reports, do not attach photos containing people or location data.</p>
+          </details>
         </article>`;
       })
       .join("");
@@ -343,6 +360,7 @@ export function initDetector(urls: DetectorUrls): void {
         const run = runs.find((entry) => entry.id === button.getAttribute("data-view-run"));
         if (!run) return;
         viewingRun = run;
+        document.getElementById("detector-tabs-tab-results")?.click();
         renderResults();
         await refreshCharts();
         syncControls();
@@ -621,6 +639,21 @@ export function initDetector(urls: DetectorUrls): void {
       } finally {
         button.disabled = false;
       }
+    });
+  });
+
+  // Charts render correctly when their tab becomes visible.
+  document.getElementById("detector-tabs-tab-charts")?.addEventListener("click", () => {
+    void refreshCharts();
+  });
+
+  // Export dropdown closes after choosing a format.
+  document.querySelectorAll("#export-menu-menu button").forEach((button) => {
+    button.addEventListener("click", () => {
+      const menu = document.getElementById("export-menu-menu");
+      const btn = document.getElementById("export-menu-btn");
+      if (menu) menu.hidden = true;
+      if (btn) btn.setAttribute("aria-expanded", "false");
     });
   });
 
