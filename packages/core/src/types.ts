@@ -199,12 +199,27 @@ export type WorkerRequest =
       stage2ManifestUrl: string;
       stage2ModelUrl: string;
       preprocessVariant?: PreprocessVariant;
+      /** Test builds only. Production workers force "pillow" and refuse pixels. */
+      testHooks?: boolean;
+      /** Same-origin folder containing the TF.js WASM backend files. */
+      wasmBaseUrl?: string;
     }
   | { type: "classify"; id: string; image: Blob }
-  | { type: "pixels"; id: string; image: Blob };
+  | { type: "pixels"; id: string; image: Blob; bypassSizeLimit?: boolean };
 
 export type WorkerResponse =
-  | { type: "status"; status: "loading" | "ready" | "not-loaded"; reason?: string; modelVersion?: string }
+  | {
+      type: "status";
+      status: "loading" | "ready" | "not-loaded";
+      reason?: string;
+      modelVersion?: string;
+      /** 0-100 model-load progress for the detector status banner. */
+      progress?: number;
+      /** Human-readable load step, e.g. "Loading Stage 1 model". */
+      message?: string;
+      /** TensorFlow.js backend in use: webgl, wasm, or cpu. */
+      backend?: string;
+    }
   | { type: "result"; id: string; result: InferenceResult }
   | { type: "pixels-result"; id: string; pixels: Uint8Array }
   | { type: "error"; id: string | null; message: string };
