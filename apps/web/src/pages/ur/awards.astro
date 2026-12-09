@@ -1,0 +1,11 @@
+---
+import BaseLayout from "../../components/BaseLayout.astro";
+import AwardsPage from "../../components/pages/AwardsPage.astro";
+import { getDict } from "../../i18n/index";
+
+const t = getDict("ur");
+---
+
+<BaseLayout title={t.pages.awards} lang="ur" dir="rtl">
+  <AwardsPage lang="ur" />
+</BaseLayout>

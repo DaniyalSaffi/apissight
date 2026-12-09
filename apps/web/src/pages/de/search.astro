@@ -1,0 +1,11 @@
+---
+import BaseLayout from "../../components/BaseLayout.astro";
+import SearchPage from "../../components/pages/SearchPage.astro";
+import { getDict } from "../../i18n/index";
+
+const t = getDict("de");
+---
+
+<BaseLayout title={t.pages.search} lang="de" dir="ltr">
+  <SearchPage lang="de" />
+</BaseLayout>

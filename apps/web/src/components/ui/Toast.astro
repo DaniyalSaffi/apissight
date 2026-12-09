@@ -1,0 +1,6 @@
+---
+/** Toast region. window.apissightToast(message) is provided by the layout script. */
+export interface Props { id?: string }
+const { id = "toasts" } = Astro.props;
+---
+<div class="toasts" id={id} aria-live="polite" aria-atomic="false"></div>

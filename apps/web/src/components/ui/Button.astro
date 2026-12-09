@@ -1,0 +1,18 @@
+---
+/** Button / link-button. variant: primary (honey), secondary, ghost. */
+export interface Props {
+  href?: string;
+  variant?: "primary" | "secondary" | "ghost";
+  type?: "button" | "submit";
+  class?: string;
+  id?: string;
+  ariaLabel?: string;
+}
+const { href, variant = "primary", type = "button", class: cls = "", id, ariaLabel } = Astro.props;
+const classes = `btn-ui btn-ui-${variant} ${cls}`.trim();
+---
+{href ? (
+  <a class={classes} href={href} id={id} aria-label={ariaLabel}><slot /></a>
+) : (
+  <button class={classes} type={type} id={id} aria-label={ariaLabel}><slot /></button>
+)}

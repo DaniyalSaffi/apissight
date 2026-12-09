@@ -1,10 +1,20 @@
-/** English strings (current). German and Urdu strings are drafts marked needsReview. */
+/** English strings (current). German and Urdu strings are drafts marked needsReview.
+ * One source of truth for UI chrome text. Page-body translation is milestone D3;
+ * D1 localises navigation, header/footer chrome, theme/search/language controls,
+ * breadcrumbs and page titles. scripts/check-i18n.mjs fails the build when a
+ * de/ur key is missing. */
 export const en = {
   needsReview: false,
   nav: {
     home: "Home",
     project: "Project",
+    projectGroup: "Project",
+    storyGroup: "Story",
+    learnGroup: "Learn",
+    overview: "Overview",
+    howItWorks: "How it works",
     detector: "Detector",
+    tryDetector: "Try the detector",
     journey: "Journey",
     partnership: "Partnership",
     fieldWork: "Field work",
@@ -26,23 +36,81 @@ export const en = {
     faq: "FAQ",
     contact: "Contact",
     credits: "Image credits",
+    press: "Press",
     contactLabel: "Contact:",
     email: "Email",
     about: "is a final-year project from the Department of Computer Science, Namal University.",
     earlyReleaseNote:
       "Early release: some sections are still being completed. Awards and field-work claims on this site are statements by the project team, not verified facts.",
+    disclaimer:
+      "Confirm with a qualified apiary inspector or lab. Some bee diseases must be reported to authorities.",
+    exploreHeading: "Explore",
+    projectHeading: "Project",
+    storyHeading: "Story",
+    learnHeading: "Learn",
+    legalHeading: "Legal",
+    contactHeading: "Contact",
   },
   chrome: {
     skipLink: "Skip to main content",
     theme: "Theme",
-    themeLabel: "Switch light and dark theme",
+    themeLabel: "Theme: system. Activate to change.",
+    themeSystem: "System theme",
+    themeLight: "Light theme",
+    themeDark: "Dark theme",
     mainNav: "Main",
     footerNav: "Footer",
     langNav: "Language",
+    language: "Language",
     search: "Search",
     searchLabel: "Search the site",
+    searchPlaceholder: "Search pages…",
     quickSearch: "Quick search",
+    openSearch: "Open search",
+    closeSearch: "Close search",
+    menu: "Menu",
+    openMenu: "Open menu",
+    closeMenu: "Close menu",
+    dismissBanner: "Dismiss early release notice for this session",
+    breadcrumb: "Breadcrumb",
+    backToTop: "Back to top",
+    onThisPage: "On this page",
+    releaseNotice: "Release notice",
+  },
+  pages: {
+    home: "Home",
+    project: "Project",
+    detector: "Detector",
+    journey: "Journey",
+    partnership: "Partnership",
+    fieldWork: "Field work",
+    research: "Research",
+    awards: "Awards",
+    team: "Team",
+    modelsData: "Models & data",
+    roadmap: "Roadmap",
+    learn: "Learn",
+    news: "News",
+    press: "Press",
+    faq: "FAQ",
+    contact: "Contact",
+    credits: "Image credits",
+    privacy: "Privacy",
+    terms: "Terms",
+    imprint: "Imprint",
+    search: "Search",
+    notFound: "Page not found",
   },
   releaseBanner: "Early release: some sections are still being completed.",
   translationNote: "",
+  aiTranslationNote: "",
 } as const;
+
+type Strings<T> = T extends string
+  ? string
+  : T extends boolean
+    ? boolean
+    : { [K in keyof T]: Strings<T[K]> };
+
+/** Shape every locale dictionary must provide in full. */
+export type Dictionary = Strings<typeof en>;

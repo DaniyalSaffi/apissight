@@ -10,13 +10,35 @@ type ChartInstance = import("chart.js").Chart;
 let charts: ChartInstance[] = [];
 
 const COLORS = {
-  honey: "#f5b301",
-  ink: "#3a2f18",
+  honey: "#f5a524",
+  ink: "#8a5200",
   green: "#2e7d32",
   red: "#b3261e",
   grey: "#9e9e9e",
   amber: "#e65100",
 };
+
+/** Chart text/grid colours come from the design tokens so charts recolour
+ * live when the theme toggles (layout dispatches "apissight:theme"). */
+function themeColors(): { text: string; grid: string } {
+  const styles = getComputedStyle(document.documentElement);
+  return {
+    text: styles.getPropertyValue("--chart-text").trim() || "#2a1d12",
+    grid: styles.getPropertyValue("--chart-grid").trim() || "#e7d9bd",
+  };
+}
+
+let themeListenerBound = false;
+function bindThemeListener(Chart: typeof import("chart.js").Chart): void {
+  if (themeListenerBound) return;
+  themeListenerBound = true;
+  document.addEventListener("apissight:theme", () => {
+    const { text, grid } = themeColors();
+    Chart.defaults.color = text;
+    Chart.defaults.borderColor = grid;
+    charts.forEach((chart) => chart.update());
+  });
+}
 
 function destroyCharts(): void {
   charts.forEach((chart) => chart.destroy());
@@ -30,6 +52,10 @@ export async function renderCharts(
   const { Chart, DoughnutController, BarController, ArcElement, BarElement, CategoryScale, LinearScale, Tooltip, Legend } =
     await import("chart.js");
   Chart.register(DoughnutController, BarController, ArcElement, BarElement, CategoryScale, LinearScale, Tooltip, Legend);
+  const { text, grid } = themeColors();
+  Chart.defaults.color = text;
+  Chart.defaults.borderColor = grid;
+  bindThemeListener(Chart);
   destroyCharts();
 
   const outcomesCanvas = document.getElementById("chart-outcomes") as HTMLCanvasElement | null;

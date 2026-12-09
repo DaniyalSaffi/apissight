@@ -1,0 +1,18 @@
+---
+import { href, type LangCode } from "../../site.config";
+import { localizePath } from "../../i18n/index";
+
+const { lang = "en" } = Astro.props as { lang?: LangCode };
+const lh = (path: string) => localizePath(path, lang);
+---
+  <div class="container" style="padding-top:3rem;">
+    <h1>Page not found</h1>
+    <p>The page you asked for does not exist, or it moved. Try one of these:</p>
+    <ul>
+      <li><a href={lh("/")}>Home</a></li>
+      <li><a href={lh("/project")}>Project</a></li>
+      <li><a href={lh("/detector")}>Detector</a></li>
+      <li><a href={lh("/faq")}>FAQ</a></li>
+      <li><a href={lh("/contact")}>Contact</a></li>
+    </ul>
+  </div>

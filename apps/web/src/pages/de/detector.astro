@@ -1,0 +1,11 @@
+---
+import BaseLayout from "../../components/BaseLayout.astro";
+import DetectorPage from "../../components/pages/DetectorPage.astro";
+import { getDict } from "../../i18n/index";
+
+const t = getDict("de");
+---
+
+<BaseLayout title={t.pages.detector} lang="de" dir="ltr">
+  <DetectorPage lang="de" />
+</BaseLayout>

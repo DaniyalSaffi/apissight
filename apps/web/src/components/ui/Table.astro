@@ -1,0 +1,8 @@
+---
+/** Responsive table wrapper: horizontal scroll region on small screens. */
+export interface Props { label?: string; class?: string }
+const { label, class: cls = "" } = Astro.props;
+---
+<div class={`table-wrap ${cls}`.trim()} tabindex="0" role="region" aria-label={label}>
+  <table><slot /></table>
+</div>

@@ -1,0 +1,11 @@
+---
+import BaseLayout from "../../components/BaseLayout.astro";
+import TermsPage from "../../components/pages/TermsPage.astro";
+import { getDict } from "../../i18n/index";
+
+const t = getDict("de");
+---
+
+<BaseLayout title={t.pages.terms} lang="de" dir="ltr">
+  <TermsPage lang="de" />
+</BaseLayout>

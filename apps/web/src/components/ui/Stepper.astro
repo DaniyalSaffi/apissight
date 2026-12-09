@@ -1,0 +1,9 @@
+---
+export interface Props { steps: Array<{ title: string; body?: string }>; label?: string }
+const { steps, label } = Astro.props;
+---
+<ol class="steps stepper" aria-label={label}>
+  {steps.map((step) => (
+    <li><h3>{step.title}</h3>{step.body && <p>{step.body}</p>}</li>
+  ))}
+</ol>

@@ -1,15 +1,22 @@
 /**
  * German strings — DRAFT, needsReview: true.
- * Drafted without a native-speaker review. Do not launch German pages until a
- * native speaker has reviewed every string. See the local open-items list
- * (LANG-1), kept outside the public repo.
+ * Drafted without a native-speaker review. Formal "Sie" form.
+ * Chrome/navigation translated in D1; page bodies follow in D3.
  */
-export const de = {
+import type { Dictionary } from "./en";
+
+export const de: Dictionary = {
   needsReview: true,
   nav: {
     home: "Startseite",
     project: "Projekt",
+    projectGroup: "Projekt",
+    storyGroup: "Geschichte",
+    learnGroup: "Lernen",
+    overview: "Überblick",
+    howItWorks: "So funktioniert es",
     detector: "Detektor",
+    tryDetector: "Detektor ausprobieren",
     journey: "Verlauf",
     partnership: "Partnerschaft",
     fieldWork: "Feldarbeit",
@@ -31,24 +38,73 @@ export const de = {
     faq: "FAQ",
     contact: "Kontakt",
     credits: "Bildnachweise",
+    press: "Presse",
     contactLabel: "Kontakt:",
     email: "E-Mail",
     about: "ist ein Abschlussprojekt des Department of Computer Science der Namal University.",
     earlyReleaseNote:
       "Frühe Version: Einige Abschnitte werden noch fertiggestellt. Auszeichnungen und Feldarbeitsangaben auf dieser Website sind Aussagen des Projektteams, keine geprüften Fakten.",
+    disclaimer:
+      "Lassen Sie das Ergebnis von einer qualifizierten Imkerei-Inspektorin, einem Inspektor oder einem Labor bestätigen. Einige Bienenkrankheiten sind meldepflichtig.",
+    exploreHeading: "Entdecken",
+    projectHeading: "Projekt",
+    storyHeading: "Geschichte",
+    learnHeading: "Lernen",
+    legalHeading: "Rechtliches",
+    contactHeading: "Kontakt",
   },
   chrome: {
     skipLink: "Zum Hauptinhalt springen",
     theme: "Design",
-    themeLabel: "Zwischen hellem und dunklem Design wechseln",
+    themeLabel: "Design: System. Aktivieren, um es zu ändern.",
+    themeSystem: "Systemdesign",
+    themeLight: "Helles Design",
+    themeDark: "Dunkles Design",
     mainNav: "Hauptnavigation",
     footerNav: "Fußzeile",
     langNav: "Sprache",
+    language: "Sprache",
     search: "Suchen",
     searchLabel: "Website durchsuchen",
+    searchPlaceholder: "Seiten suchen…",
     quickSearch: "Schnellsuche",
+    openSearch: "Suche öffnen",
+    closeSearch: "Suche schließen",
+    menu: "Menü",
+    openMenu: "Menü öffnen",
+    closeMenu: "Menü schließen",
+    dismissBanner: "Hinweis zur frühen Version für diese Sitzung ausblenden",
+    breadcrumb: "Brotkrümelnavigation",
+    backToTop: "Nach oben",
+    onThisPage: "Auf dieser Seite",
+    releaseNotice: "Hinweis zur Version",
+  },
+  pages: {
+    home: "Startseite",
+    project: "Projekt",
+    detector: "Detektor",
+    journey: "Verlauf",
+    partnership: "Partnerschaft",
+    fieldWork: "Feldarbeit",
+    research: "Forschung",
+    awards: "Auszeichnungen",
+    team: "Team",
+    modelsData: "Modelle & Daten",
+    roadmap: "Fahrplan",
+    learn: "Lernen",
+    news: "Neuigkeiten",
+    press: "Presse",
+    faq: "FAQ",
+    contact: "Kontakt",
+    credits: "Bildnachweise",
+    privacy: "Datenschutz",
+    terms: "Nutzungsbedingungen",
+    imprint: "Impressum",
+    search: "Suche",
+    notFound: "Seite nicht gefunden",
   },
   releaseBanner: "Frühe Version: Einige Abschnitte werden noch fertiggestellt.",
   translationNote:
     "Diese Übersetzung ist ein Entwurf und wurde noch nicht von einer Muttersprachlerin oder einem Muttersprachler geprüft.",
-} as const;
+  aiTranslationNote: "Mit KI-Unterstützung übersetzt; muttersprachliche Prüfung läuft.",
+};

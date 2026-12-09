@@ -1,15 +1,23 @@
 /**
  * Urdu strings — DRAFT, needsReview: true.
- * Drafted without a native-speaker review. Do not launch Urdu pages until a
- * native speaker has reviewed every string. See the local open-items list
- * (LANG-1), kept outside the public repo.
+ * Drafted without a native-speaker review. Western digits are used throughout
+ * (documented choice, D3). Chrome/navigation translated in D1; page bodies
+ * follow in D3.
  */
-export const ur = {
+import type { Dictionary } from "./en";
+
+export const ur: Dictionary = {
   needsReview: true,
   nav: {
     home: "مرکزی صفحہ",
     project: "منصوبہ",
+    projectGroup: "منصوبہ",
+    storyGroup: "کہانی",
+    learnGroup: "سیکھیں",
+    overview: "جائزہ",
+    howItWorks: "یہ کیسے کام کرتا ہے",
     detector: "ڈیٹیکٹر",
+    tryDetector: "ڈیٹیکٹر آزمائیں",
     journey: "سفر",
     partnership: "شراکت داری",
     fieldWork: "فیلڈ ورک",
@@ -31,24 +39,73 @@ export const ur = {
     faq: "سوالات",
     contact: "رابطہ",
     credits: "تصویری کریڈٹ",
+    press: "پریس",
     contactLabel: "رابطہ:",
     email: "ای میل",
     about: "نمل یونیورسٹی کے شعبہ کمپیوٹر سائنس کا فائنل ایئر منصوبہ ہے۔",
     earlyReleaseNote:
       "ابتدائی ریلیز: کچھ حصے ابھی مکمل ہو رہے ہیں۔ اس سائٹ پر ایوارڈز اور فیلڈ ورک کے دعوے پراجیکٹ ٹیم کے بیانات ہیں، تصدیق شدہ حقائق نہیں۔",
+    disclaimer:
+      "کسی مستند شہد کی مکھیوں کے معائنہ کار یا لیب سے تصدیق کریں۔ کچھ بیماریوں کی اطلاع حکام کو دینا ضروری ہے۔",
+    exploreHeading: "دریافت کریں",
+    projectHeading: "منصوبہ",
+    storyHeading: "کہانی",
+    learnHeading: "سیکھیں",
+    legalHeading: "قانونی",
+    contactHeading: "رابطہ",
   },
   chrome: {
     skipLink: "مرکزی مواد پر جائیں",
     theme: "تھیم",
-    themeLabel: "ہلکی اور گہری تھیم بدلیں",
-    mainNav: "مرکزی",
+    themeLabel: "تھیم: سسٹم۔ تبدیل کرنے کے لیے دبائیں۔",
+    themeSystem: "سسٹم تھیم",
+    themeLight: "ہلکی تھیم",
+    themeDark: "گہری تھیم",
+    mainNav: "مرکزی نیویگیشن",
     footerNav: "فوٹر",
     langNav: "زبان",
+    language: "زبان",
     search: "تلاش",
     searchLabel: "سائٹ تلاش کریں",
+    searchPlaceholder: "صفحات تلاش کریں…",
     quickSearch: "فوری تلاش",
+    openSearch: "تلاش کھولیں",
+    closeSearch: "تلاش بند کریں",
+    menu: "مینیو",
+    openMenu: "مینیو کھولیں",
+    closeMenu: "مینیو بند کریں",
+    dismissBanner: "اس سیشن کے لیے ابتدائی ریلیز کا نوٹس چھپائیں",
+    breadcrumb: "راستہ",
+    backToTop: "اوپر جائیں",
+    onThisPage: "اس صفحے پر",
+    releaseNotice: "ریلیز نوٹس",
+  },
+  pages: {
+    home: "مرکزی صفحہ",
+    project: "منصوبہ",
+    detector: "ڈیٹیکٹر",
+    journey: "سفر",
+    partnership: "شراکت داری",
+    fieldWork: "فیلڈ ورک",
+    research: "تحقیق",
+    awards: "ایوارڈز",
+    team: "ٹیم",
+    modelsData: "ماڈلز اور ڈیٹا",
+    roadmap: "روڈ میپ",
+    learn: "سیکھیں",
+    news: "خبریں",
+    press: "پریس",
+    faq: "سوالات",
+    contact: "رابطہ",
+    credits: "تصویری کریڈٹ",
+    privacy: "پرائیویسی",
+    terms: "شرائط",
+    imprint: "امپرنٹ",
+    search: "تلاش",
+    notFound: "صفحہ نہیں ملا",
   },
   releaseBanner: "ابتدائی ریلیز: کچھ حصے ابھی مکمل ہو رہے ہیں۔",
   translationNote:
     "یہ ترجمہ مسودہ ہے اور ابھی مقامی بولنے والے سے جائزہ نہیں لیا گیا۔",
-} as const;
+  aiTranslationNote: "AI کی مدد سے ترجمہ کیا گیا؛ مقامی جائزہ جاری ہے۔",
+};

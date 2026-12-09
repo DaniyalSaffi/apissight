@@ -1,0 +1,11 @@
+---
+import BaseLayout from "../../components/BaseLayout.astro";
+import CreditsPage from "../../components/pages/CreditsPage.astro";
+import { getDict } from "../../i18n/index";
+
+const t = getDict("ur");
+---
+
+<BaseLayout title={t.pages.credits} lang="ur" dir="rtl">
+  <CreditsPage lang="ur" />
+</BaseLayout>

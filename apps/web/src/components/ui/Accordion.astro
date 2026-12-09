@@ -1,0 +1,9 @@
+---
+/** Accordion item built on <details> (works without JS, keyboard accessible). */
+export interface Props { title: string; open?: boolean; name?: string; class?: string }
+const { title, open = false, name, class: cls = "" } = Astro.props;
+---
+<details class={`accordion ${cls}`.trim()} open={open} name={name}>
+  <summary><span>{title}</span><svg class="accordion-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+  <div class="accordion-body"><slot /></div>
+</details>

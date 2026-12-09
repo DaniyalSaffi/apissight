@@ -1,0 +1,19 @@
+---
+/** Accessible tabs. Usage:
+ * <Tabs id="x" tabs={[{id:"a",label:"A"},{id:"b",label:"B"}]}>
+ *   <div data-tab-panel="a">…</div><div data-tab-panel="b">…</div>
+ * </Tabs>
+ * Behaviour is wired by the layout script ([data-tabs]). */
+export interface Props { id: string; tabs: Array<{ id: string; label: string }>; label?: string }
+const { id, tabs, label } = Astro.props;
+---
+<div class="tabs" data-tabs id={id}>
+  <div class="tab-list" role="tablist" aria-label={label}>
+    {tabs.map((tab, i) => (
+      <button type="button" role="tab" id={`${id}-tab-${tab.id}`}
+        aria-controls={`${id}-panel-${tab.id}`} aria-selected={i === 0 ? "true" : "false"}
+        tabindex={i === 0 ? 0 : -1} data-tab={tab.id}>{tab.label}</button>
+    ))}
+  </div>
+  <slot />
+</div>

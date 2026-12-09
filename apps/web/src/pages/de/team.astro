@@ -1,0 +1,11 @@
+---
+import BaseLayout from "../../components/BaseLayout.astro";
+import TeamPage from "../../components/pages/TeamPage.astro";
+import { getDict } from "../../i18n/index";
+
+const t = getDict("de");
+---
+
+<BaseLayout title={t.pages.team} lang="de" dir="ltr">
+  <TeamPage lang="de" />
+</BaseLayout>

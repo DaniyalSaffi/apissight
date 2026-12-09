@@ -17,18 +17,16 @@ import { de } from "../../i18n/de";
       <p><StatusBadge kind="review" label="Übersetzung: Prüfung ausstehend (needsReview)" /></p>
       <h1>Gesunde Bienenstöcke, schärfere Augen.</h1>
       <p class="lead">
-        Eine Fotoprüfung, die Imkerinnen und Imkern hilft, drei Bienenkrankheiten früh zu
-        erkennen — aus einem Abschlussprojekt der Namal University. Sie unterstützt die
+        Eine Fotoprüfung, die mögliche Anzeichen von drei Bienenkrankheiten aufzeigen kann — aus einem Abschlussprojekt der Namal University. Sie unterstützt die
         Inspektion. Sie ersetzt sie nie.
       </p>
       <div class="hero-actions">
-        <a class="btn" href={href("/detector")}>So funktioniert der Detektor</a>
-        <a class="btn btn-secondary" href={href("/project")}>Zum Projekt</a>
+        <a class="btn" href={href("/de/detector")}>So funktioniert der Detektor</a>
+        <a class="btn btn-secondary" href={href("/de/project")}>Zum Projekt</a>
       </div>
       <p class="small muted" style="margin-top:1rem;">
-        {SITE.name}. Die Detektoroberfläche ist gebaut und die konvertierten Modelle haben den
-        Paritätstest bestanden, aber sie sind noch nicht veröffentlicht, also läuft noch keine
-        Analyse.
+        {SITE.name}. Die konvertierten Modelle sind veröffentlicht und der Detektor läuft live
+        im Browser. Die unabhängige Messung der Demo-Modelle steht noch aus.
       </p>
       <p class="small muted">
         {de.translationNote} Die englischen Seiten sind die aktuellen Seiten. Die vollständige
@@ -43,13 +41,12 @@ import { de } from "../../i18n/de";
       <div class="grid">
         <article class="card">
           <h3>Live-Detektor</h3>
-          <p><StatusBadge kind="pending" label="Live-Demo kommt bald" /></p>
+          <p><StatusBadge kind="planned" label="Live-Detektor" /></p>
           <p>
-            Detektoroberfläche, Warteschlange, Verlauf und Exporte sind gebaut. Die konvertierten
-            Modelle sind geprüft, aber noch nicht veröffentlicht, also zeigt der Detektor einen
-            Bald-verfügbar-Status und führt keine Analyse aus.
+            Warteschlange, Verlauf und Exporte sind eingebaut. Die Analyse läuft auf Ihrem
+            Gerät; die unabhängige Messung der Demo-Modelle steht noch aus.
           </p>
-          <p><a href={href("/detector")}>Detektor öffnen</a></p>
+          <p><a href={href("/de/detector")}>Detektor öffnen</a></p>
         </article>
         <article class="card">
           <h3>Forschungspapier</h3>
@@ -58,7 +55,7 @@ import { de } from "../../i18n/de";
             Das Papier ist in Begutachtung. Titel, Zusammenfassung und Abbildungen werden erst
             veröffentlicht, wenn das Team bestätigt, was geteilt werden darf.
           </p>
-          <p><a href={href("/research")}>Forschungsübersicht</a></p>
+          <p><a href={href("/de/research")}>Forschungsübersicht</a></p>
         </article>
         <article class="card">
           <h3>Angaben des Teams</h3>
@@ -70,7 +67,7 @@ import { de } from "../../i18n/de";
             Auszeichnungen und Feldarbeitsangaben sind Aussagen des Projektteams, keine geprüften
             Fakten. Zertifikate und Fotos folgen noch.
           </p>
-          <p><a href={href("/awards")}>Auszeichnungen, mit Quellen</a></p>
+          <p><a href={href("/de/awards")}>Auszeichnungen, mit Quellen</a></p>
         </article>
       </div>
     </section>
@@ -81,7 +78,7 @@ import { de } from "../../i18n/de";
         <img src={href("/images/stock/bee_on_flower.jpg")} alt="Eine Honigbiene auf einer Blume" width="960" height="641" loading="lazy" />
         <figcaption>
           Illustratives Bild. Eine Honigbiene auf einer Blume. Bildnachweise:
-          <a href={href("/credits")}>Bildnachweise</a>.
+          <a href={href("/de/credits")}>Bildnachweise</a>.
         </figcaption>
       </figure>
       <p>
@@ -98,7 +95,7 @@ import { de } from "../../i18n/de";
       </p>
       <p>
         Zitierte Zahlen zu Bestäubung und Völkerverlusten stehen mit Quellen auf der
-        <a href={href("/project")}>Projektseite</a> (auf Englisch).
+        <a href={href("/de/project")}>Projektseite</a> (auf Englisch).
       </p>
     </section>
 
@@ -120,7 +117,7 @@ import { de } from "../../i18n/de";
         </li>
       </ol>
       <p>
-        <a href={href("/models-data")}>Modellkarte, Klassennamen und Grenzen ansehen</a>
+        <a href={href("/de/models-data")}>Modellkarte, Klassennamen und Grenzen ansehen</a>
       </p>
     </section>
 
@@ -146,7 +143,7 @@ import { de } from "../../i18n/de";
           </ul>
         </article>
       </div>
-      <p><a href={href("/learn")}>Bedeutung der Einstufungen (Prüfung durch Fachleute ausstehend)</a></p>
+      <p><a href={href("/de/learn")}>Bedeutung der Einstufungen (Prüfung durch Fachleute ausstehend)</a></p>
     </section>
 
     <section>
@@ -156,7 +153,7 @@ import { de } from "../../i18n/de";
         Beratung. Die Zusammenarbeit umfasste einen Besuch an der Namal University und
         regelmäßige Videogespräche.
       </p>
-      <p><a href={href("/partnership")}>Partnerschaftsdetails und Quellen</a></p>
+      <p><a href={href("/de/partnership")}>Partnerschaftsdetails und Quellen</a></p>
     </section>
 
     <Disclaimer />
@@ -165,15 +162,15 @@ import { de } from "../../i18n/de";
       <h2>Hier beginnen</h2>
       <div class="grid">
         <article class="card">
-          <h3><a href={href("/project")}>Das Projekt</a></h3>
+          <h3><a href={href("/de/project")}>Das Projekt</a></h3>
           <p>Problem, Methode, Daten und Grenzen, jeweils mit Bezug zum Projektbericht.</p>
         </article>
         <article class="card">
-          <h3><a href={href("/journey")}>Der Verlauf</a></h3>
+          <h3><a href={href("/de/journey")}>Der Verlauf</a></h3>
           <p>Zeitachse von der Studienkohorte bis zu dieser Website. Fehlende Daten sind Platzhalter.</p>
         </article>
         <article class="card">
-          <h3><a href={href("/roadmap")}>Der Fahrplan</a></h3>
+          <h3><a href={href("/de/roadmap")}>Der Fahrplan</a></h3>
           <p>Fotoprüfungen jetzt. Zählung, Sensorik und Akustik sind nur geplant oder in Erkundung.</p>
         </article>
       </div>

@@ -1,0 +1,50 @@
+---
+import PageHeader from "../PageHeader.astro";
+import { SITE, href, type LangCode } from "../../site.config";
+import { newsPosts } from "../../data/news";
+import { localizePath } from "../../i18n/index";
+
+const { lang = "en" } = Astro.props as { lang?: LangCode };
+const lh = (path: string) => localizePath(path, lang);
+---
+  <PageHeader
+    title="News"
+    intro="Updates about the project, the detector, and the research paper. Posts appear here only when something real happens."
+  />
+  <div class="container">
+    <p>
+      <a href={href("/rss.xml")}>RSS feed</a> for these updates.
+    </p>
+    {newsPosts.map((post) => (
+      <article id={post.slug}>
+        <h2>{post.title}</h2>
+        <p class="small muted">
+          <time datetime={post.date}>
+            {new Date(`${post.date}T00:00:00Z`).toLocaleDateString("en-GB", {
+              day: "numeric",
+              month: "long",
+              year: "numeric",
+              timeZone: "UTC",
+            })}
+          </time>
+        </p>
+        <p><strong>{post.summary}</strong></p>
+        {post.body.map((paragraph) => (
+          <p>{paragraph}</p>
+        ))}
+        <p>
+          {post.links.map((link, index) => (
+            <>
+              {index > 0 && " · "}
+              <a href={href(link.path)}>{link.label}</a>
+            </>
+          ))}
+        </p>
+      </article>
+    ))}
+    <p>
+      Meanwhile, see <a href={lh("/research")}>Research</a>,
+      <a href={lh("/roadmap")}>Roadmap</a>, and
+      <a href={lh("/journey")}>Journey</a>.
+    </p>
+  </div>

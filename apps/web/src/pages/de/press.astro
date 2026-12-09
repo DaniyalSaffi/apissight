@@ -1,0 +1,11 @@
+---
+import BaseLayout from "../../components/BaseLayout.astro";
+import PressPage from "../../components/pages/PressPage.astro";
+import { getDict } from "../../i18n/index";
+
+const t = getDict("de");
+---
+
+<BaseLayout title={t.pages.press} lang="de" dir="ltr">
+  <PressPage lang="de" />
+</BaseLayout>
