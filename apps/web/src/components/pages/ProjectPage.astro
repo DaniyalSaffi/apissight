@@ -34,18 +34,38 @@ const copy = {
     intro:
       "AI-Driven Honeybee and Beehive Health Monitoring System for Disease Detection and Population Analysis. A final-year project, BSc Computer Science, Department of Computer Science, Namal University, cohort 2021–2025.",
     noteBefore:
-      "Most facts on this page come from the final-year project report, with the report section noted. The statistics section below cites its own sources. Where the report is silent, the page says so. Reported result figures are published with sources on the",
+      "Most facts on this page come from the final-year project report. Report references are at the end of each section. The statistics section below cites its own sources. Where the report is silent, the page says so. Reported result figures are published with sources on the",
     researchLink: "Research",
     noteAfter: "page.",
     tabsLabel: "Project sections",
     tabs: ["Problem", "Approach", "Data", "Models", "Limits"],
+    moreDetails: "More details",
+    reportRefsLabel: "Report references",
+    problemSummary:
+      "Bees help many food plants grow, so losing bees puts food at risk. Checking hives by hand takes time, disturbs the bees, and can spot illness late. This project aimed to help beekeepers check bee health from photos, quickly and without opening the hive.",
+    approachSummary:
+      "In simple terms, the idea has three steps: check the photo really shows a bee or a hive, look for signs of illness, and count the bees. This website uses a stricter order: the health check only runs after the first check says yes. The website is a new build, not the prototype described in the report.",
+    dataSummary:
+      "The pictures used came from public collections, material gathered from the web, and photos and videos taken at apiaries. The report does not name the collections or the apiaries, and the picture counts for each model do not add up to one clear total. The training and test pictures are not shown again on this site.",
+    modelsSummary:
+      "Only two models run in this website demo: one checks whether a photo shows a bee or a hive, and the other looks for signs of illness. The report also talks about counting bees and other approaches from published research, but those are not in the demo. The demo models themselves have not been measured.",
+    limitsSummary:
+      "A photo can only show illness that can be seen, so early or hidden illness can be missed. Most testing happened in controlled settings, not in working apiaries over full seasons. The report calls the result a prototype, for showing how it works and for limited trials.",
+    sourcesSummary:
+      "Bees matter because many food plants and wild plants depend on pollinators. The table below lists figures from named outside sources, and each figure says exactly what it counts. Loss figures count colonies lost, not the total number of colonies left.",
+    problemRefs: "Abstract, §1.1, §1.3, §1.4, Table 1.1",
+    approachRefs: "§4.1, §4.3, Table 4.1, §4.7, Chapter 7, Chapter 11, Chapter 13",
+    dataRefs: "§9.1, Chapters 4 and 11",
+    modelsRefs: "§4.4, §4.5, §4.6, Table 5.4, §4.3–§4.5, Chapter 9",
+    limitsRefs: "§6.3.1, §6.3.3, §6.5.1, §11.10.3, §11.8",
+    futureRefs: "Chapter 13",
     imgAlt: "Beehives in an apiary",
     figCaption: "Illustrative image. Beehives in an apiary. Credits:",
     credits: "Image credits",
     problemP:
-      "Honeybee decline threatens pollination and food security (Abstract; §1.1). The report argues that manual inspection is disruptive to colonies, slow, late in spotting disease, and hard to scale across many hives (§1.3). Inspectors also differ in experience, so results vary.",
+      "Honeybee decline threatens pollination and food security. The report argues that manual inspection is disruptive to colonies, slow, late in spotting disease, and hard to scale across many hives. Inspectors also differ in experience, so results vary.",
     objectivesH: "Objectives",
-    objectivesP: "The report sets out objectives, not achieved results (§1.4):",
+    objectivesP: "The report sets out objectives, not achieved results:",
     objectives: [
       "Non-invasive, image-based monitoring of bee health and population.",
       "Flagging possible signs of Varroa mite infestation, Deformed Wing Virus (DWV), and Chalkbrood Disease from photos.",
@@ -53,7 +73,7 @@ const copy = {
       "Fast, low-cost checks that a beekeeper can run in the field.",
     ],
     targetsBefore:
-      "The report also lists numeric targets for detection quality, counting error, false alarms, availability, and daily volume (§1.4, Table 1.1). Those targets are not published as numbers on this site, because targets are not results. Reported results are published with sources on the",
+      "The report also lists numeric targets for detection quality, counting error, false alarms, availability, and daily volume. Those targets are not published as numbers on this site, because targets are not results. Reported results are published with sources on the",
     targetsMid: "page, and the demo models themselves are unmeasured. See",
     modelsDataLink: "Models & data",
     sources: "Sources",
@@ -77,22 +97,22 @@ const copy = {
     lossP2:
       "No colony-loss rate for Pakistan from an authoritative source was found, and no global colony-loss rate exists in these sources. None is shown.",
     methodH: "Method",
-    methodP: "The report describes a three-part framework (§4.1):",
+    methodP: "The report describes a three-part framework:",
     methodSteps: [
       ["Primary classification", "is the image a bee or beehive image?"],
       ["Health assessment", "which of the three diseases, if any, is visible?"],
       ["Population analysis", "how many bees are in the image?"],
     ],
     prepBefore:
-      "Image preparation in the report includes quality checks, enhancement, and standardisation to fixed input sizes (§4.3). Input guidance in the report covers common photo formats, a minimum size, and capture in natural daylight at close range (Table 4.1). The demo's own preprocessing follows the working inference code, not the report's training description; the two differ, and the parity test is the check that settles the demo behaviour. See",
+      "Image preparation in the report includes quality checks, enhancement, and standardisation to fixed input sizes. Input guidance in the report covers common photo formats, a minimum size, and capture in natural daylight at close range. The demo's own preprocessing follows the working inference code, not the report's training description; the two differ, and the parity test is the check that settles the demo behaviour. See",
     pipelineBefore:
-      "The report's pipeline runs identification, disease checking, and counting as parallel paths and combines the results (§4.7). The website detector does not copy that flow: it uses a strict two-stage gate from the inference code, where Stage 2 runs only after Stage 1 passes. See",
+      "The report's pipeline runs identification, disease checking, and counting as parallel paths and combines the results. The website detector does not copy that flow: it uses a strict two-stage gate from the inference code, where Stage 2 runs only after Stage 1 passes. See",
     detectorLink: "Detector",
     prototypeH: "Prototype described in the report",
     prototypeP:
-      "The report describes both a cloud-style design (Chapter 7) and a localhost prototype with no cloud services (Chapter 11). This website is a new static build and is neither of those. It reuses the report's facts and the two supplied models only. A mobile app is described in the report's future work (Chapter 13) as planned; no app is linked or offered here.",
+      "The report describes both a cloud-style design and a localhost prototype with no cloud services. This website is a new static build and is neither of those. It reuses the report's facts and the two supplied models only. A mobile app is described in the report's future work as planned; no app is linked or offered here.",
     dataP1Before:
-      "The report describes three data sources (§9.1): public datasets, web-collected material, and field photos and videos from apiaries. No dataset names, links, or licences are given, and no apiary is named. Dataset sizes are stated per model in Chapters 4 and 11 and do not reconcile into one total; they are described per model on the",
+      "The report describes three data sources: public datasets, web-collected material, and field photos and videos from apiaries. No dataset names, links, or licences are given, and no apiary is named. Dataset sizes are stated per model in the report and do not reconcile into one total; they are described per model on the",
     dataP1After:
       "page, with section citations, and are not presented as verified training data for the two supplied model files.",
     dataP2Before:
@@ -101,22 +121,22 @@ const copy = {
     modelsP: "Keep these apart. The report describes more than the demo contains:",
     modelHeads: ["Model / approach", "Role in the report", "In the website demo?"],
     modelRows: [
-      ["MobileNet (binary)", "Bee vs non-bee classification (§4.4).", "Yes — Stage 1 of the two supplied models."],
-      ["MobileNet (four classes)", "Health classification: Healthy, Varroa, Deformed Wing Disease, Chalkbrood (§4.5).", "Yes — Stage 2 of the two supplied models. Labels as in the labels files."],
-      ["YOLO-based bee counting (research)", "Population counting from hive images (§4.6).", "No. No counting model was supplied. Planned work only; see Roadmap."],
-      ["ResNet", "Literature review and one baseline comparison row (Table 5.4).", "No. Baseline and literature only."],
+      ["MobileNet (binary)", "Bee vs non-bee classification.", "Yes — Stage 1 of the two supplied models."],
+      ["MobileNet (four classes)", "Health classification: Healthy, Varroa, Deformed Wing Disease, Chalkbrood.", "Yes — Stage 2 of the two supplied models. Labels as in the labels files."],
+      ["YOLO-based bee counting (research)", "Population counting from hive images.", "No. No counting model was supplied. Planned work only; see Roadmap."],
+      ["ResNet", "Literature review and one baseline comparison row.", "No. Baseline and literature only."],
       ["CNN (general)", "Mainly literature review; one behaviour-monitoring path is mentioned.", "No. Literature only."],
     ],
     modelsNote:
       "No counting-model version number is shown anywhere on this site, per the project lead's decision. The counting work is described only as YOLO-based bee counting (research).",
     limitsH: "Limits, in the report's own terms",
     limits: [
-      "Visual-only checking misses early or internal disease with no visible sign (§6.3.1).",
-      "Testing stayed mainly in laboratory and controlled settings. Performance in working apiaries over full seasons was largely untested (§6.3.3, §6.5.1).",
-      "The report's final testing verdict is prototype: suitable for demonstration and limited trials with beekeepers who understand its prototype nature (§11.10.3).",
+      "Visual-only checking misses early or internal disease with no visible sign.",
+      "Testing stayed mainly in laboratory and controlled settings. Performance in working apiaries over full seasons was largely untested.",
+      "The report's final testing verdict is prototype: suitable for demonstration and limited trials with beekeepers who understand its prototype nature.",
     ],
     limitLastBefore:
-      "Small expert checks in the report gave mixed agreement, weakest on subtle and early-stage cases (§11.8). The reported figures are published with sources on the",
+      "Small expert checks in the report gave mixed agreement, weakest on subtle and early-stage cases. The reported figures are published with sources on the",
     limitLastAfter: "page.",
     abstractH: "Abstract",
     abstractP:
@@ -133,10 +153,10 @@ const copy = {
     },
     trainingH: "Training summary",
     trainingP:
-      "The report describes MobileNet-style classifiers trained on public datasets, web-collected material and field photos, with augmentation and a training/checking split (§4.3–§4.5, Chapter 9). Dataset sizes per model, and why they are not verified as the training data for the supplied files, are on the",
+      "The report describes MobileNet-style classifiers trained on public datasets, web-collected material and field photos, with augmentation and a training/checking split. Dataset sizes per model, and why they are not verified as the training data for the supplied files, are on the",
     futureH: "Future work",
     futureP:
-      "The report's future work (Chapter 13) includes a mobile app, offline use, and wider monitoring. On this site, planned work is listed on the",
+      "The report's future work includes a mobile app, offline use, and wider monitoring. On this site, planned work is listed on the",
     roadmapLink: "Roadmap",
     futureAfter: "page. Nothing there is offered as a current feature.",
     ackH: "Acknowledgements",
@@ -163,18 +183,38 @@ const copy = {
     intro:
       "AI-Driven Honeybee and Beehive Health Monitoring System for Disease Detection and Population Analysis. Ein Abschlussprojekt, BSc Computer Science, Department of Computer Science, Namal University, Jahrgang 2021–2025.",
     noteBefore:
-      "Die meisten Fakten auf dieser Seite stammen aus dem Bericht zum Abschlussprojekt, mit Angabe des jeweiligen Berichtsabschnitts. Der Statistikabschnitt unten zitiert seine eigenen Quellen. Wo der Bericht schweigt, sagt die Seite dies. Berichtete Ergebniszahlen sind mit Quellen auf der Seite",
+      "Die meisten Fakten auf dieser Seite stammen aus dem Bericht zum Abschlussprojekt. Die Berichtsverweise stehen am Ende jedes Abschnitts. Der Statistikabschnitt unten zitiert seine eigenen Quellen. Wo der Bericht schweigt, sagt die Seite dies. Berichtete Ergebniszahlen sind mit Quellen auf der Seite",
     researchLink: "Forschung",
     noteAfter: "veröffentlicht.",
     tabsLabel: "Projektabschnitte",
     tabs: ["Problem", "Vorgehen", "Daten", "Modelle", "Grenzen"],
+    moreDetails: "Mehr Details",
+    reportRefsLabel: "Berichtsverweise",
+    problemSummary:
+      "Bienen helfen vielen Nahrungspflanzen beim Wachsen, daher gefährdet ihr Rückgang die Ernährung. Beuten von Hand zu prüfen kostet Zeit, stört die Bienen und erkennt Krankheiten oft spät. Dieses Projekt sollte Imkerinnen und Imkern helfen, die Bienengesundheit schnell anhand von Fotos zu prüfen, ohne die Beute zu öffnen.",
+    approachSummary:
+      "Einfach gesagt hat die Idee drei Schritte: prüfen, ob das Foto wirklich eine Biene oder einen Bienenstock zeigt, nach Krankheitsanzeichen suchen und die Bienen zählen. Diese Website nutzt eine strengere Reihenfolge: Die Gesundheitsprüfung läuft nur, wenn die erste Prüfung Ja sagt. Die Website ist ein neuer Aufbau, nicht der im Bericht beschriebene Prototyp.",
+    dataSummary:
+      "Die verwendeten Bilder kamen aus öffentlichen Sammlungen, aus dem Web gesammeltem Material sowie Fotos und Videos von Bienenständen. Der Bericht nennt weder die Sammlungen noch die Bienenstände, und die Bildzahlen je Modell ergeben keine klare Gesamtsumme. Die Trainings- und Testbilder werden auf dieser Website nicht erneut gezeigt.",
+    modelsSummary:
+      "In dieser Website-Demo laufen nur zwei Modelle: Eines prüft, ob ein Foto eine Biene oder einen Bienenstock zeigt, und das andere sucht nach Krankheitsanzeichen. Der Bericht spricht auch über Bienenzählung und andere Ansätze aus veröffentlichter Forschung, aber diese sind nicht in der Demo. Die Demo-Modelle selbst sind nicht gemessen.",
+    limitsSummary:
+      "Ein Foto kann nur Krankheiten zeigen, die sichtbar sind, daher kann frühe oder verborgene Krankheit übersehen werden. Die meisten Tests fanden in kontrollierten Umgebungen statt, nicht in arbeitenden Bienenständen über ganze Saisons. Der Bericht nennt das Ergebnis einen Prototyp, zum Zeigen der Funktionsweise und für begrenzte Versuche.",
+    sourcesSummary:
+      "Bienen sind wichtig, weil viele Nahrungspflanzen und Wildpflanzen auf Bestäuber angewiesen sind. Die Tabelle unten nennt Zahlen aus benannten externen Quellen, und jede Zahl sagt genau, was sie zählt. Verlustzahlen zählen verlorene Völker, nicht die Gesamtzahl der verbliebenen Völker.",
+    problemRefs: "Abstract, §1.1, §1.3, §1.4, Tabelle 1.1",
+    approachRefs: "§4.1, §4.3, Tabelle 4.1, §4.7, Kapitel 7, Kapitel 11, Kapitel 13",
+    dataRefs: "§9.1, Kapitel 4 und 11",
+    modelsRefs: "§4.4, §4.5, §4.6, Tabelle 5.4, §4.3–§4.5, Kapitel 9",
+    limitsRefs: "§6.3.1, §6.3.3, §6.5.1, §11.10.3, §11.8",
+    futureRefs: "Kapitel 13",
     imgAlt: "Bienenstöcke in einem Bienenstand",
     figCaption: "Beispielbild. Bienenstöcke in einem Bienenstand. Nachweis:",
     credits: "Bildnachweise",
     problemP:
-      "Der Rückgang der Honigbienen bedroht Bestäubung und Ernährungssicherheit (Abstract; §1.1). Der Bericht argumentiert, dass manuelle Inspektion Völker stört, langsam ist, Krankheiten spät erkennt und sich nur schwer auf viele Beuten ausweiten lässt (§1.3). Inspektorinnen und Inspektoren unterscheiden sich außerdem in ihrer Erfahrung, daher fallen die Ergebnisse unterschiedlich aus.",
+      "Der Rückgang der Honigbienen bedroht Bestäubung und Ernährungssicherheit. Der Bericht argumentiert, dass manuelle Inspektion Völker stört, langsam ist, Krankheiten spät erkennt und sich nur schwer auf viele Beuten ausweiten lässt. Inspektorinnen und Inspektoren unterscheiden sich außerdem in ihrer Erfahrung, daher fallen die Ergebnisse unterschiedlich aus.",
     objectivesH: "Ziele",
-    objectivesP: "Der Bericht nennt Ziele, keine erreichten Ergebnisse (§1.4):",
+    objectivesP: "Der Bericht nennt Ziele, keine erreichten Ergebnisse:",
     objectives: [
       "Nicht-invasive, bildbasierte Überwachung der Bienengesundheit und -population.",
       "Mögliche Anzeichen von Varroa-Milbenbefall, Flügeldeformationsvirus (DWV) und Kalkbrut auf Fotos erkennen.",
@@ -182,7 +222,7 @@ const copy = {
       "Schnelle, kostengünstige Prüfungen, die Sie als Imkerin oder Imker im Feld durchführen können.",
     ],
     targetsBefore:
-      "Der Bericht nennt außerdem numerische Zielwerte für Erkennungsqualität, Zählfehler, Fehlalarme, Verfügbarkeit und tägliches Volumen (§1.4, Tabelle 1.1). Diese Zielwerte werden auf dieser Website nicht als Zahlen veröffentlicht, denn Zielwerte sind keine Ergebnisse. Berichtete Ergebnisse sind mit Quellen auf der Seite",
+      "Der Bericht nennt außerdem numerische Zielwerte für Erkennungsqualität, Zählfehler, Fehlalarme, Verfügbarkeit und tägliches Volumen. Diese Zielwerte werden auf dieser Website nicht als Zahlen veröffentlicht, denn Zielwerte sind keine Ergebnisse. Berichtete Ergebnisse sind mit Quellen auf der Seite",
     targetsMid:
       "veröffentlicht, und die Demo-Modelle selbst sind nicht gemessen. Siehe",
     modelsDataLink: "Modelle & Daten",
@@ -207,22 +247,22 @@ const copy = {
     lossP2:
       "Es wurde keine Verlustrate für Pakistan aus einer maßgeblichen Quelle gefunden, und in diesen Quellen existiert keine globale Völkerverlustrate. Es wird keine gezeigt.",
     methodH: "Methode",
-    methodP: "Der Bericht beschreibt einen dreiteiligen Rahmen (§4.1):",
+    methodP: "Der Bericht beschreibt einen dreiteiligen Rahmen:",
     methodSteps: [
       ["Primäre Klassifizierung", "ist das Bild ein Bienen- oder Bienenstockbild?"],
       ["Gesundheitsbewertung", "welche der drei Krankheiten ist, falls überhaupt, sichtbar?"],
       ["Populationsanalyse", "wie viele Bienen sind auf dem Bild?"],
     ],
     prepBefore:
-      "Die Bildvorbereitung im Bericht umfasst Qualitätsprüfungen, Verbesserung und Standardisierung auf feste Eingabegrößen (§4.3). Die Eingabehinweise im Bericht decken übliche Fotoformate, eine Mindestgröße und Aufnahme bei natürlichem Tageslicht aus der Nähe ab (Tabelle 4.1). Die eigene Vorverarbeitung der Demo folgt dem funktionierenden Inferenzcode, nicht der Trainingsbeschreibung des Berichts; beide unterscheiden sich, und der Paritätstest ist die Prüfung, die das Verhalten der Demo festlegt. Siehe",
+      "Die Bildvorbereitung im Bericht umfasst Qualitätsprüfungen, Verbesserung und Standardisierung auf feste Eingabegrößen. Die Eingabehinweise im Bericht decken übliche Fotoformate, eine Mindestgröße und Aufnahme bei natürlichem Tageslicht aus der Nähe ab. Die eigene Vorverarbeitung der Demo folgt dem funktionierenden Inferenzcode, nicht der Trainingsbeschreibung des Berichts; beide unterscheiden sich, und der Paritätstest ist die Prüfung, die das Verhalten der Demo festlegt. Siehe",
     pipelineBefore:
-      "Die Pipeline des Berichts führt Identifizierung, Krankheitsprüfung und Zählung als parallele Pfade aus und kombiniert die Ergebnisse (§4.7). Der Detektor der Website kopiert diesen Ablauf nicht: Er nutzt eine strenge zweistufige Sperre aus dem Inferenzcode, bei der Stufe 2 nur nach Bestehen von Stufe 1 läuft. Siehe",
+      "Die Pipeline des Berichts führt Identifizierung, Krankheitsprüfung und Zählung als parallele Pfade aus und kombiniert die Ergebnisse. Der Detektor der Website kopiert diesen Ablauf nicht: Er nutzt eine strenge zweistufige Sperre aus dem Inferenzcode, bei der Stufe 2 nur nach Bestehen von Stufe 1 läuft. Siehe",
     detectorLink: "Detektor",
     prototypeH: "Im Bericht beschriebener Prototyp",
     prototypeP:
-      "Der Bericht beschreibt sowohl ein cloudartiges Design (Kapitel 7) als auch einen Localhost-Prototyp ohne Cloud-Dienste (Kapitel 11). Diese Website ist ein neuer statischer Aufbau und keines von beiden. Sie verwendet nur die Fakten des Berichts und die zwei bereitgestellten Modelle wieder. Eine mobile App wird in der zukünftigen Arbeit des Berichts (Kapitel 13) als geplant beschrieben; hier wird keine App verlinkt oder angeboten.",
+      "Der Bericht beschreibt sowohl ein cloudartiges Design als auch einen Localhost-Prototyp ohne Cloud-Dienste. Diese Website ist ein neuer statischer Aufbau und keines von beiden. Sie verwendet nur die Fakten des Berichts und die zwei bereitgestellten Modelle wieder. Eine mobile App wird in der zukünftigen Arbeit des Berichts als geplant beschrieben; hier wird keine App verlinkt oder angeboten.",
     dataP1Before:
-      "Der Bericht beschreibt drei Datenquellen (§9.1): öffentliche Datensätze, aus dem Web gesammeltes Material sowie Feldfotos und -videos von Bienenständen. Es werden keine Datensatznamen, Links oder Lizenzen angegeben, und kein Bienenstand wird genannt. Die Datensatzgrößen sind je Modell in den Kapiteln 4 und 11 angegeben und lassen sich nicht zu einer Gesamtsumme zusammenführen; sie werden je Modell auf der Seite",
+      "Der Bericht beschreibt drei Datenquellen: öffentliche Datensätze, aus dem Web gesammeltes Material sowie Feldfotos und -videos von Bienenständen. Es werden keine Datensatznamen, Links oder Lizenzen angegeben, und kein Bienenstand wird genannt. Die Datensatzgrößen sind je Modell im Bericht angegeben und lassen sich nicht zu einer Gesamtsumme zusammenführen; sie werden je Modell auf der Seite",
     dataP1After:
       "mit Abschnittsangaben beschrieben und nicht als geprüfte Trainingsdaten für die zwei bereitgestellten Modelldateien dargestellt.",
     dataP2Before:
@@ -231,22 +271,22 @@ const copy = {
     modelsP: "Halten Sie diese auseinander. Der Bericht beschreibt mehr, als die Demo enthält:",
     modelHeads: ["Modell / Ansatz", "Rolle im Bericht", "In der Website-Demo?"],
     modelRows: [
-      ["MobileNet (binär)", "Klassifizierung Biene vs. Nicht-Biene (§4.4).", "Ja — Stufe 1 der zwei bereitgestellten Modelle."],
-      ["MobileNet (vier Klassen)", "Gesundheitsklassifizierung: Gesund, Varroa, Flügeldeformationskrankheit, Kalkbrut (§4.5).", "Ja — Stufe 2 der zwei bereitgestellten Modelle. Kennzeichnungen wie in den Label-Dateien."],
-      ["YOLO-basierte Bienenzählung (Forschung)", "Populationszählung aus Beutenbildern (§4.6).", "Nein. Es wurde kein Zählmodell bereitgestellt. Nur geplante Arbeit; siehe Fahrplan."],
-      ["ResNet", "Literaturübersicht und eine Zeile zum Baseline-Vergleich (Tabelle 5.4).", "Nein. Nur Baseline und Literatur."],
+      ["MobileNet (binär)", "Klassifizierung Biene vs. Nicht-Biene.", "Ja — Stufe 1 der zwei bereitgestellten Modelle."],
+      ["MobileNet (vier Klassen)", "Gesundheitsklassifizierung: Gesund, Varroa, Flügeldeformationskrankheit, Kalkbrut.", "Ja — Stufe 2 der zwei bereitgestellten Modelle. Kennzeichnungen wie in den Label-Dateien."],
+      ["YOLO-basierte Bienenzählung (Forschung)", "Populationszählung aus Beutenbildern.", "Nein. Es wurde kein Zählmodell bereitgestellt. Nur geplante Arbeit; siehe Fahrplan."],
+      ["ResNet", "Literaturübersicht und eine Zeile zum Baseline-Vergleich.", "Nein. Nur Baseline und Literatur."],
       ["CNN (allgemein)", "Hauptsächlich Literaturübersicht; ein Pfad zur Verhaltensüberwachung wird erwähnt.", "Nein. Nur Literatur."],
     ],
     modelsNote:
       "Auf dieser Website wird nirgends eine Versionsnummer eines Zählmodells gezeigt, gemäß der Entscheidung der Projektleitung. Die Zählarbeit wird nur als YOLO-basierte Bienenzählung (Forschung) beschrieben.",
     limitsH: "Grenzen, in den eigenen Worten des Berichts",
     limits: [
-      "Rein visuelle Prüfung übersieht frühe oder innere Krankheiten ohne sichtbares Anzeichen (§6.3.1).",
-      "Die Tests blieben hauptsächlich im Labor und in kontrollierten Umgebungen. Die Leistung in arbeitenden Bienenständen über ganze Saisons war weitgehend ungetestet (§6.3.3, §6.5.1).",
-      "Das abschließende Testurteil des Berichts lautet Prototyp: geeignet für Demonstration und begrenzte Versuche mit Imkerinnen und Imkern, die seine Prototyp-Natur verstehen (§11.10.3).",
+      "Rein visuelle Prüfung übersieht frühe oder innere Krankheiten ohne sichtbares Anzeichen.",
+      "Die Tests blieben hauptsächlich im Labor und in kontrollierten Umgebungen. Die Leistung in arbeitenden Bienenständen über ganze Saisons war weitgehend ungetestet.",
+      "Das abschließende Testurteil des Berichts lautet Prototyp: geeignet für Demonstration und begrenzte Versuche mit Imkerinnen und Imkern, die seine Prototyp-Natur verstehen.",
     ],
     limitLastBefore:
-      "Kleine Expertenprüfungen im Bericht ergaben gemischte Übereinstimmung, am schwächsten bei subtilen und frühen Fällen (§11.8). Die berichteten Zahlen sind mit Quellen auf der Seite",
+      "Kleine Expertenprüfungen im Bericht ergaben gemischte Übereinstimmung, am schwächsten bei subtilen und frühen Fällen. Die berichteten Zahlen sind mit Quellen auf der Seite",
     limitLastAfter: "veröffentlicht.",
     abstractH: "Zusammenfassung",
     abstractP:
@@ -263,10 +303,10 @@ const copy = {
     },
     trainingH: "Trainingsübersicht",
     trainingP:
-      "Der Bericht beschreibt Klassifikatoren im MobileNet-Stil, trainiert auf öffentlichen Datensätzen, aus dem Web gesammeltem Material und Feldfotos, mit Augmentierung und einer Aufteilung in Training und Prüfung (§4.3–§4.5, Kapitel 9). Die Datensatzgrößen je Modell und warum sie nicht als Trainingsdaten für die bereitgestellten Dateien geprüft sind, stehen auf der Seite",
+      "Der Bericht beschreibt Klassifikatoren im MobileNet-Stil, trainiert auf öffentlichen Datensätzen, aus dem Web gesammeltem Material und Feldfotos, mit Augmentierung und einer Aufteilung in Training und Prüfung. Die Datensatzgrößen je Modell und warum sie nicht als Trainingsdaten für die bereitgestellten Dateien geprüft sind, stehen auf der Seite",
     futureH: "Zukünftige Arbeit",
     futureP:
-      "Die zukünftige Arbeit des Berichts (Kapitel 13) umfasst eine mobile App, Offline-Nutzung und breitere Überwachung. Auf dieser Website ist geplante Arbeit auf der Seite",
+      "Die zukünftige Arbeit des Berichts umfasst eine mobile App, Offline-Nutzung und breitere Überwachung. Auf dieser Website ist geplante Arbeit auf der Seite",
     roadmapLink: "Fahrplan",
     futureAfter: "aufgeführt. Nichts davon wird als aktuelle Funktion angeboten.",
     ackH: "Danksagung",
@@ -293,18 +333,38 @@ const copy = {
     intro:
       "AI-Driven Honeybee and Beehive Health Monitoring System for Disease Detection and Population Analysis۔ فائنل ایئر منصوبہ، BSc Computer Science، شعبہ کمپیوٹر سائنس، نمل یونیورسٹی، کوہورٹ 2021–2025۔",
     noteBefore:
-      "اس صفحے کے بیشتر حقائق فائنل ایئر منصوبے کی رپورٹ سے ہیں، رپورٹ کے سیکشن کے ذکر کے ساتھ۔ نیچے اعداد و شمار کا حصہ اپنے ذرائع کا حوالہ دیتا ہے۔ جہاں رپورٹ خاموش ہے، صفحہ یہی کہتا ہے۔ رپورٹ شدہ نتائج کے اعداد ذرائع کے ساتھ",
+      "اس صفحے کے بیشتر حقائق فائنل ایئر منصوبے کی رپورٹ سے ہیں۔ رپورٹ کے حوالے ہر حصے کے آخر میں ہیں۔ نیچے اعداد و شمار کا حصہ اپنے ذرائع کا حوالہ دیتا ہے۔ جہاں رپورٹ خاموش ہے، صفحہ یہی کہتا ہے۔ رپورٹ شدہ نتائج کے اعداد ذرائع کے ساتھ",
     researchLink: "تحقیق",
     noteAfter: "کے صفحے پر شائع ہیں۔",
     tabsLabel: "منصوبے کے حصے",
     tabs: ["مسئلہ", "طریقہ کار", "ڈیٹا", "ماڈلز", "حدود"],
+    moreDetails: "مزید تفصیل",
+    reportRefsLabel: "رپورٹ کے حوالے",
+    problemSummary:
+      "مکھیاں بہت سی خوراک کی فصلوں کو بڑھنے میں مدد دیتی ہیں، اس لیے مکھیوں کی کمی خوراک کو خطرے میں ڈالتی ہے۔ چھتوں کو ہاتھ سے جانچنے میں وقت لگتا ہے، مکھیاں پریشان ہوتی ہیں، اور بیماری اکثر دیر سے نظر آتی ہے۔ اس منصوبے کا مقصد مکھی پالنے والوں کو چھتہ کھولے بغیر تصاویر سے مکھیوں کی صحت جلد جانچنے میں مدد دینا تھا۔",
+    approachSummary:
+      "سادہ الفاظ میں، خیال کے تین مراحل ہیں: جانچنا کہ تصویر واقعی مکھی یا چھتہ دکھاتی ہے، بیماری کی علامات دیکھنا، اور مکھیاں گننا۔ یہ ویب سائٹ سخت ترتیب استعمال کرتی ہے: صحت کی جانچ صرف تب چلتی ہے جب پہلی جانچ ہاں کہے۔ ویب سائٹ ایک نئی تعمیر ہے، رپورٹ میں بیان کردہ پروٹوٹائپ نہیں۔",
+    dataSummary:
+      "استعمال شدہ تصاویر عوامی مجموعوں، ویب سے جمع کردہ مواد، اور چھتوں کی جگہوں سے لی گئی تصاویر اور ویڈیوز سے آئیں۔ رپورٹ نہ مجموعوں کے نام دیتی ہے نہ چھتوں کی جگہوں کے، اور فی ماڈل تصویروں کی تعداد ایک واضح کل نہیں بنتی۔ تربیتی اور ٹیسٹ تصاویر اس سائٹ پر دوبارہ نہیں دکھائی جاتیں۔",
+    modelsSummary:
+      "اس ویب سائٹ ڈیمو میں صرف دو ماڈلز چلتے ہیں: ایک جانچتا ہے کہ تصویر مکھی یا چھتہ دکھاتی ہے، اور دوسرا بیماری کی علامات دیکھتا ہے۔ رپورٹ مکھیوں کی گنتی اور شائع شدہ تحقیق کے دیگر طریقوں کی بھی بات کرتی ہے، لیکن وہ ڈیمو میں نہیں ہیں۔ خود ڈیمو ماڈلز کی پیمائش نہیں ہوئی۔",
+    limitsSummary:
+      "تصویر صرف وہ بیماری دکھا سکتی ہے جو نظر آئے، اس لیے ابتدائی یا چھپی بیماری نظر سے رہ سکتی ہے۔ زیادہ تر جانچ کنٹرول شدہ ماحول میں ہوئی، مکمل موسموں میں کام کرنے والی چھتوں کی جگہوں میں نہیں۔ رپورٹ نتیجے کو پروٹوٹائپ کہتی ہے، طریقہ کار دکھانے اور محدود آزمائشوں کے لیے۔",
+    sourcesSummary:
+      "مکھیاں اس لیے اہم ہیں کیونکہ بہت سی خوراک کی فصلیں اور جنگلی پودے پولینیٹرز پر انحصار کرتے ہیں۔ نیچے جدول نامزد بیرونی ذرائع کے اعداد درج کرتا ہے، اور ہر عدد بالکل بتاتا ہے کہ وہ کیا گنتا ہے۔ نقصان کے اعداد ضائع شدہ کالونیاں گنتے ہیں، باقی کالونیوں کی کل تعداد نہیں۔",
+    problemRefs: "خلاصہ، §1.1، §1.3، §1.4، جدول 1.1",
+    approachRefs: "§4.1، §4.3، جدول 4.1، §4.7، باب 7، باب 11، باب 13",
+    dataRefs: "§9.1، ابواب 4 اور 11",
+    modelsRefs: "§4.4، §4.5، §4.6، جدول 5.4، §4.3–§4.5، باب 9",
+    limitsRefs: "§6.3.1، §6.3.3، §6.5.1، §11.10.3، §11.8",
+    futureRefs: "باب 13",
     imgAlt: "چھتوں کی جگہ میں شہد کے چھتے",
     figCaption: "مثالی تصویر۔ چھتوں کی جگہ میں شہد کے چھتے۔ کریڈٹ:",
     credits: "تصویری کریڈٹ",
     problemP:
-      "شہد کی مکھیوں کی کمی پولینیشن اور غذائی تحفظ کو خطرے میں ڈالتی ہے (خلاصہ؛ §1.1)۔ رپورٹ کا موقف ہے کہ دستی معائنہ کالونیوں کو پریشان کرتا ہے، سست ہے، بیماری کو دیر سے پہچانتا ہے، اور بہت سے چھتوں تک بڑھانا مشکل ہے (§1.3)۔ معائنہ کرنے والوں کا تجربہ بھی مختلف ہوتا ہے، اس لیے نتائج مختلف ہوتے ہیں۔",
+      "شہد کی مکھیوں کی کمی پولینیشن اور غذائی تحفظ کو خطرے میں ڈالتی ہے۔ رپورٹ کا موقف ہے کہ دستی معائنہ کالونیوں کو پریشان کرتا ہے، سست ہے، بیماری کو دیر سے پہچانتا ہے، اور بہت سے چھتوں تک بڑھانا مشکل ہے۔ معائنہ کرنے والوں کا تجربہ بھی مختلف ہوتا ہے، اس لیے نتائج مختلف ہوتے ہیں۔",
     objectivesH: "مقاصد",
-    objectivesP: "رپورٹ مقاصد بیان کرتی ہے، حاصل شدہ نتائج نہیں (§1.4):",
+    objectivesP: "رپورٹ مقاصد بیان کرتی ہے، حاصل شدہ نتائج نہیں:",
     objectives: [
       "مکھیوں کی صحت اور آبادی کی غیر مداخلتی، تصویر پر مبنی نگرانی۔",
       "تصاویر سے وروا مائٹ کے حملے، پروں کی خرابی کے وائرس (DWV)، اور چاک بروڈ کی ممکنہ علامات کی نشاندہی۔",
@@ -312,7 +372,7 @@ const copy = {
       "تیز، کم لاگت جانچیں جو مکھی پالنے والا فیلڈ میں چلا سکے۔",
     ],
     targetsBefore:
-      "رپورٹ میں شناخت کے معیار، گنتی کی غلطی، جھوٹے الارم، دستیابی، اور روزانہ حجم کے عددی اہداف بھی درج ہیں (§1.4، جدول 1.1)۔ وہ اہداف اس سائٹ پر اعداد کے طور پر شائع نہیں کیے جاتے، کیونکہ اہداف نتائج نہیں ہوتے۔ رپورٹ شدہ نتائج ذرائع کے ساتھ",
+      "رپورٹ میں شناخت کے معیار، گنتی کی غلطی، جھوٹے الارم، دستیابی، اور روزانہ حجم کے عددی اہداف بھی درج ہیں۔ وہ اہداف اس سائٹ پر اعداد کے طور پر شائع نہیں کیے جاتے، کیونکہ اہداف نتائج نہیں ہوتے۔ رپورٹ شدہ نتائج ذرائع کے ساتھ",
     targetsMid: "کے صفحے پر شائع ہیں، اور خود ڈیمو ماڈلز کی پیمائش نہیں ہوئی۔ دیکھیں",
     modelsDataLink: "ماڈلز اور ڈیٹا",
     sources: "ذرائع",
@@ -336,22 +396,22 @@ const copy = {
     lossP2:
       "پاکستان کے لیے کسی مستند ماخذ سے کالونی نقصان کی شرح نہیں ملی، اور ان ذرائع میں کوئی عالمی کالونی نقصان کی شرح موجود نہیں۔ کوئی نہیں دکھائی جاتی۔",
     methodH: "طریقہ",
-    methodP: "رپورٹ تین حصوں پر مشتمل فریم ورک بیان کرتی ہے (§4.1):",
+    methodP: "رپورٹ تین حصوں پر مشتمل فریم ورک بیان کرتی ہے:",
     methodSteps: [
       ["بنیادی درجہ بندی", "کیا تصویر مکھی یا چھتے کی تصویر ہے؟"],
       ["صحت کا جائزہ", "تین بیماریوں میں سے کون سی، اگر کوئی، نظر آ رہی ہے؟"],
       ["آبادی کا تجزیہ", "تصویر میں کتنی مکھیاں ہیں؟"],
     ],
     prepBefore:
-      "رپورٹ میں تصویر کی تیاری میں معیار کی جانچ، بہتری، اور مقررہ ان پٹ سائز پر معیاری بنانا شامل ہے (§4.3)۔ رپورٹ میں ان پٹ رہنمائی عام تصویری فارمیٹس، کم از کم سائز، اور قریب سے قدرتی دن کی روشنی میں تصویر لینے کا احاطہ کرتی ہے (جدول 4.1)۔ ڈیمو کی اپنی پری پروسیسنگ کام کرنے والے انفرنس کوڈ کی پیروی کرتی ہے، رپورٹ کی تربیتی تفصیل کی نہیں؛ دونوں مختلف ہیں، اور پیریٹی جانچ وہ جانچ ہے جو ڈیمو کے رویے کو طے کرتی ہے۔ دیکھیں",
+      "رپورٹ میں تصویر کی تیاری میں معیار کی جانچ، بہتری، اور مقررہ ان پٹ سائز پر معیاری بنانا شامل ہے۔ رپورٹ میں ان پٹ رہنمائی عام تصویری فارمیٹس، کم از کم سائز، اور قریب سے قدرتی دن کی روشنی میں تصویر لینے کا احاطہ کرتی ہے۔ ڈیمو کی اپنی پری پروسیسنگ کام کرنے والے انفرنس کوڈ کی پیروی کرتی ہے، رپورٹ کی تربیتی تفصیل کی نہیں؛ دونوں مختلف ہیں، اور پیریٹی جانچ وہ جانچ ہے جو ڈیمو کے رویے کو طے کرتی ہے۔ دیکھیں",
     pipelineBefore:
-      "رپورٹ کی پائپ لائن شناخت، بیماری کی جانچ، اور گنتی کو متوازی راستوں کے طور پر چلاتی ہے اور نتائج کو ملاتی ہے (§4.7)۔ ویب سائٹ ڈیٹیکٹر اس بہاؤ کی نقل نہیں کرتا: یہ انفرنس کوڈ سے سخت دو مرحلوں کا گیٹ استعمال کرتا ہے، جہاں مرحلہ 2 صرف مرحلہ 1 پاس ہونے کے بعد چلتا ہے۔ دیکھیں",
+      "رپورٹ کی پائپ لائن شناخت، بیماری کی جانچ، اور گنتی کو متوازی راستوں کے طور پر چلاتی ہے اور نتائج کو ملاتی ہے۔ ویب سائٹ ڈیٹیکٹر اس بہاؤ کی نقل نہیں کرتا: یہ انفرنس کوڈ سے سخت دو مرحلوں کا گیٹ استعمال کرتا ہے، جہاں مرحلہ 2 صرف مرحلہ 1 پاس ہونے کے بعد چلتا ہے۔ دیکھیں",
     detectorLink: "ڈیٹیکٹر",
     prototypeH: "رپورٹ میں بیان کردہ پروٹوٹائپ",
     prototypeP:
-      "رپورٹ کلاؤڈ طرز کے ڈیزائن (باب 7) اور بغیر کلاؤڈ سروسز کے لوکل ہوسٹ پروٹوٹائپ (باب 11) دونوں بیان کرتی ہے۔ یہ ویب سائٹ ایک نئی اسٹیٹک تعمیر ہے اور ان میں سے کوئی نہیں۔ یہ صرف رپورٹ کے حقائق اور فراہم کردہ دو ماڈلز کو دوبارہ استعمال کرتی ہے۔ موبائل ایپ رپورٹ کے مستقبل کے کام (باب 13) میں منصوبہ بند کے طور پر بیان کی گئی ہے؛ یہاں کوئی ایپ لنک یا پیش نہیں کی جاتی۔",
+      "رپورٹ کلاؤڈ طرز کے ڈیزائن اور بغیر کلاؤڈ سروسز کے لوکل ہوسٹ پروٹوٹائپ دونوں بیان کرتی ہے۔ یہ ویب سائٹ ایک نئی اسٹیٹک تعمیر ہے اور ان میں سے کوئی نہیں۔ یہ صرف رپورٹ کے حقائق اور فراہم کردہ دو ماڈلز کو دوبارہ استعمال کرتی ہے۔ موبائل ایپ رپورٹ کے مستقبل کے کام میں منصوبہ بند کے طور پر بیان کی گئی ہے؛ یہاں کوئی ایپ لنک یا پیش نہیں کی جاتی۔",
     dataP1Before:
-      "رپورٹ تین ڈیٹا ذرائع بیان کرتی ہے (§9.1): عوامی ڈیٹا سیٹس، ویب سے جمع کردہ مواد، اور چھتوں کی جگہوں سے فیلڈ تصاویر اور ویڈیوز۔ کوئی ڈیٹا سیٹ نام، لنکس، یا لائسنس نہیں دیے گئے، اور کسی چھتوں کی جگہ کا نام نہیں لیا گیا۔ ڈیٹا سیٹ کے سائز ابواب 4 اور 11 میں فی ماڈل بیان کیے گئے ہیں اور ایک کل میں نہیں ملتے؛ وہ فی ماڈل",
+      "رپورٹ تین ڈیٹا ذرائع بیان کرتی ہے: عوامی ڈیٹا سیٹس، ویب سے جمع کردہ مواد، اور چھتوں کی جگہوں سے فیلڈ تصاویر اور ویڈیوز۔ کوئی ڈیٹا سیٹ نام، لنکس، یا لائسنس نہیں دیے گئے، اور کسی چھتوں کی جگہ کا نام نہیں لیا گیا۔ ڈیٹا سیٹ کے سائز رپورٹ میں فی ماڈل بیان کیے گئے ہیں اور ایک کل میں نہیں ملتے؛ وہ فی ماڈل",
     dataP1After:
       "کے صفحے پر سیکشن حوالوں کے ساتھ بیان کیے گئے ہیں، اور فراہم کردہ دو ماڈل فائلوں کے لیے تصدیق شدہ تربیتی ڈیٹا کے طور پر پیش نہیں کیے جاتے۔",
     dataP2Before:
@@ -360,22 +420,22 @@ const copy = {
     modelsP: "انہیں الگ رکھیں۔ رپورٹ ڈیمو میں موجود سے زیادہ بیان کرتی ہے:",
     modelHeads: ["ماڈل / طریقہ", "رپورٹ میں کردار", "ویب سائٹ ڈیمو میں؟"],
     modelRows: [
-      ["MobileNet (بائنری)", "مکھی بمقابلہ غیر مکھی درجہ بندی (§4.4)۔", "ہاں — فراہم کردہ دو ماڈلز کا مرحلہ 1۔"],
-      ["MobileNet (چار کلاسز)", "صحت کی درجہ بندی: صحت مند، وروا، پروں کی خرابی کی بیماری، چاک بروڈ (§4.5)۔", "ہاں — فراہم کردہ دو ماڈلز کا مرحلہ 2۔ لیبلز جیسے لیبل فائلوں میں ہیں۔"],
-      ["YOLO پر مبنی مکھیوں کی گنتی (تحقیق)", "چھتے کی تصاویر سے آبادی کی گنتی (§4.6)۔", "نہیں۔ کوئی گنتی ماڈل فراہم نہیں کیا گیا۔ صرف منصوبہ بند کام؛ روڈ میپ دیکھیں۔"],
-      ["ResNet", "ادبی جائزہ اور ایک بیس لائن موازنہ قطار (جدول 5.4)۔", "نہیں۔ صرف بیس لائن اور ادب۔"],
+      ["MobileNet (بائنری)", "مکھی بمقابلہ غیر مکھی درجہ بندی۔", "ہاں — فراہم کردہ دو ماڈلز کا مرحلہ 1۔"],
+      ["MobileNet (چار کلاسز)", "صحت کی درجہ بندی: صحت مند، وروا، پروں کی خرابی کی بیماری، چاک بروڈ۔", "ہاں — فراہم کردہ دو ماڈلز کا مرحلہ 2۔ لیبلز جیسے لیبل فائلوں میں ہیں۔"],
+      ["YOLO پر مبنی مکھیوں کی گنتی (تحقیق)", "چھتے کی تصاویر سے آبادی کی گنتی۔", "نہیں۔ کوئی گنتی ماڈل فراہم نہیں کیا گیا۔ صرف منصوبہ بند کام؛ روڈ میپ دیکھیں۔"],
+      ["ResNet", "ادبی جائزہ اور ایک بیس لائن موازنہ قطار۔", "نہیں۔ صرف بیس لائن اور ادب۔"],
       ["CNN (عمومی)", "بنیادی طور پر ادبی جائزہ؛ رویے کی نگرانی کے ایک راستے کا ذکر ہے۔", "نہیں۔ صرف ادب۔"],
     ],
     modelsNote:
       "اس سائٹ پر کہیں بھی گنتی ماڈل کا ورژن نمبر نہیں دکھایا جاتا، پراجیکٹ لیڈ کے فیصلے کے مطابق۔ گنتی کے کام کو صرف YOLO پر مبنی مکھیوں کی گنتی (تحقیق) کے طور پر بیان کیا جاتا ہے۔",
     limitsH: "حدود، رپورٹ کے اپنے الفاظ میں",
     limits: [
-      "صرف بصری جانچ بغیر ظاہری علامت کے ابتدائی یا اندرونی بیماری سے محروم رہتی ہے (§6.3.1)۔",
-      "جانچ بنیادی طور پر لیبارٹری اور کنٹرول شدہ ماحول میں رہی۔ مکمل موسموں میں کام کرنے والی چھتوں کی جگہوں میں کارکردگی بڑی حد تک غیر آزمودہ رہی (§6.3.3، §6.5.1)۔",
-      "رپورٹ کا حتمی جانچ فیصلہ پروٹوٹائپ ہے: مظاہرے اور ان مکھی پالنے والوں کے ساتھ محدود آزمائشوں کے لیے موزوں جو اس کی پروٹوٹائپ نوعیت کو سمجھتے ہیں (§11.10.3)۔",
+      "صرف بصری جانچ بغیر ظاہری علامت کے ابتدائی یا اندرونی بیماری سے محروم رہتی ہے۔",
+      "جانچ بنیادی طور پر لیبارٹری اور کنٹرول شدہ ماحول میں رہی۔ مکمل موسموں میں کام کرنے والی چھتوں کی جگہوں میں کارکردگی بڑی حد تک غیر آزمودہ رہی۔",
+      "رپورٹ کا حتمی جانچ فیصلہ پروٹوٹائپ ہے: مظاہرے اور ان مکھی پالنے والوں کے ساتھ محدود آزمائشوں کے لیے موزوں جو اس کی پروٹوٹائپ نوعیت کو سمجھتے ہیں۔",
     ],
     limitLastBefore:
-      "رپورٹ میں چھوٹی ماہر جانچوں نے مخلوط اتفاق دیا، باریک اور ابتدائی مرحلے کے معاملات پر سب سے کمزور (§11.8)۔ رپورٹ شدہ اعداد ذرائع کے ساتھ",
+      "رپورٹ میں چھوٹی ماہر جانچوں نے مخلوط اتفاق دیا، باریک اور ابتدائی مرحلے کے معاملات پر سب سے کمزور۔ رپورٹ شدہ اعداد ذرائع کے ساتھ",
     limitLastAfter: "کے صفحے پر شائع ہیں۔",
     abstractH: "خلاصہ",
     abstractP:
@@ -392,10 +452,10 @@ const copy = {
     },
     trainingH: "تربیت کا خلاصہ",
     trainingP:
-      "رپورٹ MobileNet طرز کے درجہ بند بیان کرتی ہے جو عوامی ڈیٹا سیٹس، ویب سے جمع کردہ مواد اور فیلڈ تصاویر پر تربیت یافتہ ہیں، اضافے اور تربیت/جانچ تقسیم کے ساتھ (§4.3–§4.5، باب 9)۔ فی ماڈل ڈیٹا سیٹ کے سائز، اور وہ فراہم کردہ فائلوں کے تربیتی ڈیٹا کے طور پر تصدیق شدہ کیوں نہیں،",
+      "رپورٹ MobileNet طرز کے درجہ بند بیان کرتی ہے جو عوامی ڈیٹا سیٹس، ویب سے جمع کردہ مواد اور فیلڈ تصاویر پر تربیت یافتہ ہیں، اضافے اور تربیت/جانچ تقسیم کے ساتھ۔ فی ماڈل ڈیٹا سیٹ کے سائز، اور وہ فراہم کردہ فائلوں کے تربیتی ڈیٹا کے طور پر تصدیق شدہ کیوں نہیں،",
     futureH: "مستقبل کا کام",
     futureP:
-      "رپورٹ کے مستقبل کے کام (باب 13) میں موبائل ایپ، آف لائن استعمال، اور وسیع تر نگرانی شامل ہے۔ اس سائٹ پر منصوبہ بند کام",
+      "رپورٹ کے مستقبل کے کام میں موبائل ایپ، آف لائن استعمال، اور وسیع تر نگرانی شامل ہے۔ اس سائٹ پر منصوبہ بند کام",
     roadmapLink: "روڈ میپ",
     futureAfter: "کے صفحے پر درج ہے۔ وہاں کچھ بھی موجودہ خصوصیت کے طور پر پیش نہیں کیا جاتا۔",
     ackH: "تشکر",
@@ -437,13 +497,15 @@ const tabIds = ["problem", "approach", "data", "models", "limits"];
     >
       <div class="tab-panel" data-tab-panel="problem" role="tabpanel" id="project-tabs-panel-problem">
         <h2>{t.tabs[0]}</h2>
-          <figure>
-            <img src={href("/images/stock/beehive_apiary.jpg")} alt={t.imgAlt} width="960" height="640" loading="lazy" />
-            <figcaption>
-              {t.figCaption}
-              <a href={lh("/credits")}>{t.credits}</a>.
-            </figcaption>
-          </figure>
+        <p>{t.problemSummary}</p>
+        <figure>
+          <img src={href("/images/stock/beehive_apiary.jpg")} alt={t.imgAlt} width="960" height="640" loading="lazy" />
+          <figcaption>
+            {t.figCaption}
+            <a href={lh("/credits")}>{t.credits}</a>.
+          </figcaption>
+        </figure>
+        <Accordion title={t.moreDetails}>
           <p>{t.problemP}</p>
 
           <h3>{t.objectivesH}</h3>
@@ -457,33 +519,40 @@ const tabIds = ["problem", "approach", "data", "models", "limits"];
             <a href={lh("/models-data")}>{t.modelsDataLink}</a>.
           </p>
 
-        <Accordion title={t.sources}>
-              <h3>{t.whyH}</h3>
-              <p>{t.whyP}</p>
-              <div class="table-wrap" tabindex="0">
-                <table>
-                  <thead>
-                    <tr>{t.statHeads.map((head) => <th>{head}</th>)}</tr>
-                  </thead>
-                  <tbody>
-                    {t.stats.map((row, i) => (
-                      <tr>
-                        <td>{row[0]}</td>
-                        <td>{row[1]}</td>
-                        <td><a href={statUrls[i]} rel="noopener">{row[2]}</a></td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <p>{t.lossP1}</p>
-              <p>{t.lossP2}</p>
+          <Accordion title={t.sources}>
+            <p>{t.sourcesSummary}</p>
+            <h3>{t.whyH}</h3>
+            <p>{t.whyP}</p>
+            <div class="table-wrap" tabindex="0">
+              <table>
+                <thead>
+                  <tr>{t.statHeads.map((head) => <th>{head}</th>)}</tr>
+                </thead>
+                <tbody>
+                  {t.stats.map((row, i) => (
+                    <tr>
+                      <td>{row[0]}</td>
+                      <td>{row[1]}</td>
+                      <td><a href={statUrls[i]} rel="noopener">{row[2]}</a></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p>{t.lossP1}</p>
+            <p>{t.lossP2}</p>
+          </Accordion>
 
+          <Accordion title={t.reportRefsLabel}>
+            <p><bdi>{t.problemRefs}</bdi></p>
+          </Accordion>
         </Accordion>
       </div>
       <div class="tab-panel" data-tab-panel="approach" role="tabpanel" id="project-tabs-panel-approach">
         <h2>{t.tabs[1]}</h2>
-          <h3 id="how-it-works">{t.methodH}</h3>
+        <p id="how-it-works">{t.approachSummary}</p>
+        <Accordion title={t.moreDetails}>
+          <h3>{t.methodH}</h3>
           <p>{t.methodP}</p>
           <ol>
             {t.methodSteps.map((step) => (
@@ -503,9 +572,15 @@ const tabIds = ["problem", "approach", "data", "models", "limits"];
           <h3>{t.prototypeH}</h3>
           <p>{t.prototypeP}</p>
 
+          <Accordion title={t.reportRefsLabel}>
+            <p><bdi>{t.approachRefs}</bdi></p>
+          </Accordion>
+        </Accordion>
       </div>
       <div class="tab-panel" data-tab-panel="data" role="tabpanel" id="project-tabs-panel-data">
         <h2>{t.tabs[2]}</h2>
+        <p>{t.dataSummary}</p>
+        <Accordion title={t.moreDetails}>
           <p>
             {t.dataP1Before}
             <a href={lh("/models-data")}>{t.modelsDataLink}</a> {t.dataP1After}
@@ -515,9 +590,15 @@ const tabIds = ["problem", "approach", "data", "models", "limits"];
             <a href={lh("/models-data")}>{t.modelsDataLink}</a>.
           </p>
 
+          <Accordion title={t.reportRefsLabel}>
+            <p><bdi>{t.dataRefs}</bdi></p>
+          </Accordion>
+        </Accordion>
       </div>
       <div class="tab-panel" data-tab-panel="models" role="tabpanel" id="project-tabs-panel-models">
         <h2>{t.tabs[3]}</h2>
+        <p>{t.modelsSummary}</p>
+        <Accordion title={t.moreDetails}>
           <h3>{t.modelsH}</h3>
           <p>{t.modelsP}</p>
           <div class="table-wrap" tabindex="0">
@@ -543,9 +624,15 @@ const tabIds = ["problem", "approach", "data", "models", "limits"];
             <a href={lh("/models-data")}>{t.modelsDataLink}</a>.
           </p>
 
+          <Accordion title={t.reportRefsLabel}>
+            <p><bdi>{t.modelsRefs}</bdi></p>
+          </Accordion>
+        </Accordion>
       </div>
       <div class="tab-panel" data-tab-panel="limits" role="tabpanel" id="project-tabs-panel-limits">
-          <h2>{t.limitsH}</h2>
+        <h2>{t.limitsH}</h2>
+        <p>{t.limitsSummary}</p>
+        <Accordion title={t.moreDetails}>
           <ul>
             {t.limits.map((item) => <li>{item}</li>)}
             <li>
@@ -556,6 +643,10 @@ const tabIds = ["problem", "approach", "data", "models", "limits"];
 
           <PlaceholderBox text={t.placeholder} />
 
+          <Accordion title={t.reportRefsLabel}>
+            <p><bdi>{t.limitsRefs}</bdi></p>
+          </Accordion>
+        </Accordion>
       </div>
     </Tabs>
     <h2>{t.futureH}</h2>
@@ -563,17 +654,20 @@ const tabIds = ["problem", "approach", "data", "models", "limits"];
       {t.futureP}
       <a href={lh("/roadmap")}>{t.roadmapLink}</a> {t.futureAfter}
     </p>
+    <Accordion title={t.reportRefsLabel}>
+      <p><bdi>{t.futureRefs}</bdi></p>
+    </Accordion>
     <h2>{t.ackH}</h2>
     <p>{t.ackP}</p>
     <Accordion title={t.allSources}>
-          <ul>
-            <li>{t.srcReport}</li>
-            <li><a href={lh("/research")}>{t.srcResearchLink}</a> {t.srcAnd} <a href={lh("/models-data")}>{t.srcModelCard}</a>.</li>
-            <li><a href={lh("/references")}>{t.referencesLink}</a>.</li>
-            <li>{t.srcIpbes} <a href="https://files.ipbes.net/ipbes-web-prod-public-files/spm_deliverable_3a_pollination_20170222.pdf" rel="noopener">PDF</a>. {t.accessed}</li>
-            <li>{t.srcGray} <a href="https://doi.org/10.1080/00218839.2019.1615661" rel="noopener">doi:10.1080/00218839.2019.1615661</a>. {t.accessed}</li>
-            <li>{t.srcBrod} <a href="https://strathprints.strath.ac.uk/64589/1/Brodschneider_etal_JAR_2018_Multi_country_loss_rates_of_honey_bee_colonies_during_winter.pdf" rel="noopener">PDF</a>. {t.accessed}</li>
-            <li>{t.srcGiac} <a href="https://apiaryinspectors.org/US-beekeeping-survey-24-25/" rel="noopener">Apiary Inspectors of America</a>. {t.accessed}</li>
-          </ul>
+      <ul>
+        <li>{t.srcReport}</li>
+        <li><a href={lh("/research")}>{t.srcResearchLink}</a> {t.srcAnd} <a href={lh("/models-data")}>{t.srcModelCard}</a>.</li>
+        <li><a href={lh("/references")}>{t.referencesLink}</a>.</li>
+        <li>{t.srcIpbes} <a href="https://files.ipbes.net/ipbes-web-prod-public-files/spm_deliverable_3a_pollination_20170222.pdf" rel="noopener">PDF</a>. {t.accessed}</li>
+        <li>{t.srcGray} <a href="https://doi.org/10.1080/00218839.2019.1615661" rel="noopener">doi:10.1080/00218839.2019.1615661</a>. {t.accessed}</li>
+        <li>{t.srcBrod} <a href="https://strathprints.strath.ac.uk/64589/1/Brodschneider_etal_JAR_2018_Multi_country_loss_rates_of_honey_bee_colonies_during_winter.pdf" rel="noopener">PDF</a>. {t.accessed}</li>
+        <li>{t.srcGiac} <a href="https://apiaryinspectors.org/US-beekeeping-survey-24-25/" rel="noopener">Apiary Inspectors of America</a>. {t.accessed}</li>
+      </ul>
     </Accordion>
   </div>
