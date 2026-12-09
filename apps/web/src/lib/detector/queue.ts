@@ -229,6 +229,10 @@ export class QueueController {
     this.clearAll();
   }
 
+  hasBlob(id: string): boolean {
+    return this.blobs.has(id);
+  }
+
   // Selection -----------------------------------------------------------
 
   setSelected(id: string, selected: boolean): void {
@@ -266,6 +270,7 @@ export class QueueController {
       if (item.status === "duplicate" || item.status === "pending" || item.status === "processing") {
         return false;
       }
+      if (!this.blobs.has(item.id)) return false;
       switch (scope) {
         case "new":
           return item.status === "new";
@@ -357,6 +362,7 @@ export class QueueController {
     if (!item || item.status === "duplicate" || item.status === "pending" || item.status === "processing") {
       return false;
     }
+    if (!this.blobs.has(id)) return false;
     const outcome = this.enqueue([id], classify);
     if (typeof outcome === "number") return outcome > 0;
     return outcome.then(() => true);
@@ -365,7 +371,10 @@ export class QueueController {
   /** Restart: re-analyse completed and retry failed items. */
   restart(classify?: Classifier): Promise<"finished" | "stopped"> | number {
     const ids = this.items
-      .filter((item) => item.status === "completed" || item.status === "failed")
+      .filter(
+        (item) =>
+          (item.status === "completed" || item.status === "failed") && this.blobs.has(item.id),
+      )
       .map((item) => item.id);
     return this.enqueue(ids, classify);
   }

@@ -23,6 +23,8 @@ import {
   classesAboveThreshold,
   closestClass,
   normalizeThreshold,
+  otherPossibilities as otherClasses,
+  sortedProbabilities,
   strengthFor,
 } from "./threshold.ts";
 import { clearRuns, deleteRun, listRuns, saveRun } from "./history";
@@ -146,6 +148,7 @@ export function initDetector(urls: DetectorUrls): void {
   const queue = new QueueController(lang);
   let statusFilter: string = "all";
   let viewingRun: HistoryRun | null = null;
+  let tooltipOutsideWired = false;
 
   const $ = <T extends HTMLElement>(id: string): T | null =>
     document.getElementById(id) as T | null;
@@ -274,17 +277,6 @@ export function initDetector(urls: DetectorUrls): void {
     }
   }
 
-  /** Raw label (with leading index) behind a stored display label. */
-  function rawLabelFor(
-    probabilities: Array<{ rawLabel: string; label: string }> | null,
-    displayLabel: string,
-  ): string {
-    return (
-      probabilities?.find((entry) => entry.label === displayLabel)?.rawLabel ??
-      displayLabel
-    );
-  }
-
   function renderQueue(): void {
     if (!queueList) return;
     if (queueEmpty) {
@@ -303,13 +295,14 @@ export function initDetector(urls: DetectorUrls): void {
       .map((item) => {
         const justAdded = item.batch === queue.latestBatch && item.status === "new";
         const canAnalyse =
-          item.status === "new" || item.status === "failed" || item.status === "completed";
-        return `
+          (item.status === "new" || item.status === "failed" || item.status === "completed") &&
+          queue.hasBlob(item.id);
+        const card = `
         <li class="queue-item queue-card${justAdded ? " queue-just-added" : ""}" data-id="${escapeHtml(item.id)}">
           ${item.thumbnail ? `<img src="${item.thumbnail}" alt="" class="queue-thumb" />` : `<span class="queue-thumb queue-thumb-empty" aria-hidden="true"></span>`}
           <label class="queue-select">
             <input type="checkbox" data-select="${escapeHtml(item.id)}" ${item.selected ? "checked" : ""} aria-label="${escapeHtml(s.selectImageAria(item.fileName))}" />
-            <span class="queue-name">${escapeHtml(item.fileName)}</span>
+            <span class="queue-name" title="${escapeHtml(item.fileName)}">${escapeHtml(item.fileName)}</span>
           </label>
           <span class="muted small">${formatBytes(item.fileSize)}</span>
           <span class="chip chip-${item.status}">${escapeHtml(queueStatusLabel(item.status))}</span>
@@ -326,6 +319,7 @@ export function initDetector(urls: DetectorUrls): void {
             </details>
           </span>
         </li>`;
+        return card;
       })
       .join("");
     queueList.querySelectorAll<HTMLInputElement>("[data-select]").forEach((checkbox) => {
@@ -353,22 +347,37 @@ export function initDetector(urls: DetectorUrls): void {
     });
   }
 
-  function probabilityBars(
-    probabilities: Array<{ rawLabel: string; label: string; probability: number }>,
-    topLabel: string,
+  function scoreRow(label: string, probability: number, badge: string): string {
+    return `<li class="score-row" data-score-row>
+      <span class="score-row-main">
+        <span class="score-label">${escapeHtml(label)}</span>
+        <span class="score-meta"><span class="score-value">${percent(probability)}</span>${badge ? `<span class="chip chip-strength">${escapeHtml(badge)}</span>` : ""}</span>
+      </span>
+      <span class="conf-bar conf-bar-row" aria-hidden="true"><span style="width:${Math.round(probability * 100)}%"></span></span>
+    </li>`;
+  }
+
+  /** Details table: localised class once, raw model label in its own
+      column (the only place outside exports it appears), score sorted
+      highest first. */
+  function probabilityTable(
+    probabilities: Array<{ rawLabel: string; label: string; probability: number }> | null,
     stage: 1 | 2,
   ): string {
-    return `<ul class="prob-list">${probabilities
+    const rows = sortedProbabilities(probabilities)
       .map(
-        (entry) => `
-        <li class="${entry.label === topLabel ? "prob-top" : ""}">
-          <span>${escapeHtml(localizeStageLabel(stage, entry.label, lang))}<br /><small class="muted" dir="ltr">${escapeHtml(entry.rawLabel)}</small></span>
-          <span class="conf-bar"><span style="width:${Math.round(entry.probability * 100)}%"></span></span>
-          <span>${percent(entry.probability)}</span>
-        </li>`,
+        (entry) => `<tr>
+          <td class="details-class">${escapeHtml(localizeStageLabel(stage, entry.label, lang))}</td>
+          <td class="details-model-label"><small dir="ltr">${escapeHtml(entry.rawLabel)}</small></td>
+          <td class="details-score"><span class="score-value">${percent(entry.probability)}</span><span class="conf-bar conf-bar-row" aria-hidden="true"><span style="width:${Math.round(entry.probability * 100)}%"></span></span></td>
+        </tr>`,
       )
-      .join("")}</ul>`;
+      .join("");
+    return `<div class="table-wrap" tabindex="0"><table class="details-table">
+      <thead><tr><th scope="col">${escapeHtml(s.classWord)}</th><th scope="col">${escapeHtml(s.modelLabelWord)}</th><th scope="col">${escapeHtml(s.scoreWord)}</th></tr></thead>
+      <tbody>${rows}</tbody></table></div>`;
   }
+
 
   function renderResults(): void {
     if (!resultsGrid) return;
@@ -391,15 +400,14 @@ export function initDetector(urls: DetectorUrls): void {
           (item.stage2Confidence !== null && item.stage2Confidence < settings.lowConfidenceThreshold);
         const status = !item.valid ? s.chipInvalid : healthy ? s.chipHealthy : s.chipDiseased;
         const statusClass = !item.valid ? "chip-invalid" : healthy ? "chip-healthy" : "chip-diseased";
+        const topLabel = item.valid && item.stage2
+          ? localizeStageLabel(2, item.stage2, lang)
+          : localizeStageLabel(1, item.stage1, lang);
         const verdict = !item.valid
-          ? s.verdictInvalid
+          ? `${topLabel}. ${s.verdictInvalid}`
           : healthy
-            ? s.verdictHealthy
-            : s.verdictDiseased(
-                item.stage2
-                  ? localizeStageLabel(2, item.stage2, lang)
-                  : s.diseaseFallback,
-              );
+            ? `${topLabel}. ${s.verdictHealthy}`
+            : s.verdictDiseased(item.stage2 ? topLabel : s.diseaseFallback);
         const mainConfidence = item.valid && item.stage2Confidence !== null ? item.stage2Confidence : item.stage1Confidence;
         const threshold = settings.classThreshold;
         const above = item.valid ? classesAboveThreshold(item.stage2Probabilities, threshold) : [];
@@ -412,64 +420,62 @@ export function initDetector(urls: DetectorUrls): void {
               ? s.strengthPossible
               : s.strengthWeak;
         };
+        const others = item.valid
+          ? otherClasses(item.stage2Probabilities, item.stage2, threshold)
+          : [];
         const otherPossibilities = !item.valid
           ? ""
-          : above.length > 0
+          : others.length > 0
             ? `<div class="other-possibilities">
                 <h4>${escapeHtml(s.otherPossibilities)}</h4>
-                <ul class="prob-list">${above
-                  .map(
-                    (entry) => `<li class="${entry.label === item.stage2 ? "prob-top" : ""}">
-                      <span>${escapeHtml(localizeStageLabel(2, entry.label, lang))}<br /><small class="muted raw-label" dir="ltr">${escapeHtml(entry.rawLabel)}</small></span>
-                      <span class="conf-bar"><span style="width:${Math.round(entry.probability * 100)}%"></span></span>
-                      <span>${percent(entry.probability)}</span>
-                      <span class="chip chip-strength">${escapeHtml(strengthLabel(entry.probability))}</span>
-                    </li>`,
+                <ul class="prob-list">${others
+                  .map((entry) =>
+                    scoreRow(
+                      localizeStageLabel(2, entry.label, lang),
+                      entry.probability,
+                      strengthLabel(entry.probability),
+                    ),
                   )
                   .join("")}</ul>
               </div>`
-            : closest
-              ? `<p class="small muted">${escapeHtml(
-                  s.noClassAbove(
-                    String(Math.round(threshold * 100)),
-                    localizeStageLabel(2, closest.label, lang),
-                    (closest.probability * 100).toFixed(1),
-                  ),
-                )}</p>`
-              : "";
+            : above.length > 0
+              ? `<p class="small muted">${escapeHtml(s.noOtherClassAbove(String(Math.round(threshold * 100))))}</p>`
+              : closest
+                ? `<p class="small muted">${escapeHtml(
+                    s.noClassAbove(
+                      String(Math.round(threshold * 100)),
+                      localizeStageLabel(2, closest.label, lang),
+                      (closest.probability * 100).toFixed(1),
+                    ),
+                  )}</p>`
+                : "";
         return `
-        <article class="card result-card">
+        <article class="card result-card" data-result-for="${index}">
           ${item.thumbnail ? `<img src="${item.thumbnail}" alt="" class="result-thumb" />` : ""}
           <p class="result-status"><span class="chip chip-status ${statusClass}">${status}</span></p>
-          <h3>${escapeHtml(item.file)}</h3>
+          <h3 class="result-file" title="${escapeHtml(item.file)}">${escapeHtml(item.file)}</h3>
           <p class="result-verdict">${escapeHtml(verdict)}</p>
           <p class="result-confidence">
+            <span class="score-meta"><strong class="score-value">${percent(mainConfidence)}</strong> <span class="muted small">${s.confidenceWord}</span>${item.valid ? `<span class="chip chip-strength">${escapeHtml(strengthLabel(mainConfidence))}</span>` : ""}</span>
             <span class="conf-bar conf-bar-main" role="img" aria-label="${escapeHtml(s.confidenceAria(percent(mainConfidence)))}"><span style="width:${Math.round(mainConfidence * 100)}%"></span></span>
-            <strong>${percent(mainConfidence)}</strong> <span class="muted small">${s.confidenceWord}</span>
           </p>
           ${lowConf ? `<p class="notice notice-warn small">${s.lowConfidenceWarning}</p>` : ""}
           ${otherPossibilities}
-          <p class="small muted prediction-note">${escapeHtml(s.predictionNotDiagnosis)}
-            <button type="button" class="tooltip-btn" aria-label="${escapeHtml(s.scoreTooltipLabel)}: ${escapeHtml(s.scoreTooltip)}" title="${escapeHtml(s.scoreTooltip)}">?</button>
-          </p>
+          <div class="prediction-note">
+            <p class="small muted">${escapeHtml(s.predictionNotDiagnosis)}</p>
+            <span class="tooltip-wrap">
+              <button type="button" class="tooltip-btn" aria-label="${escapeHtml(s.scoreTooltipLabel)}" aria-expanded="false" aria-describedby="score-tip-${index}"><span aria-hidden="true">i</span></button>
+              <span class="tooltip-pop" role="tooltip" id="score-tip-${index}" hidden>${escapeHtml(s.scoreTooltip)}</span>
+            </span>
+          </div>
           ${item.reanalysedAt ? `<p class="small muted">${escapeHtml(s.reanalysedAt(item.reanalysedAt))}</p>` : ""}
           <details class="result-details">
             <summary>${s.details}</summary>
             <p class="small muted">${escapeHtml(s.analysedAt(item.analysedAt))}</p>
-            <p><span class="chip chip-stage1">${s.stage1Word}: ${escapeHtml(localizeStageLabel(1, item.stage1, lang))}</span><br /><small class="muted" dir="ltr">${escapeHtml(rawLabelFor(item.stage1Probabilities, item.stage1))}</small>
-            <span class="conf-bar"><span style="width:${Math.round(item.stage1Confidence * 100)}%"></span></span>
-            ${percent(item.stage1Confidence)}</p>
-            ${
-              item.valid
-                ? `<p><span class="chip chip-stage2">${s.stage2Word}: ${escapeHtml(localizeStageLabel(2, item.stage2 ?? "", lang))}</span><br /><small class="muted" dir="ltr">${escapeHtml(rawLabelFor(item.stage2Probabilities, item.stage2 ?? ""))}</small>
-                   <span class="conf-bar"><span style="width:${Math.round((item.stage2Confidence ?? 0) * 100)}%"></span></span>
-                   ${percent(item.stage2Confidence ?? 0)}</p>`
-                : `<p><span class="chip chip-invalid">${s.invalidStage2Skipped}</span></p>`
-            }
             <h4>${s.allProbabilities}</h4>
             <h5>${s.stage1Word}</h5>
-            ${probabilityBars(item.stage1Probabilities, item.stage1, 1)}
-            ${item.stage2Probabilities && item.stage2 ? `<h5>${s.stage2Word}</h5>${probabilityBars(item.stage2Probabilities, item.stage2, 2)}` : ""}
+            ${probabilityTable(item.stage1Probabilities, 1)}
+            ${item.valid && item.stage2Probabilities ? `<h5>${s.stage2Word}</h5>${probabilityTable(item.stage2Probabilities, 2)}` : `<p><span class="chip chip-invalid">${s.invalidStage2Skipped}</span></p>`}
             <p class="small muted">${s.resultLimits}</p>
             <p>
               <button type="button" class="btn-small" data-download-json="${index}">${s.downloadResultJson}</button>
@@ -496,6 +502,37 @@ export function initDetector(urls: DetectorUrls): void {
         URL.revokeObjectURL(url);
       });
     });
+    resultsGrid.querySelectorAll<HTMLButtonElement>(".tooltip-btn").forEach((button) => {
+      const pop = button.parentElement?.querySelector<HTMLElement>(".tooltip-pop");
+      if (!pop) return;
+      const show = () => { pop.hidden = false; button.setAttribute("aria-expanded", "true"); };
+      const hide = () => { pop.hidden = true; button.setAttribute("aria-expanded", "false"); };
+      button.addEventListener("click", (event) => {
+        // Tap opens (hover/focus may already have opened it); Esc or an
+        // outside tap closes.
+        event.stopPropagation();
+        show();
+      });
+      button.addEventListener("mouseenter", show);
+      button.addEventListener("mouseleave", hide);
+      button.addEventListener("focus", show);
+      button.addEventListener("blur", hide);
+      button.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") { hide(); button.blur(); }
+      });
+    });
+    if (!tooltipOutsideWired) {
+      tooltipOutsideWired = true;
+      document.addEventListener("click", () => {
+        document.querySelectorAll<HTMLElement>(".tooltip-pop").forEach((pop) => { pop.hidden = true; });
+        document.querySelectorAll(".tooltip-btn").forEach((b) => b.setAttribute("aria-expanded", "false"));
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key !== "Escape") return;
+        document.querySelectorAll<HTMLElement>(".tooltip-pop").forEach((pop) => { pop.hidden = true; });
+        document.querySelectorAll(".tooltip-btn").forEach((b) => b.setAttribute("aria-expanded", "false"));
+      });
+    }
   }
 
   async function refreshCharts(): Promise<void> {
