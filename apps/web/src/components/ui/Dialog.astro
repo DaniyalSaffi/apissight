@@ -1,0 +1,8 @@
+---
+/** Native <dialog> wrapper. Open with document.getElementById(id).showModal(). */
+export interface Props { id: string; label: string; class?: string }
+const { id, label, class: cls = "" } = Astro.props;
+---
+<dialog class={`dialog ${cls}`.trim()} id={id} aria-label={label}>
+  <slot />
+</dialog>

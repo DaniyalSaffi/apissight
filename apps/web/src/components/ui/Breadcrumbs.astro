@@ -1,0 +1,17 @@
+---
+export interface Props {
+  label: string;
+  items: Array<{ label: string; href?: string }>;
+}
+const { label, items } = Astro.props;
+---
+<nav class="breadcrumbs" aria-label={label}>
+  <ol>
+    {items.map((item, i) => (
+      <li>
+        {item.href && i < items.length - 1 ? <a href={item.href}>{item.label}</a> : <span aria-current={i === items.length - 1 ? "page" : undefined}>{item.label}</span>}
+        {i < items.length - 1 && <span class="breadcrumb-sep" aria-hidden="true">/</span>}
+      </li>
+    ))}
+  </ol>
+</nav>

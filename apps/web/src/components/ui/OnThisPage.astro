@@ -1,0 +1,10 @@
+---
+export interface Props { label: string; items: Array<{ id: string; label: string }> }
+const { label, items } = Astro.props;
+---
+<nav class="on-this-page" aria-label={label}>
+  <p class="on-this-page-title">{label}</p>
+  <ul>
+    {items.map((item) => <li><a href={`#${item.id}`}>{item.label}</a></li>)}
+  </ul>
+</nav>
