@@ -106,5 +106,52 @@ export const de: Dictionary = {
   releaseBanner: "Frühe Version: Einige Abschnitte werden noch fertiggestellt.",
   translationNote:
     "Diese Übersetzung ist ein Entwurf und wurde noch nicht von einer Muttersprachlerin oder einem Muttersprachler geprüft.",
+  site: {
+    tagline: "Gesunde Bienenstöcke, schärfere Augen.",
+    description:
+      "KI-gestützte Erkennung von Honigbienenkrankheiten und Überwachung der Volksgesundheit, entstanden aus einem Abschlussprojekt der Namal University. Eine Fotoprüfung, die die Inspektion durch eine qualifizierte Fachperson unterstützt, aber niemals ersetzt.",
+    newsFeed: "Neuigkeiten",
+  },
+  disclaimerBox: {
+    label: "Wichtiger Hinweis",
+    decision: "Nur Entscheidungshilfe.",
+    confirm:
+      "Lassen Sie das Ergebnis von einer qualifizierten Imkerei-Inspektorin, einem Inspektor oder einem Labor bestätigen. Einige Bienenkrankheiten sind meldepflichtig.",
+    support:
+      "Dieses Werkzeug unterstützt die Inspektion durch eine qualifizierte Imkerei-Fachperson, ersetzt sie aber nicht.",
+  },
+  placeholder: { toBeAdded: "Noch zu ergänzen:" },
+  badges: {
+    evidence: "Nachweis ausstehend",
+    consent: "Einwilligung ausstehend",
+    approval: "SAWiE-Freigabe ausstehend",
+    review: "Prüfung durch Fachleute ausstehend",
+    planned: "Geplant",
+    pending: "Ausstehend",
+  },
+  meta: {
+    home: "KI-gestützte Erkennung von Honigbienenkrankheiten und Überwachung der Volksgesundheit, entstanden aus einem Abschlussprojekt der Namal University. Eine Fotoprüfung, die die Inspektion durch eine qualifizierte Fachperson unterstützt, aber niemals ersetzt.",
+    project: "Das Abschlussprojekt hinter dieser Website: Problem, Methode, Modelle, Daten und Grenzen, jeweils mit Bezug zum Projektbericht.",
+    detector: "Eine zweistufige Fotoprüfung auf Ihrem Gerät. Stufe 1 fragt, ob das Foto eine Honigbiene oder einen Bienenstock zeigt. Stufe 2 läuft nur, wenn Stufe 1 Ja sagt.",
+    journey: "Zeitachse von der Studienkohorte bis zu dieser Website. Daten stammen aus dem Bericht oder öffentlichen Quellen; vorläufige Daten sind als ca. markiert.",
+    partnership: "SAWiE Ecosystem, der Industriepartner, und die Namal University.",
+    fieldWork: "Workshops und Besuche bei HBRI und NARC, Islamabad, wie vom Team angegeben. Fotos folgen.",
+    research: "Zusammenfassung des Abschlussprojektberichts und Stand des Forschungspapiers. Kein Bericht-PDF und kein Papiertext werden hier veröffentlicht.",
+    awards: "Auszeichnungen wie vom Team angegeben, getrennt von veranstalterbestätigten Fakten dargestellt. Zertifikate folgen.",
+    team: "Projektteam, Betreuer und beide Co-Betreuer, mit Einwilligungsstand für jede Person.",
+    modelsData: "Modellkarte der beiden veröffentlichten konvertierten Modelle: Eingaben, Einstufungen, Vorverarbeitung, Daten, Grenzen und Paritätsstand. Die unabhängige Messung der Demo-Modelle steht aus.",
+    roadmap: "Überwachungsstufen und Website-Phasen. Nur die Fotoprüfung ist aktuelle Arbeit.",
+    learn: "Was die Detektor-Einstufungen bedeuten, in einfacher Sprache, mit allgemeinen Hinweisen von FAO und Universitäts-Beratungsquellen. Prüfung durch Fachleute ausstehend.",
+    news: "Neuigkeiten und Aktualisierungen zum ApisSight-Projekt.",
+    press: "Presse-Faktenblatt, Standardtext, Logo und Markenfarben. Keine Fotos oder Zitate bis zur Freigabe.",
+    faq: "Häufige Fragen zu Detektor, Genauigkeit, Datenschutz und Team.",
+    contact: "Kontaktieren Sie das ApisSight-Projektteam per E-Mail, LinkedIn oder WhatsApp.",
+    credits: "Quellen, Urheber und Lizenzen für jedes Foto auf dieser Website.",
+    privacy: "Entwurf der Datenschutzerklärung für diese Website. Die Prüfung durch das Team und, falls nötig, die Universität steht aus.",
+    terms: "Entwurf der Nutzungsbedingungen für diese Website. Die Prüfung durch das Team und, falls nötig, die Universität steht aus.",
+    imprint: "Impressum-Platzhalter. Betreiberdaten müssen vor dem Start ergänzt werden.",
+    search: "Durchsuchen Sie jede Seite der ApisSight-Website.",
+    notFound: "Die gesuchte Seite existiert nicht.",
+  },
   aiTranslationNote: "Mit KI-Unterstützung übersetzt; muttersprachliche Prüfung läuft.",
 };

@@ -103,6 +103,53 @@ export const en = {
   },
   releaseBanner: "Early release: some sections are still being completed.",
   translationNote: "",
+  site: {
+    tagline: "Healthy hives, sharper eyes.",
+    description:
+      "AI-assisted honeybee disease detection and colony-health monitoring, built from a final-year project at Namal University. A photo check that supports, but never replaces, inspection by a qualified apiary expert.",
+    newsFeed: "news",
+  },
+  disclaimerBox: {
+    label: "Important notice",
+    decision: "Decision support only.",
+    confirm:
+      "Confirm with a qualified apiary inspector or lab. Some bee diseases must be reported to authorities.",
+    support:
+      "This tool supports, but does not replace, inspection by a qualified apiary expert.",
+  },
+  placeholder: { toBeAdded: "To be added:" },
+  badges: {
+    evidence: "Evidence pending",
+    consent: "Consent pending",
+    approval: "Pending SAWiE approval",
+    review: "Pending expert review",
+    planned: "Planned",
+    pending: "Pending",
+  },
+  meta: {
+    home: "AI-assisted honeybee disease detection and colony-health monitoring, built from a final-year project at Namal University. A photo check that supports, but never replaces, inspection by a qualified apiary expert.",
+    project: "The final-year project behind this site: problem, method, models, data, and limits, tied to the project report.",
+    detector: "A two-stage photo check that runs on your device. Stage 1 asks whether the photo shows a honeybee or a beehive. Stage 2 runs only when Stage 1 says yes.",
+    journey: "Timeline from the degree cohort to this site. Dates come from the report or public sources; tentative dates are marked approx.",
+    partnership: "SAWiE Ecosystem, the industrial partner, and Namal University.",
+    fieldWork: "Workshops and site visits at HBRI and NARC, Islamabad, as stated by the team. Photos to be added.",
+    research: "Summary of the final-year project report and the status of the research paper. No report PDF and no paper text are published here.",
+    awards: "Awards as stated by the team, shown separately from organiser-confirmed event facts. Certificates to be added.",
+    team: "Project team, supervisor, and both co-supervisors, with consent status shown for each person.",
+    modelsData: "Model card for the two published converted models: inputs, labels, preprocessing, data, limits, and parity status. Independent measurement of the demo models is pending.",
+    roadmap: "Monitoring tiers and site phases. Only the photo check is current work.",
+    learn: "What the detector labels mean, in plain language, with general pointers from FAO and university extension sources. Pending expert review.",
+    news: "News and updates about the ApisSight project.",
+    press: "Press fact sheet, boilerplate, logo, and brand colours. No photos or quotes until approved.",
+    faq: "Frequently asked questions about the detector, accuracy, privacy, and the team.",
+    contact: "Contact the ApisSight project team by email, LinkedIn, or WhatsApp.",
+    credits: "Sources, authors, and licences for every photograph used on this site.",
+    privacy: "Draft privacy notice for this site. Review by the team and, where needed, the university is still pending.",
+    terms: "Draft terms for this site. Review by the team and, where needed, the university is still pending.",
+    imprint: "Imprint placeholders. Operator details must be supplied before launch.",
+    search: "Search every page of the ApisSight site.",
+    notFound: "The page you asked for does not exist.",
+  },
   aiTranslationNote: "",
 } as const;
 
