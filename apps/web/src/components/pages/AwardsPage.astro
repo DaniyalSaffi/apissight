@@ -1,12 +1,14 @@
 ---
 import PageHeader from "../PageHeader.astro";
 import StatusBadge from "../StatusBadge.astro";
+import Card from "../ui/Card.astro";
 import { awards } from "../../data/awards";
-import { localizePath } from "../../i18n/index";
 import type { LangCode } from "../../site.config";
 
+// DE/UR routes reuse this component; the lang prop is accepted for parity
+// with the other page components. Award copy is not localised yet.
 const { lang = "en" } = Astro.props as { lang?: LangCode };
-const lh = (path: string) => localizePath(path, lang);
+void lang;
 ---
   <PageHeader
     title="Awards"
@@ -15,22 +17,28 @@ const lh = (path: string) => localizePath(path, lang);
     <p><StatusBadge kind="pending" label="Certificate to be added" /></p>
   </PageHeader>
   <div class="container">
-    {awards.map((award) => (
-      <article class="card" style="margin-bottom:1.2rem;">
-        <h2 style="margin-top:0;">{award.event}</h2>
-        <p><strong>Organiser:</strong> {award.organiser}</p>
-        <p><strong>Date:</strong> {award.eventDate}</p>
-        <h3>What the organiser publishes</h3>
-        <p>{award.organiserFacts}</p>
-        <p>
-          <a href={award.organiserUrl} rel="noopener">Organiser page (external link)</a>
-        </p>
-        <h3>Team claim</h3>
-        <p>
-          {award.teamClaim} <StatusBadge kind="pending" label="Certificate to be added" />
-        </p>
-      </article>
-    ))}
+    <div class="award-list">
+      {awards.map((award) => (
+        <Card class="award-card">
+          <h2>{award.event}</h2>
+          <p class="award-meta"><strong>Organiser:</strong> {award.organiser}</p>
+          <p class="award-meta"><strong>Date:</strong> {award.eventDate}</p>
+          <div class="award-organiser">
+            <h3>What the organiser publishes</h3>
+            <p>{award.organiserFacts}</p>
+            <p>
+              <a href={award.organiserUrl} rel="noopener">Organiser page (external link)</a>
+            </p>
+          </div>
+          <div class="award-claim">
+            <h3>Team claim</h3>
+            <p>
+              {award.teamClaim} <StatusBadge kind="pending" label="Certificate to be added" />
+            </p>
+          </div>
+        </Card>
+      ))}
+    </div>
 
     <p class="muted small">
       Award claims above are statements by the project team. Certificates are to be added.

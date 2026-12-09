@@ -1,7 +1,9 @@
 ---
 import PageHeader from "../PageHeader.astro";
 import StatusBadge from "../StatusBadge.astro";
-import Disclaimer from "../Disclaimer.astro";
+import Accordion from "../ui/Accordion.astro";
+import Tabs from "../ui/Tabs.astro";
+import Dropdown from "../ui/Dropdown.astro";
 import { SITE, href, modelHref, type LangCode } from "../../site.config";
 import { localizePath } from "../../i18n/index";
 
@@ -12,10 +14,25 @@ const stage2ModelUrl = modelHref("/stage2/model.json");
 
 const { lang = "en" } = Astro.props as { lang?: LangCode };
 const lh = (path: string) => localizePath(path, lang);
+
+const icon = (paths: string) =>
+  `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+const icons = {
+  play: icon('<polygon points="6 3 20 12 6 21 6 3" fill="currentColor" stroke="none"/>'),
+  pause: icon('<rect x="5" y="4" width="4" height="16" rx="1"/><rect x="15" y="4" width="4" height="16" rx="1"/>'),
+  resume: icon('<polygon points="6 3 20 12 6 21 6 3"/><path d="M4 3v18"/>'),
+  stop: icon('<rect x="5" y="5" width="14" height="14" rx="2"/>'),
+  restart: icon('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>'),
+  clear: icon('<path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>'),
+  download: icon('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>'),
+  save: icon('<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/>'),
+  lock: icon('<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'),
+  upload: icon('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>'),
+};
 ---
   <PageHeader
     title="Detector"
-    intro="A two-stage photo check. Stage 1 asks whether the photo shows a honeybee or a beehive. Stage 2 runs only when Stage 1 says yes."
+    intro="A two-stage photo check: Stage 1 asks whether the photo shows a honeybee or a beehive, and Stage 2 runs only when Stage 1 says yes."
   >
     <p><StatusBadge kind="planned" label="Live detector: models published in this repo" /></p>
   </PageHeader>
@@ -27,198 +44,234 @@ const lh = (path: string) => localizePath(path, lang);
     data-stage2-manifest={stage2ManifestUrl}
     data-stage2-model={stage2ModelUrl}
   >
-    <div id="detector-status" class="notice" role="status">
-      <p><strong>Checking for models…</strong> Looking for the converted model files.</p>
-    </div>
-    <p>
-      <button type="button" id="detector-retry" class="btn" hidden>Check for models again</button>
+    <p class="detector-chips">
+      <span class="chip chip-privacy"><Fragment set:html={icons.lock} /> Runs on your device</span>
+      <span class="chip">Photos are not uploaded</span>
     </p>
-    <div id="offline-note" class="notice notice-warn" hidden>
-      <p><strong>You are offline.</strong> The detector works offline after its first load, once the models are downloaded.</p>
-    </div>
-    <noscript>
-      <div class="notice notice-warn">
-        <p><strong>The detector needs JavaScript.</strong> The explanation below still applies, but no analysis can run without JavaScript.</p>
+
+    <Accordion title="Read before use" class="read-before-use">
+      <div aria-label="Detector limitations">
+        <p><strong>Please read results with these limits in mind.</strong></p>
+        <ul>
+          <li>Stage 1 can accept some images that are not honeybee images, with high confidence. This was observed in an informal 32-image check; it is not a measured error rate.</li>
+          <li>Stage 2 has no “none of the above” option, so every image that passes Stage 1 receives one of the four labels.</li>
+          <li>Stage 1 may reject close-ups of comb, larvae or mites that do not show bees.</li>
+          <li>Results are decision support only, not a diagnosis. Confirm with a qualified apiary inspector or lab.</li>
+        </ul>
+        <p class="small">Wrong result? <a href={SITE.links.wrongResultIssue} rel="noopener">Report it on GitHub</a> or <a href={`mailto:${SITE.contactEmail}?subject=ApisSight%20wrong%20result`}>email the team</a>. Do not attach photos containing people or location data.</p>
       </div>
-    </noscript>
+    </Accordion>
 
-    <h2>Try it</h2>
-    <div id="dropzone" class="dropzone" tabindex="0" role="button">
-      <p><strong>Drop images here, paste an image, or choose files.</strong></p>
-      <p class="small muted">JPEG, PNG, or WebP, up to 20 MB and about 20 megapixels each. Larger photos are refused with a clear message. On a phone, choosing files offers the camera. Images are analysed on this device and are not uploaded.</p>
-    </div>
-    <input id="file-input" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden />
+    <section class="card detector-main" aria-label="Detector tool">
+      <div id="detector-status" class="notice" role="status">
+        <p><strong>Checking for models…</strong> Looking for the converted model files.</p>
+      </div>
+      <p>
+        <button type="button" id="detector-retry" class="btn" hidden>Check for models again</button>
+      </p>
+      <div id="offline-note" class="notice notice-warn" hidden>
+        <p><strong>You are offline.</strong> The detector works offline after its first load, once the models are downloaded.</p>
+      </div>
+      <noscript>
+        <div class="notice notice-warn">
+          <p><strong>The detector needs JavaScript.</strong> The explanation below still applies, but no analysis can run without JavaScript.</p>
+        </div>
+      </noscript>
 
-    <h3>Try a sample</h3>
-    <p class="small muted">Licensed stock photos already used on this site. Illustrative images only; sample results are not accuracy measurements.</p>
-    <div class="sample-gallery">
+      <div id="dropzone" class="dropzone" tabindex="0" role="button">
+        <p class="dropzone-icon"><Fragment set:html={icons.upload} /></p>
+        <p><strong>Drop images here, paste an image, or choose files.</strong></p>
+        <p class="small muted">JPEG, PNG, or WebP, up to 20 MB and about 20 megapixels each. Larger photos are refused with a clear message. On a phone, choosing files offers the camera. Images are analysed on this device and are not uploaded.</p>
+      </div>
+      <input id="file-input" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden />
+
+      <Accordion title="Try a sample" class="sample-row">
+        <p class="small muted">Licensed stock photos already used on this site. Illustrative images only; sample results are not accuracy measurements.</p>
+        <div class="sample-gallery">
+          <figure>
+            <img src={href("/images/stock/bee_closeup.jpg")} alt="Illustrative image. Honeybee close-up." width="320" height="213" loading="lazy" />
+            <figcaption>Illustrative image. Honeybee close-up. <button type="button" class="btn-small" data-sample-url={href("/images/stock/bee_closeup.jpg")} data-sample-name="sample-bee-closeup.jpg">Analyse sample</button></figcaption>
+          </figure>
+          <figure>
+            <img src={href("/images/stock/varroa.jpg")} alt="Illustrative image. Varroa mite on a bee." width="320" height="213" loading="lazy" />
+            <figcaption>Illustrative image. Varroa mite. <button type="button" class="btn-small" data-sample-url={href("/images/stock/varroa.jpg")} data-sample-name="sample-varroa.jpg">Analyse sample</button></figcaption>
+          </figure>
+          <figure>
+            <img src={href("/images/stock/chalkbrood.jpg")} alt="Illustrative image. Chalkbrood mummies." width="320" height="213" loading="lazy" />
+            <figcaption>Illustrative image. Chalkbrood. <button type="button" class="btn-small" data-sample-url={href("/images/stock/chalkbrood.jpg")} data-sample-name="sample-chalkbrood.jpg">Analyse sample</button></figcaption>
+          </figure>
+          <figure>
+            <img src={href("/images/stock/beehive_apiary.jpg")} alt="Illustrative image. Beehives in an apiary." width="320" height="213" loading="lazy" />
+            <figcaption>Illustrative image. Apiary. <button type="button" class="btn-small" data-sample-url={href("/images/stock/beehive_apiary.jpg")} data-sample-name="sample-apiary.jpg">Analyse sample</button></figcaption>
+          </figure>
+        </div>
+      </Accordion>
+
+      <h2 class="detector-subhead">Queue</h2>
+      <p id="queue-empty" class="muted">No images in the queue yet.</p>
+      <ul id="queue-list" class="queue-list queue-grid"></ul>
+      <div class="btn-row detector-toolbar" role="group" aria-label="Queue controls">
+        <button type="button" id="btn-analyse" class="btn" disabled><Fragment set:html={icons.play} /> Analyse all</button>
+        <button type="button" id="btn-pause" class="btn btn-secondary" disabled><Fragment set:html={icons.pause} /> Pause</button>
+        <button type="button" id="btn-resume" class="btn btn-secondary" disabled><Fragment set:html={icons.resume} /> Resume</button>
+        <button type="button" id="btn-stop" class="btn btn-secondary" disabled><Fragment set:html={icons.stop} /> Stop</button>
+        <button type="button" id="btn-restart" class="btn btn-secondary" disabled><Fragment set:html={icons.restart} /> Restart</button>
+        <button type="button" id="btn-clear-queue" class="btn btn-secondary" disabled><Fragment set:html={icons.clear} /> Clear</button>
+      </div>
+    </section>
+
+    <Tabs
+      id="detector-tabs"
+      label="Detector sections"
+      tabs={[
+        { id: "results", label: "Results" },
+        { id: "charts", label: "Charts" },
+        { id: "history", label: "History" },
+        { id: "settings", label: "Settings" },
+      ]}
+    >
+      <section data-tab-panel="results" role="tabpanel" id="detector-tabs-panel-results" aria-labelledby="detector-tabs-tab-results" class="tab-panel">
+        <div class="panel-head">
+          <h2 id="results-heading">Results</h2>
+          <Dropdown label="Export" id="export-menu" class="export-dropdown">
+            <button type="button" role="menuitem" id="btn-export-csv" disabled>CSV</button>
+            <button type="button" role="menuitem" id="btn-export-json" disabled>JSON</button>
+            <button type="button" role="menuitem" id="btn-export-xlsx" disabled>Excel</button>
+            <button type="button" role="menuitem" id="btn-export-pdf" disabled>PDF</button>
+          </Dropdown>
+        </div>
+        <p class="small muted">Exports carry the model version and export time.</p>
+        <p id="results-note" class="notice" hidden></p>
+        <p><button type="button" id="btn-back-results" class="btn" hidden>Back to current results</button></p>
+        <p id="results-empty" class="muted">No results yet. Add images and analyse them, or view a saved run in History.</p>
+        <div id="results-grid" class="results-grid"></div>
+      </section>
+
+      <section data-tab-panel="charts" role="tabpanel" id="detector-tabs-panel-charts" aria-labelledby="detector-tabs-tab-charts" class="tab-panel">
+        <h2>Charts</h2>
+        <p id="charts-empty" class="muted">Charts appear here once images have been analysed.</p>
+        <div class="charts-grid">
+          <figure>
+            <figcaption>Outcomes in this batch</figcaption>
+            <canvas id="chart-outcomes" width="300" height="220" aria-label="Outcomes chart" role="img"></canvas>
+          </figure>
+          <figure>
+            <figcaption>Stage 2 labels in this batch</figcaption>
+            <canvas id="chart-disease" width="300" height="220" aria-label="Stage 2 labels chart" role="img"></canvas>
+          </figure>
+          <figure>
+            <figcaption>Average confidence</figcaption>
+            <canvas id="chart-confidence" width="300" height="220" aria-label="Average confidence chart" role="img"></canvas>
+          </figure>
+        </div>
+      </section>
+
+      <section data-tab-panel="history" role="tabpanel" id="detector-tabs-panel-history" aria-labelledby="detector-tabs-tab-history" class="tab-panel">
+        <h2>History</h2>
+        <p class="small muted">Saved runs stay on this device, in this browser.</p>
+        <div class="btn-row">
+          <button type="button" id="btn-save-run" class="btn" disabled><Fragment set:html={icons.save} /> Save this run</button>
+          <button type="button" id="btn-clear-history" class="btn btn-secondary"><Fragment set:html={icons.clear} /> Delete saved runs</button>
+        </div>
+        <h3>Saved runs</h3>
+        <p id="history-empty" class="muted">No saved runs yet.</p>
+        <ul id="history-list" class="history-list"></ul>
+      </section>
+
+      <section data-tab-panel="settings" role="tabpanel" id="detector-tabs-panel-settings" aria-labelledby="detector-tabs-tab-settings" class="tab-panel">
+        <h2>Settings</h2>
+        <div class="settings-grid">
+          <label>
+            Healthy keyword
+            <input id="setting-healthy" type="text" />
+            <span class="small muted">Stage 2 labels containing this word count as healthy.</span>
+          </label>
+          <label>
+            Low-confidence warning below
+            <input id="setting-low-conf" type="number" min="0" max="1" step="0.05" />
+            <span class="small muted">Results below this confidence show a warning.</span>
+          </label>
+          <label class="checkbox-label">
+            <input id="setting-auto" type="checkbox" />
+            Analyse new uploads automatically
+          </label>
+        </div>
+      </section>
+    </Tabs>
+
+    <div id="detector-toasts" class="toasts" aria-live="polite"></div>
+
+    <Accordion title="How it works and technical details" class="technical-details">
+      <h3>Pipeline</h3>
       <figure>
-        <img src={href("/images/stock/bee_closeup.jpg")} alt="Illustrative image. Honeybee close-up." width="320" height="213" loading="lazy" />
-        <figcaption>Illustrative image. Honeybee close-up. <button type="button" class="btn-small" data-sample-url={href("/images/stock/bee_closeup.jpg")} data-sample-name="sample-bee-closeup.jpg">Analyse sample</button></figcaption>
+        <img src={href("/images/art/pipeline.svg")} alt="Pipeline diagram: photo, prepare, Stage 1 gate, Stage 2 health, result" width="720" height="200" loading="lazy" />
+        <figcaption>How a photo moves through the two stages. Stage 2 runs only when Stage 1 passes.</figcaption>
       </figure>
-      <figure>
-        <img src={href("/images/stock/varroa.jpg")} alt="Illustrative image. Varroa mite on a bee." width="320" height="213" loading="lazy" />
-        <figcaption>Illustrative image. Varroa mite. <button type="button" class="btn-small" data-sample-url={href("/images/stock/varroa.jpg")} data-sample-name="sample-varroa.jpg">Analyse sample</button></figcaption>
-      </figure>
-      <figure>
-        <img src={href("/images/stock/chalkbrood.jpg")} alt="Illustrative image. Chalkbrood mummies." width="320" height="213" loading="lazy" />
-        <figcaption>Illustrative image. Chalkbrood. <button type="button" class="btn-small" data-sample-url={href("/images/stock/chalkbrood.jpg")} data-sample-name="sample-chalkbrood.jpg">Analyse sample</button></figcaption>
-      </figure>
-      <figure>
-        <img src={href("/images/stock/beehive_apiary.jpg")} alt="Illustrative image. Beehives in an apiary." width="320" height="213" loading="lazy" />
-        <figcaption>Illustrative image. Apiary. <button type="button" class="btn-small" data-sample-url={href("/images/stock/beehive_apiary.jpg")} data-sample-name="sample-apiary.jpg">Analyse sample</button></figcaption>
-      </figure>
-    </div>
+      <ol class="steps">
+        <li>
+          <strong>Photo in.</strong> A close, well-lit photo of bees or a hive frame. The photo
+          stays on the device.
+        </li>
+        <li>
+          <strong>Prepare.</strong> Centre-crop to a square and resize to 224 by 224 pixels, then
+          scale pixel values to the range minus 1 to 1. This preprocessing comes from the working
+          inference code.
+        </li>
+        <li>
+          <strong>Stage 1: gate.</strong> The first model labels the photo. Only a label starting
+          with "0" passes. Anything else stops here, and Stage 2 is marked skipped.
+        </li>
+        <li>
+          <strong>Stage 2: health.</strong> For photos that pass, the second model assigns one of
+          four labels, with a confidence value and per-class probabilities.
+        </li>
+        <li>
+          <strong>Result.</strong> Stage 1 and Stage 2 are shown separately, with a low-confidence
+          warning where needed. Results are decision support only.
+        </li>
+      </ol>
 
-    <h3>Queue</h3>
-    <p id="queue-empty" class="muted">No images in the queue yet.</p>
-    <ul id="queue-list" class="queue-list"></ul>
-    <div class="btn-row">
-      <button type="button" id="btn-analyse" class="btn" disabled>Analyse all</button>
-      <button type="button" id="btn-pause" class="btn" disabled>Pause</button>
-      <button type="button" id="btn-resume" class="btn" disabled>Resume</button>
-      <button type="button" id="btn-stop" class="btn" disabled>Stop</button>
-      <button type="button" id="btn-restart" class="btn" disabled>Restart</button>
-      <button type="button" id="btn-clear-queue" class="btn" disabled>Clear queue</button>
-    </div>
+      <h3>Real class names</h3>
+      <p>These are the exact labels from the two supplied labels files. Display names drop the leading number; exports keep the raw label.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Stage</th><th>Label (exact)</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td>Stage 1</td><td><code>0 Honey Bee or Beehive</code></td><td>Valid. Passes to Stage 2.</td></tr>
+            <tr><td>Stage 1</td><td><code>1 Not Honey Bee or Not Beehive</code></td><td>Invalid. Stage 2 is skipped.</td></tr>
+            <tr><td>Stage 2</td><td><code>0 Healthy Honey Bee or Healthy Beehive</code></td><td>No visible sign of the three diseases in this photo.</td></tr>
+            <tr><td>Stage 2</td><td><code>1 Deformed Wing Virus (DWV)</code></td><td>Visible sign of DWV.</td></tr>
+            <tr><td>Stage 2</td><td><code>2 Varroa Mite Infestation</code></td><td>Visible sign of Varroa mites.</td></tr>
+            <tr><td>Stage 2</td><td><code>3 Chalkbrood Disease</code></td><td>Visible sign of chalkbrood.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted">
+        Note: beehive images pass Stage 1 by design, and Stage 2 then assigns them a bee-health
+        label. That behaviour comes from the labels files and is kept as supplied.
+      </p>
+      <p>{SITE.privacyNote}</p>
 
-    <h3>Settings</h3>
-    <div class="settings-grid">
-      <label>
-        Healthy keyword
-        <input id="setting-healthy" type="text" />
-        <span class="small muted">Stage 2 labels containing this word count as healthy.</span>
-      </label>
-      <label>
-        Low-confidence warning below
-        <input id="setting-low-conf" type="number" min="0" max="1" step="0.05" />
-        <span class="small muted">Results below this confidence show a warning.</span>
-      </label>
-      <label class="checkbox-label">
-        <input id="setting-auto" type="checkbox" />
-        Analyse new uploads automatically
-      </label>
-    </div>
+      <h3>Browser parity check</h3>
+      <p>
+        The converted browser models passed parity testing against the original Python pipeline on
+        32 unlabelled images: Stage 1 and Stage 2 agreed on all 32, with no gate mismatches. Parity
+        is backend agreement only, not accuracy. Independent measurement of the demo models is
+        pending, and no accuracy figure is published for them. The models are never retrained,
+        modified, or replaced.
+      </p>
+      <p>
+        <StatusBadge kind="planned" label="Parity passed in Chromium, Firefox and WebKit" />
+        <StatusBadge kind="pending" label="Labelled measurement pending" />
+      </p>
 
-    <h2 id="results-heading">Results</h2>
-    <div class="notice" aria-label="Detector limitations">
-      <p><strong>Please read results with these limits in mind.</strong></p>
+      <h3>Next steps</h3>
       <ul>
-        <li>Stage 1 can accept some images that are not honeybee images, with high confidence. This was observed in an informal 32-image check; it is not a measured error rate.</li>
-        <li>Stage 2 has no “none of the above” option, so every image that passes Stage 1 receives one of the four labels.</li>
-        <li>Stage 1 may reject close-ups of comb, larvae or mites that do not show bees.</li>
+        <li><a href={lh("/models-data")}>Model card: inputs, limits, and data</a></li>
+        <li><a href={lh("/roadmap")}>Roadmap: what comes after the photo check</a></li>
+        <li><a href={lh("/learn")}>Learn: what the labels mean</a></li>
       </ul>
-      <p class="small">Wrong result? <a href={SITE.links.wrongResultIssue} rel="noopener">Report it on GitHub</a> or <a href={`mailto:${SITE.contactEmail}?subject=ApisSight%20wrong%20result`}>email the team</a>. Do not attach photos containing people or location data.</p>
-    </div>
-    <p id="results-note" class="notice" hidden></p>
-    <p><button type="button" id="btn-back-results" class="btn" hidden>Back to current results</button></p>
-    <p id="results-empty" class="muted">No results yet. Add images and analyse them, or view a saved run below.</p>
-    <div id="results-grid" class="results-grid"></div>
-
-    <h2>Charts</h2>
-    <p id="charts-empty" class="muted">Charts appear here once images have been analysed.</p>
-    <div class="charts-grid">
-      <figure>
-        <figcaption>Outcomes in this batch</figcaption>
-        <canvas id="chart-outcomes" width="300" height="220" aria-label="Outcomes chart" role="img"></canvas>
-      </figure>
-      <figure>
-        <figcaption>Stage 2 labels in this batch</figcaption>
-        <canvas id="chart-disease" width="300" height="220" aria-label="Stage 2 labels chart" role="img"></canvas>
-      </figure>
-      <figure>
-        <figcaption>Average confidence</figcaption>
-        <canvas id="chart-confidence" width="300" height="220" aria-label="Average confidence chart" role="img"></canvas>
-      </figure>
-    </div>
-
-    <h2>Exports and history</h2>
-    <div class="btn-row">
-      <button type="button" id="btn-export-csv" class="btn" disabled>Export CSV</button>
-      <button type="button" id="btn-export-json" class="btn" disabled>Export JSON</button>
-      <button type="button" id="btn-export-xlsx" class="btn" disabled>Export spreadsheet</button>
-      <button type="button" id="btn-export-pdf" class="btn" disabled>Export PDF</button>
-      <button type="button" id="btn-save-run" class="btn" disabled>Save this run</button>
-    </div>
-    <p class="small muted">Exports carry the model version and export time. Saved runs stay on this device, in this browser.</p>
-    <h3>Saved runs</h3>
-    <p id="history-empty" class="muted">No saved runs yet.</p>
-    <ul id="history-list" class="history-list"></ul>
-    <p><button type="button" id="btn-clear-history" class="btn">Delete all saved runs</button></p>
-
-    <div id="toasts" class="toasts" aria-live="polite"></div>
-
-    <h2>Pipeline</h2>
-    <figure>
-      <img src={href("/images/art/pipeline.svg")} alt="Pipeline diagram: photo, prepare, Stage 1 gate, Stage 2 health, result" width="720" height="200" loading="lazy" />
-      <figcaption>How a photo moves through the two stages. Stage 2 runs only when Stage 1 passes.</figcaption>
-    </figure>
-    <ol class="steps">
-      <li>
-        <strong>Photo in.</strong> A close, well-lit photo of bees or a hive frame. The photo
-        stays on the device.
-      </li>
-      <li>
-        <strong>Prepare.</strong> Centre-crop to a square and resize to 224 by 224 pixels, then
-        scale pixel values to the range minus 1 to 1. This preprocessing comes from the working
-        inference code.
-      </li>
-      <li>
-        <strong>Stage 1: gate.</strong> The first model labels the photo. Only a label starting
-        with "0" passes. Anything else stops here, and Stage 2 is marked skipped.
-      </li>
-      <li>
-        <strong>Stage 2: health.</strong> For photos that pass, the second model assigns one of
-        four labels, with a confidence value and per-class probabilities.
-      </li>
-      <li>
-        <strong>Result.</strong> Stage 1 and Stage 2 are shown separately, with a low-confidence
-        warning where needed. Results are decision support only.
-      </li>
-    </ol>
-
-    <h2>Real class names</h2>
-    <p>These are the exact labels from the two supplied labels files. Display names drop the leading number; exports keep the raw label.</p>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Stage</th><th>Label (exact)</th><th>Meaning</th></tr></thead>
-        <tbody>
-          <tr><td>Stage 1</td><td><code>0 Honey Bee or Beehive</code></td><td>Valid. Passes to Stage 2.</td></tr>
-          <tr><td>Stage 1</td><td><code>1 Not Honey Bee or Not Beehive</code></td><td>Invalid. Stage 2 is skipped.</td></tr>
-          <tr><td>Stage 2</td><td><code>0 Healthy Honey Bee or Healthy Beehive</code></td><td>No visible sign of the three diseases in this photo.</td></tr>
-          <tr><td>Stage 2</td><td><code>1 Deformed Wing Virus (DWV)</code></td><td>Visible sign of DWV.</td></tr>
-          <tr><td>Stage 2</td><td><code>2 Varroa Mite Infestation</code></td><td>Visible sign of Varroa mites.</td></tr>
-          <tr><td>Stage 2</td><td><code>3 Chalkbrood Disease</code></td><td>Visible sign of chalkbrood.</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="small muted">
-      Note: beehive images pass Stage 1 by design, and Stage 2 then assigns them a bee-health
-      label. That behaviour comes from the labels files and is kept as supplied.
-    </p>
-    <p>{SITE.privacyNote}</p>
-
-    <h2>Browser parity check</h2>
-    <p>
-      The converted browser models passed parity testing against the original Python pipeline on
-      32 unlabelled images: Stage 1 and Stage 2 agreed on all 32, with no gate mismatches. Parity
-      is backend agreement only, not accuracy. Independent measurement of the demo models is
-      pending, and no accuracy figure is published for them. The models are never retrained,
-      modified, or replaced.
-    </p>
-    <p>
-      <StatusBadge kind="planned" label="Parity passed in Chromium, Firefox and WebKit" />
-      <StatusBadge kind="pending" label="Labelled measurement pending" />
-    </p>
-
-    <Disclaimer />
-
-    <h2>Next steps</h2>
-    <ul>
-      <li><a href={lh("/models-data")}>Model card: inputs, limits, and data</a></li>
-      <li><a href={lh("/roadmap")}>Roadmap: what comes after the photo check</a></li>
-      <li><a href={lh("/learn")}>Learn: what the labels mean</a></li>
-    </ul>
+    </Accordion>
   </div>
 
   <script>
