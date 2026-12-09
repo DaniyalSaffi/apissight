@@ -132,12 +132,18 @@ export interface DetectorSettings {
   lowConfidenceThreshold: number;
   /** Analyse new uploads automatically when the model is ready. */
   autoAnalyse: boolean;
+  /** Stage 2 classes at or above this probability (0.05-0.5) are listed. */
+  classThreshold: number;
+  /** Disease chart counts the top prediction, or every class above threshold. */
+  chartCountMode: "top" | "above-threshold";
 }
 
 export const DEFAULT_SETTINGS: DetectorSettings = {
   healthyKeyword: "healthy",
   lowConfidenceThreshold: 0.7,
   autoAnalyse: false,
+  classThreshold: 0.2,
+  chartCountMode: "top",
 };
 
 /** Healthy vs diseased badge rule, from the dashboard reference code. */
@@ -146,12 +152,12 @@ export function isHealthyLabel(raw: RawLabel, healthyKeyword: string): boolean {
 }
 
 export type QueueItemStatus =
-  | "queued"
+  | "new"
+  | "pending"
   | "processing"
-  | "done"
-  | "error"
-  | "duplicate"
-  | "skipped";
+  | "completed"
+  | "failed"
+  | "duplicate";
 
 export interface QueueItem {
   id: string;
@@ -164,6 +170,11 @@ export interface QueueItem {
   result: InferenceResult | null;
   error: string | null;
   analysedAt: string | null;
+  /** Set when a completed item is analysed again and succeeds. */
+  reanalysedAt: string | null;
+  selected: boolean;
+  /** Upload batch this item arrived in; the latest batch is highlighted. */
+  batch: number;
 }
 
 /** One analysed image, as stored in history and exports. */
@@ -178,6 +189,7 @@ export interface HistoryItem {
   stage2Confidence: number | null;
   stage1Probabilities: StageProbabilities[];
   stage2Probabilities: StageProbabilities[] | null;
+  reanalysedAt?: string | null;
 }
 
 export interface HistoryRun {

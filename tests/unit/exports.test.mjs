@@ -62,7 +62,12 @@ test("CSV carries the model version, notice, header, and escaped values", () => 
   const lines = text.split("\n");
   assert.match(lines[0], /model 1\.0\.0-test/);
   assert.match(lines[1], /Decision support only/);
-  assert.equal(lines[2], "File,Analysed,Stage 1 label,Stage 1 confidence,Valid honeybee image,Stage 2 label,Stage 2 confidence");
+  assert.equal(
+    lines[2],
+    "File,Analysed,Stage 1 label,Stage 1 confidence,Valid honeybee image,Stage 2 label,Stage 2 confidence,Top prediction,Top score,Classes above threshold,Threshold used,0 Healthy Honey Bee or Healthy Beehive,1 Deformed Wing Virus (DWV),2 Varroa Mite Infestation,3 Chalkbrood Disease",
+  );
+  assert.match(lines[3], /1 Deformed Wing Virus \(DWV\) 87\.0%/);
+  assert.match(lines[3], /,20%,0\.040,0\.870,0\.050,0\.040$/);
   assert.match(lines[3], /^"bee, ""quoted""\.jpg",/);
   assert.match(lines[3], /Deformed Wing Virus \(DWV\)/);
   assert.match(lines[4], /Skipped \(invalid image\)/);
@@ -76,6 +81,11 @@ test("JSON round-trips tool, version, notice, and items", () => {
   assert.equal(parsed.items.length, 2);
   assert.equal(parsed.items[0].file, 'bee, "quoted".jpg');
   assert.equal(parsed.items[1].valid, false);
+  assert.equal(parsed.items[0].threshold, 0.2);
+  assert.deepEqual(parsed.items[0].above_threshold, [
+    { label: "1 Deformed Wing Virus (DWV)", probability: 0.87 },
+  ]);
+  assert.deepEqual(parsed.items[1].above_threshold, []);
 });
 
 test("XLSX has Results and About sheets with the right contents", async () => {
@@ -86,10 +96,13 @@ test("XLSX has Results and About sheets with the right contents", async () => {
   await workbook.xlsx.load(bytes);
   assert.deepEqual(workbook.worksheets.map((sheet) => sheet.name), ["Results", "About"]);
   const results = workbook.getWorksheet("Results");
-  assert.deepEqual(
-    results.getRow(1).values.slice(1),
-    ["File", "Analysed", "Stage 1 label", "Stage 1 confidence", "Valid honeybee image", "Stage 2 label", "Stage 2 confidence"],
-  );
+  assert.deepEqual(results.getRow(1).values.slice(1, 12), [
+    "File", "Analysed", "Stage 1 label", "Stage 1 confidence", "Valid honeybee image",
+    "Stage 2 label", "Stage 2 confidence", "Top prediction", "Top score",
+    "Classes above threshold", "Threshold used",
+  ]);
+  assert.equal(results.getRow(2).getCell(10).value, "1 Deformed Wing Virus (DWV) 87.0%");
+  assert.equal(results.getRow(2).getCell(11).value, "20%");
   assert.equal(results.getRow(2).getCell(1).value, 'bee, "quoted".jpg');
   assert.equal(results.getRow(2).getCell(6).value, "Deformed Wing Virus (DWV)");
   assert.equal(results.getRow(3).getCell(5).value, "No");
@@ -106,4 +119,38 @@ test("PDF starts with the PDF header and names the model, file, and notice", asy
   assert.match(text, /1\.0\.0-test/);
   assert.match(text, /Decision support only/);
   assert.match(text, /flower\.jpg/);
+});
+
+test("threshold columns follow the chosen threshold (worked example)", () => {
+  const item = {
+    ...ITEMS[0],
+    stage2: "Varroa Mite Infestation",
+    stage2Confidence: 0.613,
+    stage2Probabilities: [
+      { rawLabel: "0 Healthy Honey Bee or Healthy Beehive", label: "Healthy Honey Bee or Healthy Beehive", probability: 0.028 },
+      { rawLabel: "1 Deformed Wing Virus (DWV)", label: "Deformed Wing Virus (DWV)", probability: 0.36 },
+      { rawLabel: "2 Varroa Mite Infestation", label: "Varroa Mite Infestation", probability: 0.613 },
+      { rawLabel: "3 Chalkbrood Disease", label: "Chalkbrood Disease", probability: 0.0 },
+    ],
+  };
+  const rows = rowsFromItems([item], "en", 0.2);
+  assert.equal(rows[0]["Top prediction"], "Varroa Mite Infestation");
+  assert.equal(rows[0]["Top score"], "0.613");
+  assert.equal(
+    rows[0]["Classes above threshold"],
+    "2 Varroa Mite Infestation 61.3%; 1 Deformed Wing Virus (DWV) 36.0%",
+  );
+  assert.equal(rows[0]["Threshold used"], "20%");
+  const parsed = JSON.parse(buildJsonText([item], "1.0.0-test", "en", 0.5));
+  assert.equal(parsed.items[0].threshold, 0.5);
+  assert.deepEqual(parsed.items[0].above_threshold, [
+    { label: "2 Varroa Mite Infestation", probability: 0.613 },
+  ]);
+});
+
+test("PDF lists the qualifying classes", async () => {
+  const bytes = await buildPdfBytes(ITEMS, "1.0.0-test", "en", 0.2);
+  const text = Buffer.from(bytes).toString("latin1");
+  assert.match(text, /Classes at or above 20%/);
+  assert.match(text, /87.0%/);
 });

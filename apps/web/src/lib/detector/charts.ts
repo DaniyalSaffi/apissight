@@ -9,6 +9,15 @@ import {
   localizeStageLabel,
   type DetectorLang,
 } from "./strings.ts";
+import { classesAboveThreshold } from "./threshold.ts";
+
+export interface ChartOptions {
+  threshold?: number;
+  /** "top" counts each image's top prediction; "above-threshold" counts
+   * every Stage 2 class at or above the threshold. Outcomes and average
+   * confidence always use the top prediction. */
+  countMode?: "top" | "above-threshold";
+}
 
 type ChartInstance = import("chart.js").Chart;
 
@@ -54,6 +63,7 @@ export async function renderCharts(
   items: HistoryItem[],
   healthyKeyword: string,
   lang: DetectorLang | string = "en",
+  options: ChartOptions = {},
 ): Promise<void> {
   const s = getDetectorStrings(lang);
   const { Chart, DoughnutController, BarController, ArcElement, BarElement, CategoryScale, LinearScale, Tooltip, Legend } =
@@ -86,7 +96,13 @@ export async function renderCharts(
     if (item.stage2 !== null) {
       stage2Sum += item.stage2Confidence ?? 0;
       stage2Count += 1;
-      diseaseCounts.set(item.stage2, (diseaseCounts.get(item.stage2) ?? 0) + 1);
+      if (options.countMode === "above-threshold") {
+        for (const entry of classesAboveThreshold(item.stage2Probabilities, options.threshold ?? 0.2)) {
+          diseaseCounts.set(entry.label, (diseaseCounts.get(entry.label) ?? 0) + 1);
+        }
+      } else {
+        diseaseCounts.set(item.stage2, (diseaseCounts.get(item.stage2) ?? 0) + 1);
+      }
       if (isHealthyLabel(item.stage2, healthyKeyword)) healthy += 1;
       else diseased += 1;
     }

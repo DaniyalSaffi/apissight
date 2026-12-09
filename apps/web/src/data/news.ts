@@ -19,9 +19,9 @@ export const newsPosts: NewsPost[] = [
     title: "Live detector: converted models published",
     date: "2026-12-09",
     summary:
-      "The converted Stage 1 and Stage 2 models are now published in the public repository, and the detector runs on your device. Independent measurement of the demo models is pending.",
+      "The converted Stage 1 and Stage 2 models now run on your device in the detector. Independent measurement of the demo models is pending.",
     body: [
-      "By the project lead's decision, the converted models are published in this repository under apps/web/public/models/ (model version 1.0.0-converted). The original .h5 files are not published.",
+      "By the project lead's decision, the converted models (model version 1.0.0-converted) run on your device in the detector. The original .h5 files are not published.",
       "All rights reserved. No licence is granted. Contact the team for reuse.",
       "The detector uses Pillow-exact preprocessing in production. Browser parity passed in Chromium on 32 unlabelled images; parity is backend agreement, not accuracy. Independent measurement of the demo models is pending, and no accuracy figure is published for them.",
     ],
@@ -54,9 +54,9 @@ const newsDe: Array<Partial<NewsPost>> = [
   {
     title: "Live-Detektor: konvertierte Modelle veröffentlicht",
     summary:
-      "Die konvertierten Modelle der Stufe 1 und Stufe 2 sind jetzt im öffentlichen Repository veröffentlicht, und der Detektor läuft auf Ihrem Gerät. Eine unabhängige Messung der Demo-Modelle steht noch aus.",
+      "Die konvertierten Modelle der Stufe 1 und Stufe 2 laufen jetzt auf Ihrem Gerät im Detektor. Eine unabhängige Messung der Demo-Modelle steht noch aus.",
     body: [
-      "Nach der Entscheidung der Projektleitung sind die konvertierten Modelle in diesem Repository unter apps/web/public/models/ veröffentlicht (Modellversion 1.0.0-converted). Die ursprünglichen .h5-Dateien sind nicht veröffentlicht.",
+      "Nach der Entscheidung der Projektleitung laufen die konvertierten Modelle (Modellversion 1.0.0-converted) auf Ihrem Gerät im Detektor. Die ursprünglichen .h5-Dateien sind nicht veröffentlicht.",
       "Alle Rechte vorbehalten. Es wird keine Lizenz gewährt. Wenden Sie sich für eine Wiederverwendung an das Team.",
       "Der Detektor verwendet in der Produktion eine Pillow-exakte Vorverarbeitung. Die Browser-Parität bestand in Chromium an 32 unbeschrifteten Bildern; Parität ist Übereinstimmung zwischen Backends, keine Genauigkeit. Eine unabhängige Messung der Demo-Modelle steht noch aus, und für sie wird keine Genauigkeitszahl veröffentlicht.",
     ],
@@ -86,9 +86,9 @@ const newsUr: Array<Partial<NewsPost>> = [
   {
     title: "لائیو ڈیٹیکٹر: تبدیل شدہ ماڈلز شائع کر دیے گئے",
     summary:
-      "مرحلہ 1 اور مرحلہ 2 کے تبدیل شدہ ماڈلز اب عوامی ریپوزیٹری میں شائع ہیں، اور ڈیٹیکٹر آپ کے آلے پر چلتا ہے۔ ڈیمو ماڈلز کی آزاد پیمائش ابھی باقی ہے۔",
+      "مرحلہ 1 اور مرحلہ 2 کے تبدیل شدہ ماڈلز اب ڈیٹیکٹر میں آپ کے آلے پر چلتے ہیں۔ ڈیمو ماڈلز کی آزاد پیمائش ابھی باقی ہے۔",
     body: [
-      "منصوبے کے سربراہ کے فیصلے سے، تبدیل شدہ ماڈلز اس ریپوزیٹری میں apps/web/public/models/ کے تحت شائع ہیں (ماڈل ورژن 1.0.0-converted)۔ اصل .h5 فائلیں شائع نہیں کی گئیں۔",
+      "منصوبے کے سربراہ کے فیصلے سے، تبدیل شدہ ماڈلز (ماڈل ورژن 1.0.0-converted) ڈیٹیکٹر میں آپ کے آلے پر چلتے ہیں۔ اصل .h5 فائلیں شائع نہیں کی گئیں۔",
       "تمام حقوق محفوظ ہیں۔ کوئی لائسنس نہیں دیا جاتا۔ دوبارہ استعمال کے لیے ٹیم سے رابطہ کریں۔",
       "ڈیٹیکٹر پروڈکشن میں Pillow کے عین مطابق پری پروسیسنگ استعمال کرتا ہے۔ براؤزر کی برابری (parity) Chromium میں 32 غیر لیبل شدہ تصاویر پر پاس ہوئی؛ برابری بیک اینڈز کے درمیان اتفاق ہے، درستگی نہیں۔ ڈیمو ماڈلز کی آزاد پیمائش ابھی باقی ہے، اور ان کے لیے درستگی کا کوئی عدد شائع نہیں کیا جاتا۔",
     ],

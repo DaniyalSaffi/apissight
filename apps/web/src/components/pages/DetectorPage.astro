@@ -7,6 +7,7 @@ import Dropdown from "../ui/Dropdown.astro";
 import { SITE, href, modelHref, type LangCode } from "../../site.config";
 import { localizePath } from "../../i18n/index";
 import { getDetectorStrings } from "../../lib/detector/strings";
+import { THRESHOLD_OPTIONS } from "../../lib/detector/threshold";
 
 const stage1ManifestUrl = modelHref("/stage1/manifest.json");
 const stage1ModelUrl = modelHref("/stage1/model.json");
@@ -32,9 +33,7 @@ const icons = {
   upload: icon('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>'),
 };
 ---
-  <PageHeader title={s.title} intro={s.intro}>
-    <p><StatusBadge kind="planned" label={s.liveBadge} /></p>
-  </PageHeader>
+  <PageHeader title={s.title} intro={s.intro} />
   <div
     class="container"
     id="detector-app"
@@ -44,30 +43,14 @@ const icons = {
     data-stage2-manifest={stage2ManifestUrl}
     data-stage2-model={stage2ModelUrl}
   >
-    <p class="detector-chips">
-      <span class="chip chip-privacy"><Fragment set:html={icons.lock} /> {s.runsOnDevice}</span>
-      <span class="chip">{s.photosNotUploaded}</span>
-    </p>
 
-    <Accordion title={s.readBeforeUse} class="read-before-use">
-      <div aria-label={s.limitationsAria}>
-        <p><strong>{s.limitsLead}</strong></p>
-        <ul>
-          <li>{s.limit1}</li>
-          <li>{s.limit2}</li>
-          <li>{s.limit3}</li>
-          <li>{s.limit4}</li>
-        </ul>
-        <p class="small">{s.wrongResultPrefix} <a href={SITE.links.wrongResultIssue} rel="noopener">{s.reportOnGithub}</a> {s.orWord} <a href={`mailto:${SITE.contactEmail}?subject=ApisSight%20wrong%20result`}>{s.emailTheTeam}</a>. {s.doNotAttach}</p>
-      </div>
-    </Accordion>
 
     <section class="card detector-main" aria-label={s.toolAria}>
       <div id="detector-status" class="notice" role="status">
         <p><strong>{s.checkingModels}</strong> {s.lookingForModels}</p>
       </div>
-      <p>
-        <button type="button" id="detector-retry" class="btn" hidden>{s.retryModels}</button>
+      <p id="detector-retry-wrap" hidden>
+        <button type="button" id="detector-retry" class="btn">{s.retryModels}</button>
       </p>
       <div id="offline-note" class="notice notice-warn" hidden>
         <p><strong>{s.offlineStrong}</strong> {s.offlineText}</p>
@@ -84,6 +67,10 @@ const icons = {
         <p class="small muted">{s.dropzoneHelp}</p>
       </div>
       <input id="file-input" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden />
+    <p class="detector-chips">
+      <span class="chip chip-privacy"><Fragment set:html={icons.lock} /> {s.runsOnDevice}</span>
+      <span class="chip">{s.photosNotUploaded}</span>
+    </p>
 
       <Accordion title={s.trySample} class="sample-row">
         <p class="small muted">{s.sampleIntro}</p>
@@ -108,17 +95,58 @@ const icons = {
       </Accordion>
 
       <h2 class="detector-subhead">{s.queueHeading}</h2>
+      <div class="filter-bar" id="queue-filters" role="group" aria-label={s.filterLabel}>
+        <button type="button" class="filter-chip" data-filter="all" aria-pressed="true">{s.filterAll}</button>
+        <button type="button" class="filter-chip" data-filter="new" aria-pressed="false">{s.statusNew}</button>
+        <button type="button" class="filter-chip" data-filter="pending" aria-pressed="false">{s.statusPending}</button>
+        <button type="button" class="filter-chip" data-filter="processing" aria-pressed="false">{s.statusProcessing}</button>
+        <button type="button" class="filter-chip" data-filter="completed" aria-pressed="false">{s.statusCompleted}</button>
+        <button type="button" class="filter-chip" data-filter="failed" aria-pressed="false">{s.statusFailed}</button>
+      </div>
+      <div class="selection-bar">
+        <button type="button" class="btn-small" id="btn-select-all">{s.selectAll}</button>
+        <button type="button" class="btn-small" id="btn-select-none">{s.selectNone}</button>
+        <button type="button" class="btn-small" id="btn-select-invert">{s.invertSelection}</button>
+        <button type="button" class="btn-small" id="btn-select-new">{s.selectNew}</button>
+        <span class="muted small" id="selected-count" aria-live="polite"></span>
+      </div>
       <p id="queue-empty" class="muted">{s.queueEmpty}</p>
       <ul id="queue-list" class="queue-list queue-grid"></ul>
       <div class="btn-row detector-toolbar" role="group" aria-label={s.queueControlsAria}>
-        <button type="button" id="btn-analyse" class="btn" disabled><Fragment set:html={icons.play} /> {s.analyseAll}</button>
+        <span class="split-btn">
+          <button type="button" id="btn-analyse" class="btn" disabled><Fragment set:html={icons.play} /> <span id="btn-analyse-label">{s.analyseNew(0)}</span></button>
+          <button type="button" id="btn-analyse-menu" class="btn split-btn-toggle" aria-haspopup="menu" aria-expanded="false" aria-label={s.analyseMenuLabel} disabled>&#9662;</button>
+          <span class="split-menu" id="analyse-menu" role="menu" hidden>
+            <button type="button" role="menuitem" data-scope="new" disabled>{s.analyseNew(0)}</button>
+            <button type="button" role="menuitem" data-scope="selected" disabled>{s.analyseSelected(0)}</button>
+            <button type="button" role="menuitem" data-scope="not-analysed" disabled>{s.analyseNotYet(0)}</button>
+            <button type="button" role="menuitem" data-scope="all" disabled>{s.analyseAllCount(0)}</button>
+            <button type="button" role="menuitem" data-scope="reanalyse-selected" disabled>{s.reanalyseSelected(0)}</button>
+            <button type="button" role="menuitem" data-scope="reanalyse-completed" disabled>{s.reanalyseCompleted(0)}</button>
+            <button type="button" role="menuitem" data-scope="retry-failed" disabled>{s.retryFailed(0)}</button>
+          </span>
+        </span>
+        <button type="button" id="btn-add-current" class="btn btn-secondary" hidden>{s.addToCurrentRun}</button>
         <button type="button" id="btn-pause" class="btn btn-secondary" disabled><Fragment set:html={icons.pause} /> {s.pause}</button>
         <button type="button" id="btn-resume" class="btn btn-secondary" disabled><Fragment set:html={icons.resume} /> {s.resume}</button>
         <button type="button" id="btn-stop" class="btn btn-secondary" disabled><Fragment set:html={icons.stop} /> {s.stop}</button>
         <button type="button" id="btn-restart" class="btn btn-secondary" disabled><Fragment set:html={icons.restart} /> {s.restart}</button>
-        <button type="button" id="btn-clear-queue" class="btn btn-secondary" disabled><Fragment set:html={icons.clear} /> {s.clear}</button>
+        <button type="button" id="btn-clear-queue" class="btn btn-secondary" disabled><Fragment set:html={icons.clear} /> {s.clearAll}</button>
       </div>
     </section>
+
+    <Accordion title={s.readBeforeUse} class="read-before-use">
+      <div aria-label={s.limitationsAria}>
+        <p><strong>{s.limitsLead}</strong></p>
+        <ul>
+          <li>{s.limit1}</li>
+          <li>{s.limit2}</li>
+          <li>{s.limit3}</li>
+          <li>{s.limit4}</li>
+        </ul>
+        <p class="small">{s.wrongResultPrefix} <a href={SITE.links.wrongResultIssue} rel="noopener">{s.reportOnGithub}</a> {s.orWord} <a href={`mailto:${SITE.contactEmail}?subject=ApisSight%20wrong%20result`}>{s.emailTheTeam}</a>. {s.doNotAttach}</p>
+      </div>
+    </Accordion>
 
     <Tabs
       id="detector-tabs"
@@ -140,6 +168,14 @@ const icons = {
             <button type="button" role="menuitem" id="btn-export-pdf" disabled>PDF</button>
           </Dropdown>
         </div>
+        <p class="threshold-control">
+          <label for="threshold-select">{s.thresholdLabel}</label>
+          <select id="threshold-select">
+            {THRESHOLD_OPTIONS.map((option) => (
+              <option value={String(option)} selected={option === 0.2}>{Math.round(option * 100)}%</option>
+            ))}
+          </select>
+        </p>
         <p class="small muted">{s.exportNote}</p>
         {s.pdfEnglishNote && <p class="small muted">{s.pdfEnglishNote}</p>}
         <p id="results-note" class="notice" hidden></p>
@@ -150,6 +186,11 @@ const icons = {
 
       <section data-tab-panel="charts" role="tabpanel" id="detector-tabs-panel-charts" aria-labelledby="detector-tabs-tab-charts" class="tab-panel">
         <h2>{s.chartsHeading}</h2>
+        <div class="chart-count-toggle" role="group" aria-label={s.chartCountLabel}>
+          <span>{s.chartCountLabel}</span>
+          <button type="button" class="filter-chip" data-chart-count="top" aria-pressed="true">{s.chartCountTop}</button>
+          <button type="button" class="filter-chip" data-chart-count="above-threshold" aria-pressed="false">{s.chartCountAbove}</button>
+        </div>
         <p id="charts-empty" class="muted">{s.chartsEmpty}</p>
         <div class="charts-grid">
           <figure>
@@ -191,6 +232,15 @@ const icons = {
             {s.lowConfLabel}
             <input id="setting-low-conf" type="number" min="0" max="1" step="0.05" />
             <span class="small muted">{s.lowConfHelp}</span>
+          </label>
+          <label>
+            {s.thresholdSettingLabel}
+            <select id="setting-threshold">
+              {THRESHOLD_OPTIONS.map((option) => (
+                <option value={String(option)} selected={option === 0.2}>{Math.round(option * 100)}%</option>
+              ))}
+            </select>
+            <span class="small muted">{s.thresholdHelp}</span>
           </label>
           <label class="checkbox-label">
             <input id="setting-auto" type="checkbox" />

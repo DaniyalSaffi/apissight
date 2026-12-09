@@ -10,6 +10,9 @@ const BEE = join(process.cwd(), "apps", "web", "public", "images", "stock", "bee
 const VARROA = join(process.cwd(), "apps", "web", "public", "images", "stock", "varroa.jpg");
 const CHALK = join(process.cwd(), "apps", "web", "public", "images", "stock", "chalkbrood.jpg");
 const APIARY = join(process.cwd(), "apps", "web", "public", "images", "stock", "beehive_apiary.jpg");
+const FLOWER = join(process.cwd(), "apps", "web", "public", "images", "stock", "bee_on_flower.jpg");
+const WING = join(process.cwd(), "apps", "web", "public", "images", "stock", "deformed_wing.jpg");
+const COMB = join(process.cwd(), "apps", "web", "public", "images", "stock", "honeycomb.jpg");
 
 function watch(page: Page): { errors: string[]; failed: string[] } {
   const errors: string[] = [];
@@ -144,12 +147,13 @@ test("audit detector controls: analyse, pause, resume, stop, restart, remove, cl
   await expect(page.locator("#detector-status")).toContainText("Model ready", { timeout: 120_000 });
 
   // Queue several images so pause/stop have a running queue to act on.
-  await page.setInputFiles("#file-input", [BEE, VARROA, CHALK, APIARY, BEE, VARROA, CHALK, APIARY]);
-  await expect(page.locator(".queue-item")).toHaveCount(8);
-
-  // Remove one, then analyse the rest.
-  await page.locator("[data-remove]").first().click();
+  await page.setInputFiles("#file-input", [BEE, VARROA, CHALK, APIARY, FLOWER, WING, COMB]);
   await expect(page.locator(".queue-item")).toHaveCount(7);
+
+  // Remove one via its per-image menu, then analyse the rest.
+  await page.locator(".item-menu > summary").first().click();
+  await page.locator("[data-remove]").first().click();
+  await expect(page.locator(".queue-item")).toHaveCount(6);
 
   await page.locator("#btn-analyse").click();
   await expect(page.locator("#btn-pause")).toBeEnabled({ timeout: 30_000 });
@@ -200,6 +204,7 @@ test("audit detector controls: analyse, pause, resume, stop, restart, remove, cl
   await expect(page.locator(".queue-item")).toHaveCount(0);
   await page.setInputFiles("#file-input", [BEE]);
   await expect(page.locator(".queue-item")).toHaveCount(1);
+  await page.locator(".item-menu > summary").first().click();
   await page.locator("[data-analyse-single]").first().click();
   await expect(page.locator(".result-card").first()).toBeVisible({ timeout: 120_000 });
 

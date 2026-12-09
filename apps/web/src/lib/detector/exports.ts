@@ -24,6 +24,16 @@ import {
   normalizeDetectorLang,
   type DetectorLang,
 } from "./strings.ts";
+import { classesAboveThreshold, normalizeThreshold } from "./threshold.ts";
+
+/** Stage 2 raw labels, for stable probability columns even in a batch of
+ * invalid images (which have no Stage 2 probabilities). */
+export const STAGE2_RAW_LABELS = [
+  "0 Healthy Honey Bee or Healthy Beehive",
+  "1 Deformed Wing Virus (DWV)",
+  "2 Varroa Mite Infestation",
+  "3 Chalkbrood Disease",
+];
 
 /** One export row, keyed by the localised column header. */
 export type ExportRow = Record<string, string>;
@@ -31,18 +41,36 @@ export type ExportRow = Record<string, string>;
 export function rowsFromItems(
   items: HistoryItem[],
   lang: DetectorLang | string = "en",
+  threshold = 0.2,
 ): ExportRow[] {
   const s = getDetectorStrings(lang);
-  return items.map((item) => ({
-    [s.exportFile]: item.file,
-    [s.exportAnalysed]: item.analysedAt,
-    [s.exportStage1Label]: item.stage1,
-    [s.exportStage1Confidence]: item.stage1Confidence.toFixed(3),
-    [s.exportValidImage]: item.valid ? s.exportYes : s.exportNo,
-    [s.exportStage2Label]: item.stage2 ?? s.exportSkippedInvalid,
-    [s.exportStage2Confidence]:
-      item.stage2Confidence === null ? "" : item.stage2Confidence.toFixed(3),
-  }));
+  const t = normalizeThreshold(threshold);
+  return items.map((item) => {
+    const above = classesAboveThreshold(item.stage2Probabilities, t);
+    const row: ExportRow = {
+      [s.exportFile]: item.file,
+      [s.exportAnalysed]: item.analysedAt,
+      [s.exportStage1Label]: item.stage1,
+      [s.exportStage1Confidence]: item.stage1Confidence.toFixed(3),
+      [s.exportValidImage]: item.valid ? s.exportYes : s.exportNo,
+      [s.exportStage2Label]: item.stage2 ?? s.exportSkippedInvalid,
+      [s.exportStage2Confidence]:
+        item.stage2Confidence === null ? "" : item.stage2Confidence.toFixed(3),
+      // D2a: top prediction stays the official result; the threshold list
+      // is display information with the threshold that produced it.
+      [s.exportTopPrediction]: item.stage2 ?? item.stage1,
+      [s.exportTopScore]: (item.stage2Confidence ?? item.stage1Confidence).toFixed(3),
+      [s.exportClassesAbove]: above
+        .map((entry) => `${entry.rawLabel} ${(entry.probability * 100).toFixed(1)}%`)
+        .join("; "),
+      [s.exportThresholdUsed]: `${Math.round(t * 100)}%`,
+    };
+    for (const rawLabel of STAGE2_RAW_LABELS) {
+      const entry = item.stage2Probabilities?.find((e) => e.rawLabel === rawLabel);
+      row[rawLabel] = entry ? entry.probability.toFixed(3) : "";
+    }
+    return row;
+  });
 }
 
 function downloadBlob(filename: string, blob: Blob): void {
@@ -68,9 +96,10 @@ export function buildCsvText(
   items: HistoryItem[],
   modelVersion: string,
   lang: DetectorLang | string = "en",
+  threshold = 0.2,
 ): string {
   const s = getDetectorStrings(lang);
-  const rows = rowsFromItems(items, lang);
+  const rows = rowsFromItems(items, lang, threshold);
   const header = Object.keys(rows[0] ?? { [s.exportFile]: "" });
   const lines = [
     s.exportCsvTitle(modelVersion, new Date().toISOString()),
@@ -85,12 +114,13 @@ export function exportCsv(
   items: HistoryItem[],
   modelVersion: string,
   lang: DetectorLang | string = "en",
+  threshold = 0.2,
 ): void {
   downloadBlob(
     `apissight-results-${stamp(modelVersion)}.csv`,
     // BOM only for localised CSVs, so spreadsheet apps detect UTF-8
     // (umlauts/Urdu) instead of mangling it; English bytes are unchanged.
-    new Blob([(normalizeDetectorLang(lang) === "en" ? "" : "\uFEFF") + buildCsvText(items, modelVersion, lang)], {
+    new Blob([(normalizeDetectorLang(lang) === "en" ? "" : "\uFEFF") + buildCsvText(items, modelVersion, lang, threshold)], {
       type: "text/csv;charset=utf-8",
     }),
   );
@@ -100,16 +130,25 @@ export function buildJsonText(
   items: HistoryItem[],
   modelVersion: string,
   lang: DetectorLang | string = "en",
+  threshold = 0.2,
 ): string {
   const s = getDetectorStrings(lang);
+  const t = normalizeThreshold(threshold);
   // Top-level keys are localised; the items themselves (including raw
-  // labels) are exported exactly as stored.
+  // labels and full probabilities) are exported exactly as stored, plus
+  // the D2a above_threshold list and the threshold that produced it.
   const payload = {
     [s.exportJsonToolKey]: s.exportTool,
     [s.exportJsonModelKey]: modelVersion,
     [s.exportJsonExportedKey]: new Date().toISOString(),
     [s.exportJsonNoticeKey]: s.exportNotice,
-    [s.exportJsonItemsKey]: items,
+    [s.exportJsonItemsKey]: items.map((item) => ({
+      ...item,
+      above_threshold: classesAboveThreshold(item.stage2Probabilities, t).map(
+        (entry) => ({ label: entry.rawLabel, probability: entry.probability }),
+      ),
+      threshold: t,
+    })),
   };
   return JSON.stringify(payload, null, 2);
 }
@@ -118,10 +157,11 @@ export function exportJson(
   items: HistoryItem[],
   modelVersion: string,
   lang: DetectorLang | string = "en",
+  threshold = 0.2,
 ): void {
   downloadBlob(
     `apissight-results-${stamp(modelVersion)}.json`,
-    new Blob([buildJsonText(items, modelVersion, lang)], {
+    new Blob([buildJsonText(items, modelVersion, lang, threshold)], {
       type: "application/json",
     }),
   );
@@ -131,12 +171,13 @@ export async function buildXlsxBytes(
   items: HistoryItem[],
   modelVersion: string,
   lang: DetectorLang | string = "en",
+  threshold = 0.2,
 ): Promise<Uint8Array> {
   const s = getDetectorStrings(lang);
   const loaded = await import("exceljs");
   const ExcelJS = (loaded as unknown as { default?: typeof loaded }).default ?? loaded;
   const workbook = new ExcelJS.Workbook();
-  const rows = rowsFromItems(items, lang);
+  const rows = rowsFromItems(items, lang, threshold);
   const results = workbook.addWorksheet(s.exportSheetResults);
   results.columns = Object.keys(rows[0] ?? { [s.exportFile]: "" }).map((header) => ({
     header,
@@ -159,8 +200,9 @@ export async function exportXlsx(
   items: HistoryItem[],
   modelVersion: string,
   lang: DetectorLang | string = "en",
+  threshold = 0.2,
 ): Promise<void> {
-  const bytes = await buildXlsxBytes(items, modelVersion, lang);
+  const bytes = await buildXlsxBytes(items, modelVersion, lang, threshold);
   downloadBlob(
     `apissight-results-${stamp(modelVersion)}.xlsx`,
     new Blob([bytes as BlobPart], {
@@ -203,6 +245,7 @@ export async function buildPdfBytes(
   items: HistoryItem[],
   modelVersion: string,
   lang: DetectorLang | string = "en",
+  threshold = 0.2,
 ): Promise<ArrayBuffer> {
   // Urdu falls back to English: jsPDF standard fonts cannot shape Arabic
   // script (see the file header). DetectorPage tells Urdu readers this.
@@ -255,9 +298,24 @@ export async function buildPdfBytes(
     const stage2Y = y + 18 + (stage1Lines.length - 1) * 4.5;
     const stage2Lines = doc.splitTextToSize(stage2Line, pageWidth - textX - margin);
     doc.text(stage2Lines, textX, stage2Y);
-    const analysedY = stage2Y + 6 + (stage2Lines.length - 1) * 4.5;
-    doc.text(s.exportPdfAnalysed(item.analysedAt), textX, analysedY);
-    y += Math.max(34, analysedY - y + 10);
+    let cursorY = stage2Y + 6 + (stage2Lines.length - 1) * 4.5;
+    const above = classesAboveThreshold(item.stage2Probabilities, threshold);
+    if (above.length > 0) {
+      const list = above
+        .map(
+          (entry) =>
+            `${localizeStageLabel(2, entry.label, pdfLang)} ${(entry.probability * 100).toFixed(1)}%`,
+        )
+        .join("; ");
+      const aboveLines = doc.splitTextToSize(
+        s.exportPdfClassesAbove(String(Math.round(normalizeThreshold(threshold) * 100)), list),
+        pageWidth - textX - margin,
+      );
+      doc.text(aboveLines, textX, cursorY);
+      cursorY += 6 + (aboveLines.length - 1) * 4.5;
+    }
+    doc.text(s.exportPdfAnalysed(item.analysedAt), textX, cursorY);
+    y += Math.max(34, cursorY - y + 10);
   }
   return doc.output("arraybuffer");
 }
@@ -266,8 +324,9 @@ export async function exportPdf(
   items: HistoryItem[],
   modelVersion: string,
   lang: DetectorLang | string = "en",
+  threshold = 0.2,
 ): Promise<void> {
-  const bytes = await buildPdfBytes(items, modelVersion, lang);
+  const bytes = await buildPdfBytes(items, modelVersion, lang, threshold);
   downloadBlob(
     `apissight-results-${stamp(modelVersion)}.pdf`,
     new Blob([bytes], { type: "application/pdf" }),

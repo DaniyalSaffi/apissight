@@ -13,7 +13,18 @@ import {
   type QueueItem,
 } from "@apissight/core";
 import { DetectorClient, type DetectorStatus, type DetectorStatusDetail, type DetectorUrls } from "./client";
-import { QueueController, validateImageDimensions, validateImageFile } from "./queue";
+import {
+  QueueController,
+  validateImageDimensions,
+  validateImageFile,
+  type AnalyseScope,
+} from "./queue";
+import {
+  classesAboveThreshold,
+  closestClass,
+  normalizeThreshold,
+  strengthFor,
+} from "./threshold.ts";
 import { clearRuns, deleteRun, listRuns, saveRun } from "./history";
 import { clearCharts, renderCharts } from "./charts";
 import { exportCsv, exportJson, exportPdf, exportXlsx } from "./exports";
@@ -112,6 +123,7 @@ function queueItemToHistory(item: QueueItem): HistoryItem | null {
     stage2Confidence: item.result.stage2?.confidence ?? null,
     stage1Probabilities: item.result.stage1.probabilities,
     stage2Probabilities: item.result.stage2?.probabilities ?? null,
+    reanalysedAt: item.reanalysedAt,
   };
 }
 
@@ -129,7 +141,10 @@ export function initDetector(urls: DetectorUrls): void {
       client.getPixels(image, options);
   }
   const settings = loadSettings();
+  settings.classThreshold = normalizeThreshold(settings.classThreshold);
+  if (settings.chartCountMode !== "above-threshold") settings.chartCountMode = "top";
   const queue = new QueueController(lang);
+  let statusFilter: string = "all";
   let viewingRun: HistoryRun | null = null;
 
   const $ = <T extends HTMLElement>(id: string): T | null =>
@@ -150,14 +165,27 @@ export function initDetector(urls: DetectorUrls): void {
   const historyEmpty = $("history-empty");
   const toasts = $("detector-toasts") ?? $("toasts");
 
-  function toast(message: string): void {
+  function toast(message: string, action?: { label: string; onClick: () => void }): void {
     if (!toasts) return;
     const element = document.createElement("div");
     element.className = "toast";
     element.setAttribute("role", "status");
-    element.textContent = message;
+    const text = document.createElement("span");
+    text.textContent = message;
+    element.appendChild(text);
+    if (action) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "toast-action";
+      button.textContent = action.label;
+      button.addEventListener("click", () => {
+        action.onClick();
+        element.remove();
+      });
+      element.appendChild(button);
+    }
     toasts.appendChild(element);
-    window.setTimeout(() => element.remove(), 5000);
+    window.setTimeout(() => element.remove(), action ? 6000 : 5000);
   }
 
   function displayedItems(): HistoryItem[] {
@@ -167,44 +195,80 @@ export function initDetector(urls: DetectorUrls): void {
       .filter((item): item is HistoryItem => item !== null);
   }
 
+  const scopeLabel = (scope: AnalyseScope, count: number): string => {
+    switch (scope) {
+      case "new": return s.analyseNew(count);
+      case "selected": return s.analyseSelected(count);
+      case "not-analysed": return s.analyseNotYet(count);
+      case "all": return s.analyseAllCount(count);
+      case "reanalyse-selected": return s.reanalyseSelected(count);
+      case "reanalyse-completed": return s.reanalyseCompleted(count);
+      case "retry-failed": return s.retryFailed(count);
+    }
+  };
+
   function syncControls(): void {
-    const hasQueued = queue.items.some((item) => item.status === "queued");
-    const hasFinished = queue.items.some((item) => item.status === "done" || item.status === "error");
     const ready = client.status === "ready";
     const setDisabled = (id: string, disabled: boolean) => {
       const button = $(id) as HTMLButtonElement | null;
       if (button) button.disabled = disabled;
     };
-    setDisabled("btn-analyse", queue.running || !ready || !hasQueued);
+    // Split button: smart default "Analyse new (n)"; every dropdown option
+    // shows its count and is disabled at 0. Options stay usable during a
+    // run: choosing one appends to the current run.
+    const newCount = queue.scopeCount("new");
+    const analyseLabel = $("btn-analyse-label");
+    if (analyseLabel) analyseLabel.textContent = s.analyseNew(newCount);
+    setDisabled("btn-analyse", !ready || newCount === 0);
+    setDisabled("btn-analyse-menu", !ready);
+    document.querySelectorAll<HTMLButtonElement>("#analyse-menu [data-scope]").forEach((button) => {
+      const scope = button.getAttribute("data-scope") as AnalyseScope;
+      const count = queue.scopeCount(scope);
+      button.textContent = scopeLabel(scope, count);
+      button.disabled = !ready || count === 0;
+    });
+    const addCurrent = $("btn-add-current") as HTMLButtonElement | null;
+    if (addCurrent) {
+      addCurrent.hidden = !queue.running;
+      addCurrent.disabled = !ready || newCount === 0;
+    }
     setDisabled("btn-pause", !queue.running || queue.paused);
     setDisabled("btn-resume", !queue.running || !queue.paused);
     setDisabled("btn-stop", !queue.running);
-    setDisabled("btn-restart", queue.running || !ready || !hasFinished);
-    setDisabled("btn-clear-queue", queue.running || queue.items.length === 0);
+    setDisabled(
+      "btn-restart",
+      !ready || queue.items.every((item) => item.status !== "completed" && item.status !== "failed"),
+    );
+    setDisabled("btn-clear-queue", queue.items.length === 0);
+    const selected = queue.items.filter((item) => item.selected).length;
+    const selectedCount = $("selected-count");
+    if (selectedCount) selectedCount.textContent = selected > 0 ? s.selectedCount(selected) : "";
     const hasItems = displayedItems().length > 0;
     setDisabled("btn-export-csv", !hasItems);
     setDisabled("btn-export-json", !hasItems);
     setDisabled("btn-export-xlsx", !hasItems);
     setDisabled("btn-export-pdf", !hasItems);
     setDisabled("export-menu-btn", !hasItems);
-    setDisabled("btn-save-run", viewingRun !== null || queue.items.every((item) => item.status !== "done"));
+    setDisabled("btn-save-run", viewingRun !== null || queue.items.every((item) => item.status !== "completed"));
+    const retryWrap = $("detector-retry-wrap");
+    if (retryWrap) retryWrap.hidden = client.status !== "not-loaded";
     if (retryButton) retryButton.hidden = client.status !== "not-loaded";
   }
 
   function queueStatusLabel(status: string): string {
     switch (status) {
-      case "queued":
-        return s.statusQueued;
+      case "new":
+        return s.statusNew;
+      case "pending":
+        return s.statusPending;
       case "processing":
         return s.statusProcessing;
-      case "done":
-        return s.statusDone;
-      case "error":
-        return s.statusError;
+      case "completed":
+        return s.statusCompleted;
+      case "failed":
+        return s.statusFailed;
       case "duplicate":
         return s.statusDuplicate;
-      case "skipped":
-        return s.statusSkipped;
       default:
         return status;
     }
@@ -223,34 +287,64 @@ export function initDetector(urls: DetectorUrls): void {
 
   function renderQueue(): void {
     if (!queueList) return;
-    if (queueEmpty) queueEmpty.hidden = queue.items.length > 0;
-    queueList.innerHTML = queue.items
-      .map(
-        (item) => `
-        <li class="queue-item queue-card" data-id="${escapeHtml(item.id)}">
+    if (queueEmpty) {
+      queueEmpty.hidden = queue.items.length > 0;
+      queueEmpty.textContent = s.queueEmpty;
+    }
+    const visible =
+      statusFilter === "all"
+        ? queue.items
+        : queue.items.filter((item) => item.status === statusFilter);
+    if (queue.items.length > 0 && visible.length === 0) {
+      queueList.innerHTML = `<li class="muted">${escapeHtml(s.queueEmptyFiltered)}</li>`;
+      return;
+    }
+    queueList.innerHTML = visible
+      .map((item) => {
+        const justAdded = item.batch === queue.latestBatch && item.status === "new";
+        const canAnalyse =
+          item.status === "new" || item.status === "failed" || item.status === "completed";
+        return `
+        <li class="queue-item queue-card${justAdded ? " queue-just-added" : ""}" data-id="${escapeHtml(item.id)}">
           ${item.thumbnail ? `<img src="${item.thumbnail}" alt="" class="queue-thumb" />` : `<span class="queue-thumb queue-thumb-empty" aria-hidden="true"></span>`}
-          <span class="queue-name">${escapeHtml(item.fileName)}</span>
+          <label class="queue-select">
+            <input type="checkbox" data-select="${escapeHtml(item.id)}" ${item.selected ? "checked" : ""} aria-label="${escapeHtml(s.selectImageAria(item.fileName))}" />
+            <span class="queue-name">${escapeHtml(item.fileName)}</span>
+          </label>
           <span class="muted small">${formatBytes(item.fileSize)}</span>
           <span class="chip chip-${item.status}">${escapeHtml(queueStatusLabel(item.status))}</span>
+          ${justAdded ? `<span class="chip chip-just-added">${escapeHtml(s.justAdded)}</span>` : ""}
           ${item.error ? `<span class="queue-error small">${escapeHtml(localizeErrorMessage(item.error, lang))}</span>` : ""}
           <span class="queue-actions">
-            <button type="button" class="btn-small" data-analyse-single="${escapeHtml(item.id)}" ${queue.running || item.status !== "queued" ? "disabled" : ""}>${s.analyseThisImage}</button>
-            <button type="button" class="btn-small" data-remove="${escapeHtml(item.id)}" ${queue.running ? "disabled" : ""}>${s.remove}</button>
+            ${item.status === "failed" ? `<button type="button" class="btn-small" data-retry="${escapeHtml(item.id)}">${s.retry}</button>` : ""}
+            <details class="item-menu">
+              <summary aria-label="${escapeHtml(s.itemMenu)}: ${escapeHtml(item.fileName)}">${escapeHtml(s.itemMenu)}</summary>
+              <span class="item-menu-list">
+                ${canAnalyse ? `<button type="button" class="btn-small" data-analyse-single="${escapeHtml(item.id)}">${item.status === "completed" ? s.reanalyse : s.analyseThisImage}</button>` : ""}
+                <button type="button" class="btn-small" data-remove="${escapeHtml(item.id)}">${s.remove}</button>
+              </span>
+            </details>
           </span>
-        </li>`,
-      )
+        </li>`;
+      })
       .join("");
-    queueList.querySelectorAll<HTMLButtonElement>("[data-analyse-single]").forEach((button) => {
+    queueList.querySelectorAll<HTMLInputElement>("[data-select]").forEach((checkbox) => {
+      checkbox.addEventListener("change", () => {
+        const id = checkbox.getAttribute("data-select");
+        if (id) queue.setSelected(id, checkbox.checked);
+      });
+    });
+    queueList.querySelectorAll<HTMLButtonElement>("[data-analyse-single], [data-retry]").forEach((button) => {
       button.addEventListener("click", () => {
-        const id = button.getAttribute("data-analyse-single");
-        if (!id || queue.running) return;
-        void analyseSingle(id);
+        const id = button.getAttribute("data-analyse-single") ?? button.getAttribute("data-retry");
+        if (id) void analyseSingle(id);
       });
     });
     queueList.querySelectorAll<HTMLButtonElement>("[data-remove]").forEach((button) => {
       button.addEventListener("click", () => {
         const id = button.getAttribute("data-remove");
-        if (!id || queue.running) return;
+        if (!id) return;
+        // Removing the processing image cancels it cleanly (queue.ts).
         queue.remove(id);
         renderResults();
         void refreshCharts();
@@ -307,6 +401,42 @@ export function initDetector(urls: DetectorUrls): void {
                   : s.diseaseFallback,
               );
         const mainConfidence = item.valid && item.stage2Confidence !== null ? item.stage2Confidence : item.stage1Confidence;
+        const threshold = settings.classThreshold;
+        const above = item.valid ? classesAboveThreshold(item.stage2Probabilities, threshold) : [];
+        const closest = item.valid ? closestClass(item.stage2Probabilities) : null;
+        const strengthLabel = (probability: number): string => {
+          const strength = strengthFor(probability, threshold);
+          return strength === "strong"
+            ? s.strengthStrong
+            : strength === "possible"
+              ? s.strengthPossible
+              : s.strengthWeak;
+        };
+        const otherPossibilities = !item.valid
+          ? ""
+          : above.length > 0
+            ? `<div class="other-possibilities">
+                <h4>${escapeHtml(s.otherPossibilities)}</h4>
+                <ul class="prob-list">${above
+                  .map(
+                    (entry) => `<li class="${entry.label === item.stage2 ? "prob-top" : ""}">
+                      <span>${escapeHtml(localizeStageLabel(2, entry.label, lang))}<br /><small class="muted raw-label" dir="ltr">${escapeHtml(entry.rawLabel)}</small></span>
+                      <span class="conf-bar"><span style="width:${Math.round(entry.probability * 100)}%"></span></span>
+                      <span>${percent(entry.probability)}</span>
+                      <span class="chip chip-strength">${escapeHtml(strengthLabel(entry.probability))}</span>
+                    </li>`,
+                  )
+                  .join("")}</ul>
+              </div>`
+            : closest
+              ? `<p class="small muted">${escapeHtml(
+                  s.noClassAbove(
+                    String(Math.round(threshold * 100)),
+                    localizeStageLabel(2, closest.label, lang),
+                    (closest.probability * 100).toFixed(1),
+                  ),
+                )}</p>`
+              : "";
         return `
         <article class="card result-card">
           ${item.thumbnail ? `<img src="${item.thumbnail}" alt="" class="result-thumb" />` : ""}
@@ -318,6 +448,11 @@ export function initDetector(urls: DetectorUrls): void {
             <strong>${percent(mainConfidence)}</strong> <span class="muted small">${s.confidenceWord}</span>
           </p>
           ${lowConf ? `<p class="notice notice-warn small">${s.lowConfidenceWarning}</p>` : ""}
+          ${otherPossibilities}
+          <p class="small muted prediction-note">${escapeHtml(s.predictionNotDiagnosis)}
+            <button type="button" class="tooltip-btn" aria-label="${escapeHtml(s.scoreTooltipLabel)}: ${escapeHtml(s.scoreTooltip)}" title="${escapeHtml(s.scoreTooltip)}">?</button>
+          </p>
+          ${item.reanalysedAt ? `<p class="small muted">${escapeHtml(s.reanalysedAt(item.reanalysedAt))}</p>` : ""}
           <details class="result-details">
             <summary>${s.details}</summary>
             <p class="small muted">${escapeHtml(s.analysedAt(item.analysedAt))}</p>
@@ -371,7 +506,7 @@ export function initDetector(urls: DetectorUrls): void {
       return;
     }
     try {
-      await renderCharts(items, settings.healthyKeyword, lang);
+      await renderCharts(items, settings.healthyKeyword, lang, { threshold: settings.classThreshold, countMode: settings.chartCountMode });
     } catch (error) {
       console.error("Charts failed to render:", error);
     }
@@ -426,39 +561,54 @@ export function initDetector(urls: DetectorUrls): void {
     });
   }
 
+  const classify = (blob: Blob) => client.classify(blob);
+
   async function analyseSingle(id: string): Promise<void> {
-    if (queue.running) return;
     if (client.status !== "ready") {
       toast(s.modelNotReady);
       return;
     }
     viewingRun = null;
-    await queue.analyseSingle(id, (blob) => client.classify(blob));
+    const wasRunning = queue.running;
+    const outcome = queue.analyseSingle(id, classify);
+    if (wasRunning) toast(s.addedToRun(1));
+    if (outcome instanceof Promise) await outcome;
     renderResults();
     await refreshCharts();
     syncControls();
   }
 
-  async function runQueue(): Promise<void> {
-    if (queue.running) return;
+  /** Start a scope run, or append it to the current run. */
+  async function runScope(scope: AnalyseScope): Promise<void> {
     if (client.status !== "ready") {
       toast(s.modelNotReady);
       return;
     }
-    if (!queue.items.some((item) => item.status === "queued")) {
+    if (queue.scopeCount(scope) === 0) {
       toast(s.nothingToAnalyse);
       return;
     }
     viewingRun = null;
-    const outcome = await queue.run((blob) => client.classify(blob));
-    syncControls();
-    await refreshCharts();
-    if (outcome) toast(outcome === "stopped" ? s.analysisStopped : s.analysisFinished);
+    const wasRunning = queue.running;
+    const count = queue.scopeCount(scope);
+    const outcome = queue.analyseScope(scope, classify);
+    if (wasRunning) {
+      toast(s.addedToRun(count));
+      syncControls();
+      return;
+    }
+    if (outcome instanceof Promise) {
+      const result = await outcome;
+      syncControls();
+      await refreshCharts();
+      toast(result === "stopped" ? s.analysisStopped : s.analysisFinished);
+    }
   }
 
-  async function addFiles(fileList: FileList | File[]): Promise<void> {
+  async function addFiles(fileList: FileList | File[]): Promise<string[]> {
     const incoming = [...fileList];
-    let added = 0;
+    const batch = queue.nextBatch();
+    const addedIds: string[] = [];
     for (const file of incoming) {
       const problem = validateImageFile(file, lang);
       if (problem) {
@@ -478,24 +628,36 @@ export function initDetector(urls: DetectorUrls): void {
         continue;
       }
       const sha1 = await sha1Hex(file);
-      queue.add({
+      const item = queue.add({
         id: crypto.randomUUID(),
         fileName: file.name,
         fileSize: file.size,
         sha1,
         thumbnail: await makeThumbnail(file),
         blob: file,
+        batch,
       });
-      added += 1;
+      if (item.status === "new") addedIds.push(item.id);
     }
-    if (added > 0) {
-      toast(s.addedImages(added));
+    if (addedIds.length > 0) {
+      toast(s.addedImages(addedIds.length));
     }
     renderQueue();
     syncControls();
-    if (settings.autoAnalyse && client.status === "ready") {
-      void runQueue();
+    // Uploading never starts analysis of the existing collection. Only the
+    // explicit auto-analyse setting analyses the new batch itself.
+    if (settings.autoAnalyse && client.status === "ready" && addedIds.length > 0) {
+      viewingRun = null;
+      const outcome = queue.enqueue(addedIds, classify);
+      if (outcome instanceof Promise) {
+        void outcome.then(async (result) => {
+          syncControls();
+          await refreshCharts();
+          toast(result === "stopped" ? s.analysisStopped : s.analysisFinished);
+        });
+      }
     }
+    return addedIds;
   }
 
   function setStatusBanner(status: DetectorStatus, reason?: string, modelVersion?: string, detail?: DetectorStatusDetail): void {
@@ -520,7 +682,51 @@ export function initDetector(urls: DetectorUrls): void {
     const element = $(id);
     if (element) element.addEventListener("click", handler);
   };
-  onClick("btn-analyse", () => void runQueue());
+  onClick("btn-analyse", () => void runScope("new"));
+  onClick("btn-add-current", () => void runScope("new"));
+  // Split-button dropdown.
+  const analyseMenu = $("analyse-menu");
+  const analyseMenuBtn = $("btn-analyse-menu");
+  const closeAnalyseMenu = () => {
+    if (analyseMenu) analyseMenu.hidden = true;
+    analyseMenuBtn?.setAttribute("aria-expanded", "false");
+  };
+  analyseMenuBtn?.addEventListener("click", () => {
+    if (!analyseMenu) return;
+    const opening = analyseMenu.hidden;
+    analyseMenu.hidden = !opening;
+    analyseMenuBtn.setAttribute("aria-expanded", String(opening));
+  });
+  document.addEventListener("click", (event) => {
+    if (analyseMenu && !analyseMenu.hidden && !(event.target as HTMLElement).closest(".split-btn")) {
+      closeAnalyseMenu();
+    }
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeAnalyseMenu();
+  });
+  document.querySelectorAll<HTMLButtonElement>("#analyse-menu [data-scope]").forEach((button) => {
+    button.addEventListener("click", () => {
+      closeAnalyseMenu();
+      const scope = button.getAttribute("data-scope") as AnalyseScope;
+      void runScope(scope);
+    });
+  });
+  // Status filter bar.
+  document.querySelectorAll<HTMLButtonElement>("#queue-filters [data-filter]").forEach((button) => {
+    button.addEventListener("click", () => {
+      statusFilter = button.getAttribute("data-filter") ?? "all";
+      document.querySelectorAll("#queue-filters [data-filter]").forEach((chip) => {
+        chip.setAttribute("aria-pressed", String(chip === button));
+      });
+      renderQueue();
+    });
+  });
+  // Selection controls.
+  onClick("btn-select-all", () => queue.selectAll());
+  onClick("btn-select-none", () => queue.selectNone());
+  onClick("btn-select-invert", () => queue.invertSelection());
+  onClick("btn-select-new", () => queue.selectNew());
   onClick("btn-pause", () => {
     queue.pause();
     syncControls();
@@ -533,20 +739,40 @@ export function initDetector(urls: DetectorUrls): void {
     queue.requestStop();
     syncControls();
   });
-  onClick("btn-restart", () => {
-    queue.restart();
-    renderQueue();
-    renderResults();
-    void runQueue();
+  onClick("btn-restart", async () => {
+    if (client.status !== "ready") {
+      toast(s.modelNotReady);
+      return;
+    }
+    viewingRun = null;
+    const outcome = queue.restart(classify);
+    if (outcome instanceof Promise) {
+      const result = await outcome;
+      syncControls();
+      await refreshCharts();
+      toast(result === "stopped" ? s.analysisStopped : s.analysisFinished);
+    }
   });
   onClick("btn-clear-queue", () => {
-    if (queue.running) return;
-    queue.clear();
+    if (queue.items.length === 0) return;
+    if (!window.confirm(s.clearAllConfirm)) return;
+    const count = queue.items.length;
+    const snapshot = queue.clearAll();
     viewingRun = null;
     renderQueue();
     renderResults();
     void refreshCharts();
     syncControls();
+    toast(s.clearedAll(count), {
+      label: s.undo,
+      onClick: () => {
+        queue.restore(snapshot);
+        renderQueue();
+        renderResults();
+        void refreshCharts();
+        syncControls();
+      },
+    });
   });
   onClick("detector-retry", () => {
     void client.load();
@@ -583,15 +809,15 @@ export function initDetector(urls: DetectorUrls): void {
     void refreshCharts();
     syncControls();
   });
-  onClick("btn-export-csv", () => exportCsv(displayedItems(), client.modelVersion || "unknown", lang));
-  onClick("btn-export-json", () => exportJson(displayedItems(), client.modelVersion || "unknown", lang));
+  onClick("btn-export-csv", () => exportCsv(displayedItems(), client.modelVersion || "unknown", lang, settings.classThreshold));
+  onClick("btn-export-json", () => exportJson(displayedItems(), client.modelVersion || "unknown", lang, settings.classThreshold));
   onClick("btn-export-xlsx", () => {
-    void exportXlsx(displayedItems(), client.modelVersion || "unknown", lang).catch((error: unknown) =>
+    void exportXlsx(displayedItems(), client.modelVersion || "unknown", lang, settings.classThreshold).catch((error: unknown) =>
       toast(s.spreadsheetExportFailed(localizeErrorMessage(error instanceof Error ? error.message : String(error), lang))),
     );
   });
   onClick("btn-export-pdf", () => {
-    void exportPdf(displayedItems(), client.modelVersion || "unknown", lang).catch((error: unknown) =>
+    void exportPdf(displayedItems(), client.modelVersion || "unknown", lang, settings.classThreshold).catch((error: unknown) =>
       toast(s.pdfExportFailed(localizeErrorMessage(error instanceof Error ? error.message : String(error), lang))),
     );
   });
@@ -664,6 +890,51 @@ export function initDetector(urls: DetectorUrls): void {
     });
   }
 
+  // Threshold (Settings + results toolbar stay in sync; display only, so
+  // changing it re-renders from stored probabilities without re-running).
+  const thresholdSelect = $<HTMLSelectElement>("threshold-select");
+  const settingThreshold = $<HTMLSelectElement>("setting-threshold");
+  const syncThresholdInputs = () => {
+    const value = String(settings.classThreshold);
+    if (thresholdSelect) thresholdSelect.value = value;
+    if (settingThreshold) settingThreshold.value = value;
+  };
+  const onThresholdChange = (select: HTMLSelectElement | null) => {
+    if (!select) return;
+    select.addEventListener("change", () => {
+      settings.classThreshold = normalizeThreshold(Number(select.value));
+      saveSettings(settings);
+      syncThresholdInputs();
+      renderResults();
+      void refreshCharts();
+    });
+  };
+  onThresholdChange(thresholdSelect);
+  onThresholdChange(settingThreshold);
+  syncThresholdInputs();
+
+  // Chart count toggle: top prediction vs all classes above threshold.
+  const syncChartToggle = () => {
+    document.querySelectorAll<HTMLButtonElement>("[data-chart-count]").forEach((button) => {
+      button.setAttribute(
+        "aria-pressed",
+        String(button.getAttribute("data-chart-count") === settings.chartCountMode),
+      );
+    });
+  };
+  document.querySelectorAll<HTMLButtonElement>("[data-chart-count]").forEach((button) => {
+    button.addEventListener("click", () => {
+      settings.chartCountMode =
+        button.getAttribute("data-chart-count") === "above-threshold"
+          ? "above-threshold"
+          : "top";
+      saveSettings(settings);
+      syncChartToggle();
+      void refreshCharts();
+    });
+  });
+  syncChartToggle();
+
   // Sample gallery: licensed stock images already on this site.
   document.querySelectorAll<HTMLButtonElement>("[data-sample-url]").forEach((button) => {
     button.addEventListener("click", async () => {
@@ -676,9 +947,18 @@ export function initDetector(urls: DetectorUrls): void {
         if (!response.ok) throw new Error(s.sampleFetchFailed(response.status));
         const blob = await response.blob();
         const file = new File([blob], name, { type: blob.type || "image/jpeg" });
-        await addFiles([file]);
-        if (client.status === "ready") void runQueue();
-        else toast(s.sampleAddedWait);
+        const addedIds = await addFiles([file]);
+        if (client.status === "ready" && addedIds.length > 0) {
+          viewingRun = null;
+          const outcome = queue.enqueue(addedIds, classify);
+          if (outcome instanceof Promise) {
+            void outcome.then(async (result) => {
+              syncControls();
+              await refreshCharts();
+              toast(result === "stopped" ? s.analysisStopped : s.analysisFinished);
+            });
+          }
+        } else if (addedIds.length > 0) toast(s.sampleAddedWait);
       } catch (error) {
         toast(s.couldNotLoadSample(localizeErrorMessage(error instanceof Error ? error.message : String(error), lang)));
       } finally {
