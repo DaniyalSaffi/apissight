@@ -8,7 +8,7 @@ export const faqs: FaqItem[] = [
   {
     question: "What does the detector do?",
     answer:
-      "It checks a photo in two stages. Stage 1 asks whether the photo shows a honeybee or a beehive. Only photos that pass Stage 1 go to Stage 2, which assigns one of four labels: Healthy, Deformed Wing Virus (DWV), Varroa Mite Infestation, or Chalkbrood Disease. Photos that fail Stage 1 never reach Stage 2. The live detector is not yet available; the models are being verified.",
+      "It checks a photo in two stages. Stage 1 asks whether the photo shows a honeybee or a beehive. Only photos that pass Stage 1 go to Stage 2, which assigns one of four labels: Healthy, Deformed Wing Virus (DWV), Varroa Mite Infestation, or Chalkbrood Disease. Photos that fail Stage 1 never reach Stage 2. The converted models are published in this repository and run on your device.",
   },
   {
     question: "Is this a diagnosis?",
@@ -18,7 +18,7 @@ export const faqs: FaqItem[] = [
   {
     question: "How accurate is it?",
     answer:
-      "Reported project results from the final report and the project poster are published on the Research page, each with its exact source. Three values are withheld until the team confirms in writing that each was independently measured in this project and on which test set. None of those figures describes the two demo models. The demo models will be measured only after the parity run, and only those measured figures will appear on the Models and data page.",
+      "Reported project results from the final report and the project poster are published on the Research page, each with its exact source. Three values are withheld until the team confirms in writing that each was independently measured in this project and on which test set. None of those figures describes the two demo models. Independent measurement of the demo models is pending; only measured figures from a labelled set will appear on the Models and data page.",
   },
   {
     question: "Does it count bees or assess colony strength?",
@@ -33,7 +33,7 @@ export const faqs: FaqItem[] = [
   {
     question: "Are my photos uploaded?",
     answer:
-      "No. Images are analysed on your device and are not uploaded. The detector interface is built, but the models are not loaded yet, so no analysis runs yet. See the Privacy page.",
+      "No. Images are analysed on your device and are not uploaded. See the Privacy page.",
   },
   {
     question: "Who built this?",
@@ -48,11 +48,11 @@ export const faqs: FaqItem[] = [
   {
     question: "Can I use the models or the code?",
     answer:
-      "No licence, open-source, or patent claim is made on this site. Ownership and licensing between the university, the industry partner, and the team are not yet confirmed. Do not assume any model, image, or text here may be reused until that decision is published.",
+      "All rights reserved. No licence is granted. Contact the team for reuse. The converted models are published in the public repository for the live detector; that does not grant reuse rights.",
   },
   {
     question: "How do I contact the team?",
     answer:
-      "Email, LinkedIn, and WhatsApp details are on the Contact page. The message form is still a placeholder and sends nothing until a form service is connected.",
+      "Email, LinkedIn, and WhatsApp details are on the Contact page. The message form sends nothing until the team supplies its form key.",
   },
 ];

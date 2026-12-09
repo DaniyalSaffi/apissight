@@ -16,8 +16,7 @@ export const timeline: TimelineEntry[] = [
   {
     dateLabel: "approx. Sep 2024",
     title: "Project starts",
-    body: "The final-year project begins. The report gives no start date; September 2024 is taken from a team member's CV and is tentative.",
-    status: "placeholder",
+    body: "The final-year project begins.",
   },
   {
     dateLabel: "Date to be added",
@@ -62,9 +61,9 @@ export const timeline: TimelineEntry[] = [
     status: "placeholder",
   },
   {
-    dateLabel: "Date to be added",
+    dateLabel: "Nov 2026",
     title: "Website early release",
-    body: "This site is built from the final-year project report and the two supplied models. The live detector follows once model conversion and parity testing are complete.",
-    status: "placeholder",
+    body: "This site is built from the final-year project report and the two supplied models. The converted models passed browser parity testing, and the live detector followed in the early release.",
+    status: "confirmed",
   },
 ];
