@@ -580,6 +580,7 @@ const languages: Array<{ code: LangCode; label: string; short: string }> = [
             panel.hidden = !active;
             panel.setAttribute("role", "tabpanel");
             panel.id = panel.id || `${tabsEl.id}-panel-${panel.dataset.tabPanel}`;
+            panel.setAttribute("aria-labelledby", `${tabsEl.id}-tab-${panel.dataset.tabPanel}`);
           });
           if (focus) tab.focus();
         }
@@ -594,7 +595,19 @@ const languages: Array<{ code: LangCode; label: string; short: string }> = [
             if (next) { event.preventDefault(); select(next, true); }
           });
         });
-        if (tabs.length) select(tabs[0], false);
+        if (tabs.length) {
+          // Deep link: #how-it-works etc. selects the tab whose panel
+          // contains the target (or whose panel id matches the hash).
+          let initial = tabs[0];
+          if (location.hash.length > 1) {
+            const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+            const panel = target?.closest("[data-tab-panel]");
+            if (panel && tabsEl.contains(panel)) {
+              initial = tabs.find((t) => t.dataset.tab === panel.dataset.tabPanel) || initial;
+            }
+          }
+          select(initial, false);
+        }
       });
 
       // ---- Toast helper ----
