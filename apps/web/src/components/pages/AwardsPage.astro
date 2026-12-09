@@ -1,0 +1,38 @@
+---
+import PageHeader from "../PageHeader.astro";
+import StatusBadge from "../StatusBadge.astro";
+import { awards } from "../../data/awards";
+import { localizePath } from "../../i18n/index";
+import type { LangCode } from "../../site.config";
+
+const { lang = "en" } = Astro.props as { lang?: LangCode };
+const lh = (path: string) => localizePath(path, lang);
+---
+  <PageHeader
+    title="Awards"
+    intro="Team placings are shown as statements by the project team, never as verified facts. Organiser-confirmed event facts are shown separately, with links, so the two are never mixed."
+  >
+    <p><StatusBadge kind="pending" label="Certificate to be added" /></p>
+  </PageHeader>
+  <div class="container">
+    {awards.map((award) => (
+      <article class="card" style="margin-bottom:1.2rem;">
+        <h2 style="margin-top:0;">{award.event}</h2>
+        <p><strong>Organiser:</strong> {award.organiser}</p>
+        <p><strong>Date:</strong> {award.eventDate}</p>
+        <h3>What the organiser publishes</h3>
+        <p>{award.organiserFacts}</p>
+        <p>
+          <a href={award.organiserUrl} rel="noopener">Organiser page (external link)</a>
+        </p>
+        <h3>Team claim</h3>
+        <p>
+          {award.teamClaim} <StatusBadge kind="pending" label="Certificate to be added" />
+        </p>
+      </article>
+    ))}
+
+    <p class="muted small">
+      Award claims above are statements by the project team. Certificates are to be added.
+    </p>
+  </div>

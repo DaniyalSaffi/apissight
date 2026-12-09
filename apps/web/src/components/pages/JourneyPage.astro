@@ -1,0 +1,42 @@
+---
+import PageHeader from "../PageHeader.astro";
+import PlaceholderBox from "../PlaceholderBox.astro";
+import StatusBadge from "../StatusBadge.astro";
+import { timeline } from "../../data/timeline";
+import { href, type LangCode } from "../../site.config";
+import { localizePath } from "../../i18n/index";
+
+const { lang = "en" } = Astro.props as { lang?: LangCode };
+const lh = (path: string) => localizePath(path, lang);
+---
+  <PageHeader
+    title="Journey"
+    intro="From a final-year project brief to this site. Dates come from the report or public sources. Tentative dates are marked approx., and dates still being confirmed are shown as placeholders, not guessed."
+  />
+  <div class="container">
+    <PlaceholderBox text="journey video (hosted externally, with captions and transcript) and dated photos, with permissions confirmed" />
+    <h2 class="visually-hidden">Timeline</h2>
+    <ol class="timeline">
+      {timeline.map((entry) => (
+        <li>
+          <div class="date">{entry.dateLabel}</div>
+          <h3 style="margin-top:0.2rem;">{entry.title}</h3>
+          <p>{entry.body}</p>
+          {entry.status === "certificate to be added" && <StatusBadge kind="pending" label="Certificate to be added" />}
+          {entry.status === "photos to be added" && <StatusBadge kind="pending" label="Photos to be added" />}
+          {entry.status === "placeholder" && <StatusBadge kind="pending" label="Date to be confirmed" />}
+        </li>
+      ))}
+    </ol>
+    <h2>Dates still being confirmed</h2>
+    <p>
+      Some dates are still being confirmed, including the SAWiE collaboration start, the HBRI and
+      NARC visit dates, and the report submission and defence dates. They are shown as placeholders
+      rather than guessed.
+    </p>
+    <p>
+      <a href={lh("/awards")}>Awards, with organiser sources</a> ·
+      <a href={lh("/field-work")}>Field work, as stated by the team</a> ·
+      <a href={lh("/research")}>Research summary</a>
+    </p>
+  </div>
