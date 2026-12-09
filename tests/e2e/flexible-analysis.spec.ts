@@ -66,10 +66,11 @@ test("upload arrives as New, selection/filter/scopes work, threshold re-renders,
   // Threshold card: other possibilities, prediction note, tooltip.
   const card = page.locator(".result-card").first();
   await expect(card).toContainText("Model prediction, not a diagnosis");
-  await expect(card.locator(".tooltip-btn")).toHaveAttribute(
-    "title",
+  await card.locator(".tooltip-btn").click();
+  await expect(card.locator(".tooltip-pop")).toContainText(
     /not a medical probability.*mutually exclusive in training/,
   );
+  await page.keyboard.press("Escape");
   const before = await card.locator(".other-possibilities li").count();
   await page.locator("#threshold-select").selectOption("0.5");
   await expect(page.locator("#setting-threshold")).toHaveValue("0.5");
