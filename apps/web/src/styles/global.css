@@ -599,3 +599,24 @@ figcaption { font-size: 0.9rem; color: var(--text-muted); margin-top: 0.4rem; }
 [dir="rtl"] .conf-bar > span { inset-inline-start: 0; }
 [dir="rtl"] table { text-align: start; }
 .raw-label { display: block; font-size: 0.82em; color: var(--text-muted); font-weight: 400; }
+
+/* D4 responsive QA: safe-area insets, reference list, architecture diagram. */
+.container { padding-inline: max(var(--space-2), env(safe-area-inset-left)) max(var(--space-2), env(safe-area-inset-right)); }
+.site-footer { padding-bottom: calc(var(--space-3) + env(safe-area-inset-bottom)); }
+.reference-list { display: grid; gap: 0.75rem; padding-inline-start: 1.5rem; }
+.reference-list li { overflow-wrap: anywhere; }
+.architecture-figure { margin: var(--space-2) 0; color: var(--link); }
+.architecture-figure svg { width: 100%; height: auto; }
+.arch-box { fill: var(--surface); stroke: var(--border); }
+.arch-box-accent { fill: var(--surface-muted, var(--surface)); stroke: var(--link); }
+.arch-text { fill: var(--text); font-size: 15px; font-weight: 600; }
+.arch-sub { fill: var(--text-muted); font-size: 12.5px; }
+.arch-arrow { stroke: var(--link); stroke-width: 2; fill: none; marker-end: url(#arch-arrowhead); }
+@media (max-width: 640px) {
+  .reference-list { padding-inline-start: 1.25rem; }
+}
+#banner-dismiss { min-width: 44px; min-height: 44px; margin-block: -0.5rem; }
+.reference-list { max-width: 100%; }
+.reference-list li { min-width: 0; }
+[dir="rtl"] .reference-list li[lang="en"] { text-align: left; }
+.reference-list { list-style-position: inside; }
