@@ -2,6 +2,7 @@
 import PageHeader from "../PageHeader.astro";
 import StatusBadge from "../StatusBadge.astro";
 import Tabs from "../ui/Tabs.astro";
+import Accordion from "../ui/Accordion.astro";
 import type { LangCode } from "../../site.config";
 import { localizePath } from "../../i18n/index";
 
@@ -29,6 +30,20 @@ const copy = {
       "Model card for the two converted demo models published on this site. Independent measurement of the demo models is pending. Reported project results live on the Research page and do not describe these files.",
     tabsLabel: "Models and data sections",
     tabs: ["Overview", "Labels", "Limitations", "Browser parity", "Versions"],
+    moreDetails: "More details",
+    reportRefs: "Report references",
+    overviewSummary:
+      "Two demo models run in your browser: the first checks whether a photo shows a honey bee or beehive, and the second checks health if the first passes. The models are never retrained or changed, apart from conversion for the browser. Independent measurement of these demo models is still pending, so no accuracy figure is published for them.",
+    labelsSummary:
+      "These are the exact names the two models can give a photo. Stage 1 has two possible answers and Stage 2 has four. Stage 2 only runs when Stage 1 says the photo shows a honey bee or beehive.",
+    limitsSummary:
+      "Use this as help with a decision, not as a diagnosis. It works best with close, well-lit photos, and poor photos can give unreliable results. Some problems have no visible sign, so a photo check cannot spot everything.",
+    paritySummary:
+      "We checked that the browser version gives the same answers as the original on 32 unlabelled images, and it matched on all of them. That only shows the conversion kept the behaviour; it does not show how accurate the models are. A labelled set is still needed to measure accuracy.",
+    versionsSummary:
+      "This is the version of the converted models now published on this site. The long codes in the details identify the original files they came from, so anyone can check they match.",
+    overviewRefs: ["§4.3", "§4.4", "§4.6", "§11.4.1", "Chapter 9", "Chapter 11", "Chapters 4, 5, 11, and 12", "Chapter 12 and Chapter 5"],
+    limitsRefs: ["§6.3.1", "§11.8", "§6.5.1"],
     inScopeH: "Models in scope",
     tableHeads: ["Stage", "File (as supplied)", "Output", "Labels file"],
     stage1Gate: "Stage 1 — gate",
@@ -54,7 +69,7 @@ const copy = {
       "Photos over about 20 megapixels are refused with a clear message, to protect phone memory. Analysis runs in a worker, one image at a time.",
     ],
     preprocessingNote:
-      "The report describes different training preprocessing (a 0 to 1 range with aspect-preserving padding, §4.3). That description does not apply to the demo. The inference code above is authoritative for the demo, and the parity test checks it.",
+      "The report describes different training preprocessing (a 0 to 1 range with aspect-preserving padding). That description does not apply to the demo. The inference code above is authoritative for the demo, and the parity test checks it.",
     measuredH: "Measured performance",
     measuredP:
       "Independent measurement of the demo models is pending. No accuracy figure is published for the demo models.",
@@ -73,19 +88,24 @@ const copy = {
       "page. They describe the project as reported — not these two files. Publishing any report figure as if it described these files would mislead readers. Measured figures only, after a labelled measurement run and owner approval.",
     trainingH: "Training data as described in the report",
     trainingP:
-      "Per model, with section citations. These describe the report's datasets. They are not verified as the training data for the supplied files.",
+      "Per model. These describe the report's datasets. They are not verified as the training data for the supplied files.",
     training: [
-      "Binary classifier: over 50,000 images (35,000 bee images, 15,000 others), split for training and checking, with augmentation (§4.4).",
-      "YOLO-based bee counting (research): 10,000 manually annotated hive images with over 20,000 bee boxes (§4.6). No counting model is supplied here.",
-      "Disease testing set in Chapter 11: over 5,000 labelled images across the four labels, with part held out for testing (§11.4.1).",
+      "Binary classifier: over 50,000 images (35,000 bee images, 15,000 others), split for training and checking, with augmentation.",
+      "YOLO-based bee counting (research): 10,000 manually annotated hive images with over 20,000 bee boxes. No counting model is supplied here.",
+      "Disease testing set: over 5,000 labelled images across the four labels, with part held out for testing.",
     ],
     trainingSources:
-      "Sources named in the report (Chapter 9): public datasets, web-collected material, and field photos and videos from unnamed apiaries. No dataset names, links, or licences are given. Licences and consent are therefore recorded as unknown. No training images are republished here.",
+      "Sources named in the report: public datasets, web-collected material, and field photos and videos from unnamed apiaries. No dataset names, links, or licences are given. Licences and consent are therefore recorded as unknown. No training images are republished here.",
     labelsH: "Labels (exact)", classWord: "Class", modelLabelWord: "Model label",
     stage1Word: "Stage 1",
     stage2Word: "Stage 2",
-    stage1Names: [null, null] as (string | null)[],
-    stage2Names: [null, null, null, null] as (string | null)[],
+    stage1Names: ["Honey Bee or Beehive", "Not Honey Bee or Not Beehive"] as (string | null)[],
+    stage2Names: [
+      "Healthy",
+      "Deformed Wing Virus (DWV)",
+      "Varroa Mite Infestation",
+      "Chalkbrood Disease",
+    ] as (string | null)[],
     gateP:
       'Stage 2 runs only when the Stage 1 label starts with "0". This gate comes from the working inference code, not from the report.',
     limitsH: "Intended use and limits",
@@ -94,9 +114,9 @@ const copy = {
       "Stage 2 has no “none of the above” option, so every image that passes Stage 1 receives one of the four labels.",
       "Stage 1 may reject close-ups of comb, larvae or mites that do not show bees.",
       "Intended use: decision support for beekeepers and inspectors, from close, well-lit photos. Not a diagnosis.",
-      "Visual-only checking cannot spot internal disease with no visible sign (report §6.3.1).",
-      "Poor photos (blur, darkness, distance) give unreliable results. The report's own checks were weakest on subtle and early-stage cases (§11.8).",
-      "Testing in the report stayed mainly in controlled settings (§6.5.1). Behaviour across seasons, regions, and bee species is not established here.",
+      "Visual-only checking cannot spot internal disease with no visible sign.",
+      "Poor photos (blur, darkness, distance) give unreliable results. The report's own checks were weakest on subtle and early-stage cases.",
+      "Testing in the report stayed mainly in controlled settings. Behaviour across seasons, regions, and bee species is not established here.",
       "Out of scope: Nosema, foulbrood, queen status, colony strength, and any treatment advice.",
     ],
     parityH: "Conversion and browser parity check",
@@ -121,6 +141,20 @@ const copy = {
       "Modellkarte für die zwei konvertierten Demo-Modelle, die auf dieser Website veröffentlicht sind. Eine unabhängige Messung der Demo-Modelle steht noch aus. Berichtete Projektergebnisse stehen auf der Forschungsseite und beschreiben diese Dateien nicht.",
     tabsLabel: "Abschnitte zu Modellen und Daten",
     tabs: ["Überblick", "Kennzeichnungen", "Grenzen", "Browser-Parität", "Versionen"],
+    moreDetails: "Mehr Details",
+    reportRefs: "Berichtsverweise",
+    overviewSummary:
+      "Zwei Demo-Modelle laufen in Ihrem Browser: Das erste prüft, ob ein Foto eine Honigbiene oder einen Bienenstock zeigt, und das zweite prüft die Gesundheit, wenn das erste besteht. Die Modelle werden nie neu trainiert oder verändert, abgesehen von der Konvertierung für den Browser. Eine unabhängige Messung dieser Demo-Modelle steht noch aus, daher wird für sie keine Genauigkeitszahl veröffentlicht.",
+    labelsSummary:
+      "Dies sind die genauen Namen, die die zwei Modelle einem Foto geben können. Stufe 1 hat zwei mögliche Antworten und Stufe 2 vier. Stufe 2 läuft nur, wenn Stufe 1 sagt, dass das Foto eine Honigbiene oder einen Bienenstock zeigt.",
+    limitsSummary:
+      "Nutzen Sie dies als Hilfe bei einer Entscheidung, nicht als Diagnose. Es funktioniert am besten mit nahen, gut beleuchteten Fotos, und schlechte Fotos können unzuverlässige Ergebnisse geben. Manche Probleme haben kein sichtbares Anzeichen, daher kann eine Foto-Prüfung nicht alles erkennen.",
+    paritySummary:
+      "Wir haben geprüft, ob die Browser-Version auf 32 nicht gekennzeichneten Bildern dieselben Antworten gibt wie das Original, und sie stimmte bei allen überein. Das zeigt nur, dass die Konvertierung das Verhalten erhalten hat; es zeigt nicht, wie genau die Modelle sind. Für die Messung der Genauigkeit wird weiterhin ein gekennzeichneter Satz benötigt.",
+    versionsSummary:
+      "Dies ist die Version der konvertierten Modelle, die jetzt auf dieser Website veröffentlicht ist. Die langen Codes in den Details kennzeichnen die ursprünglichen Dateien, aus denen sie stammen, damit jede Person prüfen kann, ob sie übereinstimmen.",
+    overviewRefs: ["§4.3", "§4.4", "§4.6", "§11.4.1", "Kapitel 9", "Kapitel 11", "Kapitel 4, 5, 11 und 12", "Kapitel 12 und Kapitel 5"],
+    limitsRefs: ["§6.3.1", "§11.8", "§6.5.1"],
     inScopeH: "Modelle im Umfang",
     tableHeads: ["Stufe", "Datei (wie bereitgestellt)", "Ausgabe", "Label-Datei"],
     stage1Gate: "Stufe 1 — Sperre",
@@ -147,7 +181,7 @@ const copy = {
       "Fotos mit mehr als etwa 20 Megapixeln werden mit einer klaren Nachricht abgelehnt, um den Telefonspeicher zu schützen. Die Analyse läuft in einem Worker, ein Bild nach dem anderen.",
     ],
     preprocessingNote:
-      "Der Bericht beschreibt eine andere Trainings-Vorverarbeitung (ein Bereich von 0 bis 1 mit seitenverhältniserhaltendem Padding, §4.3). Diese Beschreibung gilt nicht für die Demo. Der obige Inferenzcode ist für die Demo maßgeblich, und der Paritätstest prüft ihn.",
+      "Der Bericht beschreibt eine andere Trainings-Vorverarbeitung (ein Bereich von 0 bis 1 mit seitenverhältniserhaltendem Padding). Diese Beschreibung gilt nicht für die Demo. Der obige Inferenzcode ist für die Demo maßgeblich, und der Paritätstest prüft ihn.",
     measuredH: "Gemessene Leistung",
     measuredP:
       "Eine unabhängige Messung der Demo-Modelle steht noch aus. Für die Demo-Modelle wird keine Genauigkeitszahl veröffentlicht.",
@@ -166,14 +200,14 @@ const copy = {
       "veröffentlicht. Sie beschreiben das Projekt wie berichtet — nicht diese zwei Dateien. Jede Berichtszahl so zu veröffentlichen, als beschriebe sie diese Dateien, würde Leserinnen und Leser irreführen. Nur gemessene Zahlen, nach einem Messlauf mit gekennzeichneten Daten und Genehmigung durch den Eigentümer.",
     trainingH: "Trainingsdaten wie im Bericht beschrieben",
     trainingP:
-      "Je Modell, mit Abschnittsangaben. Diese beschreiben die Datensätze des Berichts. Sie sind nicht als Trainingsdaten für die bereitgestellten Dateien geprüft.",
+      "Je Modell. Diese beschreiben die Datensätze des Berichts. Sie sind nicht als Trainingsdaten für die bereitgestellten Dateien geprüft.",
     training: [
-      "Binärer Klassifikator: über 50,000 Bilder (35,000 Bienenbilder, 15,000 andere), aufgeteilt für Training und Prüfung, mit Augmentierung (§4.4).",
-      "YOLO-basierte Bienenzählung (Forschung): 10,000 manuell annotierte Beutenbilder mit über 20,000 Bienenboxen (§4.6). Hier wird kein Zählmodell bereitgestellt.",
-      "Krankheitstestdatensatz in Kapitel 11: über 5,000 gekennzeichnete Bilder über die vier Kennzeichnungen, mit einem für Tests zurückgehaltenen Teil (§11.4.1).",
+      "Binärer Klassifikator: über 50,000 Bilder (35,000 Bienenbilder, 15,000 andere), aufgeteilt für Training und Prüfung, mit Augmentierung.",
+      "YOLO-basierte Bienenzählung (Forschung): 10,000 manuell annotierte Beutenbilder mit über 20,000 Bienenboxen. Hier wird kein Zählmodell bereitgestellt.",
+      "Krankheitstestdatensatz: über 5,000 gekennzeichnete Bilder über die vier Kennzeichnungen, mit einem für Tests zurückgehaltenen Teil.",
     ],
     trainingSources:
-      "Im Bericht genannte Quellen (Kapitel 9): öffentliche Datensätze, aus dem Web gesammeltes Material sowie Feldfotos und -videos von nicht genannten Bienenständen. Es werden keine Datensatznamen, Links oder Lizenzen angegeben. Lizenzen und Einwilligungen sind daher als unbekannt vermerkt. Hier werden keine Trainingsbilder erneut veröffentlicht.",
+      "Im Bericht genannte Quellen: öffentliche Datensätze, aus dem Web gesammeltes Material sowie Feldfotos und -videos von nicht genannten Bienenständen. Es werden keine Datensatznamen, Links oder Lizenzen angegeben. Lizenzen und Einwilligungen sind daher als unbekannt vermerkt. Hier werden keine Trainingsbilder erneut veröffentlicht.",
     labelsH: "Kennzeichnungen (exakt)", classWord: "Klasse", modelLabelWord: "Modellbezeichnung",
     stage1Word: "Stufe 1",
     stage2Word: "Stufe 2",
@@ -195,9 +229,9 @@ const copy = {
       "Stufe 2 hat keine Option „keines der oben genannten“, daher erhält jedes Bild, das Stufe 1 besteht, eine der vier Kennzeichnungen.",
       "Stufe 1 kann Nahaufnahmen von Waben, Larven oder Milben ablehnen, die keine Bienen zeigen.",
       "Vorgesehene Nutzung: Entscheidungshilfe für Imkerinnen, Imker und Inspektorinnen und Inspektoren, aus nahen, gut beleuchteten Fotos. Keine Diagnose.",
-      "Rein visuelle Prüfung kann innere Krankheiten ohne sichtbares Anzeichen nicht erkennen (Bericht §6.3.1).",
-      "Schlechte Fotos (Unschärfe, Dunkelheit, Entfernung) geben unzuverlässige Ergebnisse. Die eigenen Prüfungen des Berichts waren bei subtilen und frühen Fällen am schwächsten (§11.8).",
-      "Die Tests im Bericht blieben hauptsächlich in kontrollierten Umgebungen (§6.5.1). Das Verhalten über Saisons, Regionen und Bienenarten hinweg ist hier nicht festgestellt.",
+      "Rein visuelle Prüfung kann innere Krankheiten ohne sichtbares Anzeichen nicht erkennen.",
+      "Schlechte Fotos (Unschärfe, Dunkelheit, Entfernung) geben unzuverlässige Ergebnisse. Die eigenen Prüfungen des Berichts waren bei subtilen und frühen Fällen am schwächsten.",
+      "Die Tests im Bericht blieben hauptsächlich in kontrollierten Umgebungen. Das Verhalten über Saisons, Regionen und Bienenarten hinweg ist hier nicht festgestellt.",
       "Nicht im Umfang: Nosema, Faulbrut, Königinnenstatus, Volksstärke und jegliche Behandlungsempfehlung.",
     ],
     parityH: "Konvertierung und Browser-Paritätsprüfung",
@@ -222,6 +256,20 @@ const copy = {
       "اس سائٹ پر شائع شدہ دو تبدیل شدہ ڈیمو ماڈلز کا ماڈل کارڈ۔ ڈیمو ماڈلز کی آزاد پیمائش زیر التوا ہے۔ رپورٹ شدہ منصوبے کے نتائج تحقیق کے صفحے پر ہیں اور ان فائلوں کو بیان نہیں کرتے۔",
     tabsLabel: "ماڈلز اور ڈیٹا کے حصے",
     tabs: ["جائزہ", "لیبلز", "حدود", "براؤزر پیریٹی", "ورژنز"],
+    moreDetails: "مزید تفصیل",
+    reportRefs: "رپورٹ کے حوالے",
+    overviewSummary:
+      "دو ڈیمو ماڈلز آپ کے براؤزر میں چلتے ہیں: پہلا جانچتا ہے کہ تصویر میں شہد کی مکھی یا چھتا ہے یا نہیں، اور اگر پہلا پاس ہو جائے تو دوسرا صحت جانچتا ہے۔ ماڈلز کو کبھی دوبارہ تربیت نہیں دی جاتی اور نہ بدلا جاتا ہے، سوائے براؤزر کے لیے تبدیلی کے۔ ان ڈیمو ماڈلز کی آزاد پیمائش ابھی زیر التوا ہے، اس لیے ان کے لیے درستگی کا کوئی عدد شائع نہیں کیا جاتا۔",
+    labelsSummary:
+      "یہ وہ عین نام ہیں جو دو ماڈلز کسی تصویر کو دے سکتے ہیں۔ مرحلہ 1 کے دو ممکنہ جواب ہیں اور مرحلہ 2 کے چار۔ مرحلہ 2 صرف اس وقت چلتا ہے جب مرحلہ 1 کہے کہ تصویر میں شہد کی مکھی یا چھتا ہے۔",
+    limitsSummary:
+      "اسے فیصلے میں مدد کے طور پر استعمال کریں، تشخیص کے طور پر نہیں۔ یہ قریبی، اچھی روشنی والی تصاویر کے ساتھ سب سے بہتر کام کرتا ہے، اور خراب تصاویر ناقابل اعتماد نتائج دے سکتی ہیں۔ کچھ مسائل کی کوئی ظاہری علامت نہیں ہوتی، اس لیے تصویر کی جانچ سب کچھ نہیں پہچان سکتی۔",
+    paritySummary:
+      "ہم نے جانچا کہ براؤزر ورژن 32 غیر لیبل شدہ تصاویر پر اصل جیسے جواب دیتا ہے یا نہیں، اور یہ سب پر میل کھایا۔ اس سے صرف یہ ظاہر ہوتا ہے کہ تبدیلی نے رویہ برقرار رکھا؛ اس سے یہ ظاہر نہیں ہوتا کہ ماڈلز کتنے درست ہیں۔ درستگی ناپنے کے لیے لیبل شدہ سیٹ ابھی بھی درکار ہے۔",
+    versionsSummary:
+      "یہ تبدیل شدہ ماڈلز کا وہ ورژن ہے جو اب اس سائٹ پر شائع ہے۔ تفصیل میں موجود لمبے کوڈز ان اصل فائلوں کی شناخت کرتے ہیں جن سے یہ بنے، تاکہ کوئی بھی جانچ سکے کہ وہ میل کھاتے ہیں۔",
+    overviewRefs: ["§4.3", "§4.4", "§4.6", "§11.4.1", "باب 9", "باب 11", "ابواب 4، 5، 11، اور 12", "باب 12 اور باب 5"],
+    limitsRefs: ["§6.3.1", "§11.8", "§6.5.1"],
     inScopeH: "دائرہ کار میں ماڈلز",
     tableHeads: ["مرحلہ", "فائل (جیسے فراہم کی گئی)", "آؤٹ پٹ", "لیبل فائل"],
     stage1Gate: "مرحلہ 1 — گیٹ",
@@ -247,7 +295,7 @@ const copy = {
       "تقریباً 20 میگا پکسل سے بڑی تصاویر واضح پیغام کے ساتھ مسترد کر دی جاتی ہیں، فون کی میموری کی حفاظت کے لیے۔ تجزیہ ورکر میں چلتا ہے، ایک وقت میں ایک تصویر۔",
     ],
     preprocessingNote:
-      "رپورٹ مختلف تربیتی پری پروسیسنگ بیان کرتی ہے (تناسب برقرار رکھنے والی پیڈنگ کے ساتھ 0 سے 1 کی حد، §4.3)۔ وہ تفصیل ڈیمو پر لاگو نہیں ہوتی۔ اوپر کا انفرنس کوڈ ڈیمو کے لیے مستند ہے، اور پیریٹی جانچ اس کی جانچ کرتی ہے۔",
+      "رپورٹ مختلف تربیتی پری پروسیسنگ بیان کرتی ہے (تناسب برقرار رکھنے والی پیڈنگ کے ساتھ 0 سے 1 کی حد)۔ وہ تفصیل ڈیمو پر لاگو نہیں ہوتی۔ اوپر کا انفرنس کوڈ ڈیمو کے لیے مستند ہے، اور پیریٹی جانچ اس کی جانچ کرتی ہے۔",
     measuredH: "ناپی گئی کارکردگی",
     measuredP:
       "ڈیمو ماڈلز کی آزاد پیمائش زیر التوا ہے۔ ڈیمو ماڈلز کے لیے کوئی درستگی کا عدد شائع نہیں کیا جاتا۔",
@@ -266,14 +314,14 @@ const copy = {
       "کے صفحے پر شائع ہیں۔ وہ منصوبے کو جیسا رپورٹ کیا گیا بیان کرتے ہیں — ان دو فائلوں کو نہیں۔ رپورٹ کے کسی عدد کو اس طرح شائع کرنا جیسے وہ ان فائلوں کو بیان کرتا ہو، قارئین کو گمراہ کرے گا۔ صرف ناپے گئے اعداد، لیبل شدہ پیمائش اور مالک کی منظوری کے بعد۔",
     trainingH: "تربیتی ڈیٹا جیسا رپورٹ میں بیان کیا گیا",
     trainingP:
-      "فی ماڈل، سیکشن حوالوں کے ساتھ۔ یہ رپورٹ کے ڈیٹا سیٹس کو بیان کرتے ہیں۔ وہ فراہم کردہ فائلوں کے لیے تربیتی ڈیٹا کے طور پر تصدیق شدہ نہیں ہیں۔",
+      "فی ماڈل۔ یہ رپورٹ کے ڈیٹا سیٹس کو بیان کرتے ہیں۔ وہ فراہم کردہ فائلوں کے لیے تربیتی ڈیٹا کے طور پر تصدیق شدہ نہیں ہیں۔",
     training: [
-      "بائنری کلاسیفائر: 50,000 سے زیادہ تصاویر (35,000 مکھیوں کی تصاویر، 15,000 دیگر)، تربیت اور جانچ کے لیے تقسیم، آگمینٹیشن کے ساتھ (§4.4)۔",
-      "YOLO پر مبنی مکھیوں کی گنتی (تحقیق): 10,000 دستی طور پر تشریح شدہ چھتے کی تصاویر 20,000 سے زیادہ مکھیوں کے باکسز کے ساتھ (§4.6)۔ یہاں کوئی گنتی ماڈل فراہم نہیں کیا جاتا۔",
-      "باب 11 میں بیماری کی جانچ کا سیٹ: چار لیبلز میں 5,000 سے زیادہ لیبل شدہ تصاویر، جس کا ایک حصہ جانچ کے لیے الگ رکھا گیا (§11.4.1)۔",
+      "بائنری کلاسیفائر: 50,000 سے زیادہ تصاویر (35,000 مکھیوں کی تصاویر، 15,000 دیگر)، تربیت اور جانچ کے لیے تقسیم، آگمینٹیشن کے ساتھ۔",
+      "YOLO پر مبنی مکھیوں کی گنتی (تحقیق): 10,000 دستی طور پر تشریح شدہ چھتے کی تصاویر 20,000 سے زیادہ مکھیوں کے باکسز کے ساتھ۔ یہاں کوئی گنتی ماڈل فراہم نہیں کیا جاتا۔",
+      "بیماری کی جانچ کا سیٹ: چار لیبلز میں 5,000 سے زیادہ لیبل شدہ تصاویر، جس کا ایک حصہ جانچ کے لیے الگ رکھا گیا۔",
     ],
     trainingSources:
-      "رپورٹ میں نامزد ذرائع (باب 9): عوامی ڈیٹا سیٹس، ویب سے جمع کردہ مواد، اور نامعلوم چھتوں کی جگہوں سے فیلڈ تصاویر اور ویڈیوز۔ کوئی ڈیٹا سیٹ نام، لنکس، یا لائسنس نہیں دیے گئے۔ لائسنس اور رضامندی اس لیے نامعلوم کے طور پر درج ہیں۔ یہاں کوئی تربیتی تصاویر دوبارہ شائع نہیں کی جاتیں۔",
+      "رپورٹ میں نامزد ذرائع: عوامی ڈیٹا سیٹس، ویب سے جمع کردہ مواد، اور نامعلوم چھتوں کی جگہوں سے فیلڈ تصاویر اور ویڈیوز۔ کوئی ڈیٹا سیٹ نام، لنکس، یا لائسنس نہیں دیے گئے۔ لائسنس اور رضامندی اس لیے نامعلوم کے طور پر درج ہیں۔ یہاں کوئی تربیتی تصاویر دوبارہ شائع نہیں کی جاتیں۔",
     labelsH: "لیبلز (عین)", classWord: "کلاس", modelLabelWord: "ماڈل لیبل",
     stage1Word: "مرحلہ 1",
     stage2Word: "مرحلہ 2",
@@ -292,9 +340,9 @@ const copy = {
       "مرحلہ 2 میں ”مندرجہ بالا میں سے کوئی نہیں“ کا اختیار نہیں ہے، اس لیے مرحلہ 1 پاس کرنے والی ہر تصویر کو چار لیبلز میں سے ایک ملتا ہے۔",
       "مرحلہ 1 چھتے، لاروا یا مائٹس کی قریبی تصاویر مسترد کر سکتا ہے جن میں مکھیاں نظر نہ آئیں۔",
       "مطلوبہ استعمال: مکھی پالنے والوں اور معائنہ کاروں کے لیے فیصلے میں مدد، قریبی، اچھی روشنی والی تصاویر سے۔ تشخیص نہیں۔",
-      "صرف بصری جانچ بغیر ظاہری علامت کے اندرونی بیماری کو نہیں پہچان سکتی (رپورٹ §6.3.1)۔",
-      "خراب تصاویر (دھندلاپن، اندھیرا، فاصلہ) ناقابل اعتماد نتائج دیتی ہیں۔ رپورٹ کی اپنی جانچیں باریک اور ابتدائی مرحلے کے معاملات پر سب سے کمزور تھیں (§11.8)۔",
-      "رپورٹ میں جانچ بنیادی طور پر کنٹرول شدہ ماحول میں رہی (§6.5.1)۔ موسموں، علاقوں، اور مکھیوں کی اقسام میں رویہ یہاں ثابت نہیں ہے۔",
+      "صرف بصری جانچ بغیر ظاہری علامت کے اندرونی بیماری کو نہیں پہچان سکتی۔",
+      "خراب تصاویر (دھندلاپن، اندھیرا، فاصلہ) ناقابل اعتماد نتائج دیتی ہیں۔ رپورٹ کی اپنی جانچیں باریک اور ابتدائی مرحلے کے معاملات پر سب سے کمزور تھیں۔",
+      "رپورٹ میں جانچ بنیادی طور پر کنٹرول شدہ ماحول میں رہی۔ موسموں، علاقوں، اور مکھیوں کی اقسام میں رویہ یہاں ثابت نہیں ہے۔",
       "دائرہ کار سے باہر: نوزیما، فاؤل بروڈ، ملکہ کی حیثیت، کالونی کی طاقت، اور علاج کا کوئی مشورہ۔",
     ],
     parityH: "تبدیلی اور براؤزر پیریٹی جانچ",
@@ -326,6 +374,14 @@ const tabIds = ["overview", "labels", "limitations", "parity", "versions"];
     >
       <div class="tab-panel" data-tab-panel="overview" role="tabpanel" id="models-tabs-panel-overview">
         <h2>{t.tabs[0]}</h2>
+        <p>{t.overviewSummary}</p>
+          <div class="notice" aria-label={t.rightsLabel}>
+            <p><strong>{t.rights}</strong></p>
+          </div>
+          <h3>{t.measuredH}</h3>
+          <p><strong>{t.measuredP}</strong></p>
+          <p><StatusBadge kind="planned" label={t.parityBadge} /> <StatusBadge kind="pending" label={t.labelledBadge} /></p>
+        <Accordion title={t.moreDetails}>
           <h3>{t.inScopeH}</h3>
           <div class="table-wrap" tabindex="0">
             <table>
@@ -350,19 +406,12 @@ const tabIds = ["overview", "labels", "limitations", "parity", "versions"];
           <p>
             {t.publishedBefore} <code>1.0.0-converted</code>{t.publishedAfter} <code>.h5</code> {t.publishedEnd}
           </p>
-          <div class="notice" aria-label={t.rightsLabel}>
-            <p><strong>{t.rights}</strong></p>
-          </div>
-
           <h3>{t.preprocessingH}</h3>
           <ul>
             {t.preprocessing.map((item) => <li>{item}</li>)}
           </ul>
           <p class="small muted">{t.preprocessingNote}</p>
 
-          <h3>{t.measuredH}</h3>
-          <p><strong>{t.measuredP}</strong></p>
-          <p><StatusBadge kind="planned" label={t.parityBadge} /> <StatusBadge kind="pending" label={t.labelledBadge} /></p>
           <p>{t.whyP}</p>
           <ul>
             {t.why.map((item) => <li>{item}</li>)}
@@ -378,10 +427,18 @@ const tabIds = ["overview", "labels", "limitations", "parity", "versions"];
             {t.training.map((item) => <li>{item}</li>)}
           </ul>
           <p>{t.trainingSources}</p>
-
+        </Accordion>
+        <Accordion title={t.reportRefs}>
+          <ul>
+            {t.overviewRefs.map((ref) => <li>{ref}</li>)}
+          </ul>
+        </Accordion>
       </div>
       <div class="tab-panel" data-tab-panel="labels" role="tabpanel" id="models-tabs-panel-labels">
         <h2>{t.labelsH}</h2>
+        <p>{t.labelsSummary}</p>
+        <p>{t.gateP}</p>
+        <Accordion title={t.moreDetails}>
           <h3>{t.stage1Word}</h3>
           <div class="table-wrap" tabindex="0"><table class="details-table">
             <thead><tr><th scope="col">{t.classWord}</th><th scope="col">{t.modelLabelWord}</th></tr></thead>
@@ -392,28 +449,40 @@ const tabIds = ["overview", "labels", "limitations", "parity", "versions"];
             <thead><tr><th scope="col">{t.classWord}</th><th scope="col">{t.modelLabelWord}</th></tr></thead>
             <tbody>{rawStage2.map((raw, i) => (<tr><td>{t.stage2Names[i]}</td><td class="details-model-label"><code dir="ltr">{raw}</code></td></tr>))}</tbody>
           </table></div>
-          <p>{t.gateP}</p>
-
+        </Accordion>
       </div>
       <div class="tab-panel" data-tab-panel="limitations" role="tabpanel" id="models-tabs-panel-limitations">
         <h2>{t.limitsH}</h2>
+        <p>{t.limitsSummary}</p>
+        <Accordion title={t.moreDetails}>
           <ul>
             {t.limits.map((item) => <li>{item}</li>)}
           </ul>
-
+        </Accordion>
+        <Accordion title={t.reportRefs}>
+          <ul>
+            {t.limitsRefs.map((ref) => <li>{ref}</li>)}
+          </ul>
+        </Accordion>
       </div>
       <div class="tab-panel" data-tab-panel="parity" role="tabpanel" id="models-tabs-panel-parity">
         <h2>{t.parityH}</h2>
+        <p>{t.paritySummary}</p>
+        <Accordion title={t.moreDetails}>
         <ul>
           {t.parity.map((item) => <li>{item}</li>)}
         </ul>
+        </Accordion>
       </div>
       <div class="tab-panel" data-tab-panel="versions" role="tabpanel" id="models-tabs-panel-versions">
         <h2>{t.versionsH}</h2>
+        <p>{t.versionsSummary}</p>
+        <Accordion title={t.moreDetails}>
         <ul>
           <li>{t.versionBefore} <code>1.0.0-converted</code>. {t.stage1Sha} <code>4f112bbeca0102b13954d26b0c0ca525154a70fb1752dbdd012201d76370e2bc</code>. {t.stage2Sha} <code>b0e75a17983bdc8df74b4d854dd8c619ce1835c25627aaf6ce6d434e768fc0f4</code>.</li>
           <li>{t.conversion}</li>
         </ul>
+        </Accordion>
       </div>
     </Tabs>
     <p><a href={lh("/detector")}>{t.detectorLink}</a> · <a href={lh("/learn")}>{t.learnLink}</a></p>

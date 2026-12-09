@@ -25,7 +25,9 @@ test("project tabs switch and cited stats hide behind Sources", async ({ page })
     await page.locator(`#project-tabs-tab-${tab}`).click();
     await expect(page.locator(`#project-tabs-panel-${tab}`)).toBeVisible();
   }
-  const sources = page.locator("#project-tabs-panel-problem details", { hasText: "Sources" }).first();
+  // Plain-language pass: detail (incl. Sources) sits behind More details.
+  await page.locator("#project-tabs-panel-problem details > summary", { hasText: "More details" }).first().click();
+  const sources = page.locator("#project-tabs-panel-problem details", { hasText: "Sources" }).last();
   await sources.locator("summary").click();
   await expect(sources).toContainText("IPBES");
 });

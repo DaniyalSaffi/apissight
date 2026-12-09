@@ -3,7 +3,8 @@
  * the real models. Fails on console errors, failed same-origin requests,
  * dead controls, overflow and missing alt text. */
 import { test, expect, type Page } from "@playwright/test";
-import { statSync } from "node:fs";
+import { mkdirSync, statSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 
 const BEE = join(process.cwd(), "apps", "web", "public", "images", "stock", "bee_closeup.jpg");
@@ -150,6 +151,25 @@ test("audit detector controls: analyse, pause, resume, stop, restart, remove, cl
   await page.setInputFiles("#file-input", [BEE, VARROA, CHALK, APIARY, FLOWER, WING, COMB]);
   await expect(page.locator(".queue-item")).toHaveCount(7);
 
+  // Analyse split-button dropdown: seven scopes, counts shown, zero-count
+  // scopes disabled, menu closes on Escape.
+  await page.locator("#btn-analyse-menu").click();
+  await expect(page.locator("#analyse-menu")).toBeVisible();
+  await expect(page.locator("#analyse-menu [data-scope]")).toHaveCount(7);
+  await expect(page.locator('[data-scope="new"]')).toBeEnabled();
+  await expect(page.locator('[data-scope="retry-failed"]')).toBeDisabled();
+  await expect(page.locator('[data-scope="reanalyse-completed"]')).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#analyse-menu")).toBeHidden();
+
+  // Threshold control syncs with Settings and back.
+  await page.locator("#threshold-select").selectOption("0.35");
+  await page.locator("#detector-tabs-tab-settings").click();
+  await expect(page.locator("#setting-threshold")).toHaveValue("0.35");
+  await page.locator("#setting-threshold").selectOption("0.2");
+  await page.locator("#detector-tabs-tab-results").click();
+  await expect(page.locator("#threshold-select")).toHaveValue("0.2");
+
   // Remove one via its per-image menu, then analyse the rest.
   await page.locator(".item-menu > summary").first().click();
   await page.locator("[data-remove]").first().click();
@@ -213,6 +233,24 @@ test("audit detector controls: analyse, pause, resume, stop, restart, remove, cl
   await page.locator("#setting-low-conf").fill("0.5");
   await page.locator("#setting-auto").check();
   await expect(page.locator("#setting-auto")).toBeChecked();
+
+  // Video panel: open a generated clip, change interval, extract, close.
+  const auditDir = join(process.cwd(), "test-results", "audit-fixtures");
+  mkdirSync(auditDir, { recursive: true });
+  const clip = join(auditDir, "audit-clip.webm");
+  execFileSync("ffmpeg", ["-y", "-v", "error", "-f", "lavfi", "-i",
+    "testsrc2=duration=4:size=320x240:rate=10", "-c:v", "libvpx", "-b:v", "300k",
+    "-deadline", "realtime", "-cpu-used", "8", "-an", "-f", "webm", clip]);
+  await page.locator("#detector-tabs-tab-results").click();
+  await page.setInputFiles("#file-input", [clip]);
+  await expect(page.locator("#video-panel")).toBeVisible();
+  await expect(page.locator("#video-estimate")).not.toBeEmpty({ timeout: 30_000 });
+  await page.locator('[data-video-interval="1"]').click();
+  await expect(page.locator('[data-video-interval="1"]')).toHaveAttribute("aria-pressed", "true");
+  await page.locator("#video-extract").click();
+  await expect(page.locator(".video-snapshot").first()).toBeVisible({ timeout: 60_000 });
+  await page.locator("#video-close").click();
+  await expect(page.locator("#video-panel")).toBeHidden();
 
   await expectClean(page, seen, "detector audit");
 });
