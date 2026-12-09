@@ -123,7 +123,7 @@ import { href } from "../site.config";
       <li>Model version: <code>1.0.0-converted</code>. Stage 1 source SHA-256: <code>4f112bbeca0102b13954d26b0c0ca525154a70fb1752dbdd012201d76370e2bc</code>. Stage 2 source SHA-256: <code>b0e75a17983bdc8df74b4d854dd8c619ce1835c25627aaf6ce6d434e768fc0f4</code>.</li>
       <li>Conversion route: Keras to TensorFlow.js. Versions used: Python 3.10, TensorFlow 2.15.1, tf-keras 2.15.1, tensorflowjs 4.17.0, Pillow 10.4.0, NumPy 1.26.4, Node v22.23.4, Playwright 1.65.0.</li>
       <li>Browser parity check: 32 unlabelled images. Stage 1 agreement 32/32; Stage 2 agreement 32/32; gate agreement 32/32; maximum probability difference 0.00000289; pixel difference 0 on all 32 images in Chromium.</li>
-      <li>Tested browsers: Chromium and Firefox parity passed on the 32-image set, with Pillow-exact pixel difference 0 in both. WebKit parity is wired into the private hardening workflow; this note will be updated from that run if JPEG decoding differs there.</li>
+      <li>Tested browsers: Chromium, Firefox and WebKit parity passed on the 32-image set in the private hardening workflow, with Pillow-exact preprocessing and no gate mismatches.</li>
       <li>Parity is backend agreement only, not accuracy. A labelled set from the team or experts is still needed for measured accuracy.</li>
       <li>Any re-conversion or new model version needs a fresh parity run before it goes live.</li>
     </ul>
