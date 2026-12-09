@@ -1,0 +1,18 @@
+{
+  "version": "1.0.0-converted",
+  "stage": 1,
+  "inputSize": 224,
+  "inputRange": [
+    -1,
+    1
+  ],
+  "labels": [
+    "0 Honey Bee or Beehive",
+    "1 Not Honey Bee or Not Beehive"
+  ],
+  "validPrefix": "0",
+  "convertedFrom": "keras_model.h5",
+  "sourceSha256": "4f112bbeca0102b13954d26b0c0ca525154a70fb1752dbdd012201d76370e2bc",
+  "parityReport": null,
+  "note": "Converted output only. Do not ship until docs/PARITY_REPORT.md passes."
+}
