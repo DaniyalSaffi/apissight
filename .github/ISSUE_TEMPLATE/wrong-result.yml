@@ -1,0 +1,41 @@
+name: Wrong detector result
+description: Report a detector result that looks wrong. Do not attach photos containing people or location data.
+title: "Wrong result: "
+labels: ["detector"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting this. Please do not attach photos containing people, number plates, exact locations, or other private details. A short description is enough.
+  - type: input
+    id: predicted-label
+    attributes:
+      label: Predicted label
+      description: The Stage 1 and Stage 2 labels shown by the detector, with confidence if you have it.
+      placeholder: "Stage 1: Honey Bee or Beehive; Stage 2: Healthy Honey Bee or Healthy Beehive"
+    validations:
+      required: true
+  - type: input
+    id: expected-label
+    attributes:
+      label: Expected label
+      description: What you expected the detector to say.
+      placeholder: "Not a honeybee image / Varroa mite infestation / unsure"
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Photo type, lighting, distance, browser/device, and anything else that helps. No private location details.
+      placeholder: "Close-up of bees on a frame, daylight, Chrome on Android."
+    validations:
+      required: false
+  - type: input
+    id: model-version
+    attributes:
+      label: Model version
+      description: Shown on the detector page when the model is ready.
+      placeholder: "1.0.0-converted"
+    validations:
+      required: false
