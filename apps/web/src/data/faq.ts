@@ -17,7 +17,7 @@ export const faqs: FaqItem[] = [
     question: "What does the detector do?",
     category: "Detector",
     answer:
-      "It checks a photo in two stages. Stage 1 asks whether the photo shows a honeybee or a beehive. Only photos that pass Stage 1 go to Stage 2, which assigns one of four labels: Healthy, Deformed Wing Virus (DWV), Varroa Mite Infestation, or Chalkbrood Disease. Photos that fail Stage 1 never reach Stage 2. The converted models are published in this repository and run on your device.",
+      "It checks a photo in two stages. Stage 1 asks whether the photo shows a honeybee or a beehive. Only photos that pass Stage 1 go to Stage 2, which assigns one of four labels: Healthy, Deformed Wing Virus (DWV), Varroa Mite Infestation, or Chalkbrood Disease. Photos that fail Stage 1 never reach Stage 2. The converted models run on your device in the detector.",
   },
   {
     question: "Is this a diagnosis?",
@@ -65,7 +65,7 @@ export const faqs: FaqItem[] = [
     question: "Can I use the models or the code?",
     category: "Project",
     answer:
-      "All rights reserved. No licence is granted. Contact the team for reuse. The converted models are published in the public repository for the live detector; that does not grant reuse rights.",
+      "All rights reserved. No licence is granted. Contact the team for reuse. The converted models run on your device in the live detector; that does not grant reuse rights.",
   },
   {
     question: "How do I contact the team?",
@@ -114,7 +114,7 @@ const faqsDe: FaqItem[] = [
     question: "Was macht der Detektor?",
     category: "Detector",
     answer:
-      "Er prüft ein Foto in zwei Stufen. Stufe 1 fragt, ob das Foto eine Honigbiene oder einen Bienenstock zeigt. Nur Fotos, die Stufe 1 bestehen, gelangen zu Stufe 2, die eine von vier Beschriftungen vergibt: Gesund, Flügeldeformationsvirus (DWV), Varroamilbenbefall oder Kalkbrut. Fotos, die Stufe 1 nicht bestehen, erreichen Stufe 2 nie. Die konvertierten Modelle sind in diesem Repository veröffentlicht und laufen auf Ihrem Gerät.",
+      "Er prüft ein Foto in zwei Stufen. Stufe 1 fragt, ob das Foto eine Honigbiene oder einen Bienenstock zeigt. Nur Fotos, die Stufe 1 bestehen, gelangen zu Stufe 2, die eine von vier Beschriftungen vergibt: Gesund, Flügeldeformationsvirus (DWV), Varroamilbenbefall oder Kalkbrut. Fotos, die Stufe 1 nicht bestehen, erreichen Stufe 2 nie. Die konvertierten Modelle laufen auf Ihrem Gerät im Detektor.",
   },
   {
     question: "Ist das eine Diagnose?",
@@ -162,7 +162,7 @@ const faqsDe: FaqItem[] = [
     question: "Kann ich die Modelle oder den Code verwenden?",
     category: "Project",
     answer:
-      "Alle Rechte vorbehalten. Es wird keine Lizenz gewährt. Wenden Sie sich für eine Wiederverwendung an das Team. Die konvertierten Modelle sind für den Live-Detektor im öffentlichen Repository veröffentlicht; das gewährt keine Rechte zur Wiederverwendung.",
+      "Alle Rechte vorbehalten. Es wird keine Lizenz gewährt. Wenden Sie sich für eine Wiederverwendung an das Team. Die konvertierten Modelle laufen auf Ihrem Gerät im Live-Detektor; das gewährt keine Rechte zur Wiederverwendung.",
   },
   {
     question: "Wie kontaktiere ich das Team?",
@@ -177,7 +177,7 @@ const faqsUr: FaqItem[] = [
     question: "ڈیٹیکٹر کیا کرتا ہے؟",
     category: "Detector",
     answer:
-      "یہ ایک تصویر کو دو مراحل میں جانچتا ہے۔ مرحلہ 1 پوچھتا ہے کہ آیا تصویر میں شہد کی مکھی ہے یا چھتہ۔ صرف وہ تصاویر جو مرحلہ 1 پاس کرتی ہیں مرحلہ 2 تک جاتی ہیں، جو چار لیبلز میں سے ایک دیتا ہے: صحت مند، بدشکل پر وائرس (DWV)، ویروا مائٹ کا انفیسٹیشن، یا چاک بروڈ بیماری۔ جو تصاویر مرحلہ 1 میں ناکام ہوتی ہیں وہ کبھی مرحلہ 2 تک نہیں پہنچتیں۔ تبدیل شدہ ماڈلز اس ریپوزٹری میں شائع ہیں اور آپ کے آلے پر چلتے ہیں۔",
+      "یہ ایک تصویر کو دو مراحل میں جانچتا ہے۔ مرحلہ 1 پوچھتا ہے کہ آیا تصویر میں شہد کی مکھی ہے یا چھتہ۔ صرف وہ تصاویر جو مرحلہ 1 پاس کرتی ہیں مرحلہ 2 تک جاتی ہیں، جو چار لیبلز میں سے ایک دیتا ہے: صحت مند، بدشکل پر وائرس (DWV)، ویروا مائٹ کا انفیسٹیشن، یا چاک بروڈ بیماری۔ جو تصاویر مرحلہ 1 میں ناکام ہوتی ہیں وہ کبھی مرحلہ 2 تک نہیں پہنچتیں۔ تبدیل شدہ ماڈلز ڈیٹیکٹر میں آپ کے آلے پر چلتے ہیں۔",
   },
   {
     question: "کیا یہ تشخیص ہے؟",
@@ -224,7 +224,7 @@ const faqsUr: FaqItem[] = [
     question: "کیا میں ماڈلز یا کوڈ استعمال کر سکتا ہوں؟",
     category: "Project",
     answer:
-      "تمام حقوق محفوظ ہیں۔ کوئی لائسنس نہیں دیا جاتا۔ دوبارہ استعمال کے لیے ٹیم سے رابطہ کریں۔ تبدیل شدہ ماڈلز لائیو ڈیٹیکٹر کے لیے عوامی ریپوزٹری میں شائع ہیں؛ اس سے دوبارہ استعمال کے حقوق نہیں ملتے۔",
+      "تمام حقوق محفوظ ہیں۔ کوئی لائسنس نہیں دیا جاتا۔ دوبارہ استعمال کے لیے ٹیم سے رابطہ کریں۔ تبدیل شدہ ماڈلز لائیو ڈیٹیکٹر میں آپ کے آلے پر چلتے ہیں؛ اس سے دوبارہ استعمال کے حقوق نہیں ملتے۔",
   },
   {
     question: "میں ٹیم سے کیسے رابطہ کروں؟",
