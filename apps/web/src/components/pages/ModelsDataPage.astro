@@ -81,7 +81,7 @@ const copy = {
     ],
     trainingSources:
       "Sources named in the report (Chapter 9): public datasets, web-collected material, and field photos and videos from unnamed apiaries. No dataset names, links, or licences are given. Licences and consent are therefore recorded as unknown. No training images are republished here.",
-    labelsH: "Labels (exact)",
+    labelsH: "Labels (exact)", classWord: "Class", modelLabelWord: "Model label",
     stage1Word: "Stage 1",
     stage2Word: "Stage 2",
     stage1Names: [null, null] as (string | null)[],
@@ -174,7 +174,7 @@ const copy = {
     ],
     trainingSources:
       "Im Bericht genannte Quellen (Kapitel 9): öffentliche Datensätze, aus dem Web gesammeltes Material sowie Feldfotos und -videos von nicht genannten Bienenständen. Es werden keine Datensatznamen, Links oder Lizenzen angegeben. Lizenzen und Einwilligungen sind daher als unbekannt vermerkt. Hier werden keine Trainingsbilder erneut veröffentlicht.",
-    labelsH: "Kennzeichnungen (exakt)",
+    labelsH: "Kennzeichnungen (exakt)", classWord: "Klasse", modelLabelWord: "Modellbezeichnung",
     stage1Word: "Stufe 1",
     stage2Word: "Stufe 2",
     stage1Names: [
@@ -274,7 +274,7 @@ const copy = {
     ],
     trainingSources:
       "رپورٹ میں نامزد ذرائع (باب 9): عوامی ڈیٹا سیٹس، ویب سے جمع کردہ مواد، اور نامعلوم چھتوں کی جگہوں سے فیلڈ تصاویر اور ویڈیوز۔ کوئی ڈیٹا سیٹ نام، لنکس، یا لائسنس نہیں دیے گئے۔ لائسنس اور رضامندی اس لیے نامعلوم کے طور پر درج ہیں۔ یہاں کوئی تربیتی تصاویر دوبارہ شائع نہیں کی جاتیں۔",
-    labelsH: "لیبلز (عین)",
+    labelsH: "لیبلز (عین)", classWord: "کلاس", modelLabelWord: "ماڈل لیبل",
     stage1Word: "مرحلہ 1",
     stage2Word: "مرحلہ 2",
     stage1Names: ["شہد کی مکھی یا چھتا", "شہد کی مکھی یا چھتا نہیں"] as (string | null)[],
@@ -382,26 +382,16 @@ const tabIds = ["overview", "labels", "limitations", "parity", "versions"];
       </div>
       <div class="tab-panel" data-tab-panel="labels" role="tabpanel" id="models-tabs-panel-labels">
         <h2>{t.labelsH}</h2>
-          <p>
-            {t.stage1Word}:{" "}
-            {rawStage1.map((raw, i) => (
-              <>
-                {t.stage1Names[i] && <>{t.stage1Names[i]}<br /></>}
-                <code>{raw}</code>
-                {i < rawStage1.length - 1 && <><br /></>}
-              </>
-            ))}
-          </p>
-          <p>
-            {t.stage2Word}:{" "}
-            {rawStage2.map((raw, i) => (
-              <>
-                {t.stage2Names[i] && <>{t.stage2Names[i]}<br /></>}
-                <code>{raw}</code>
-                {i < rawStage2.length - 1 && <><br /></>}
-              </>
-            ))}
-          </p>
+          <h3>{t.stage1Word}</h3>
+          <div class="table-wrap" tabindex="0"><table class="details-table">
+            <thead><tr><th scope="col">{t.classWord}</th><th scope="col">{t.modelLabelWord}</th></tr></thead>
+            <tbody>{rawStage1.map((raw, i) => (<tr><td>{t.stage1Names[i]}</td><td class="details-model-label"><code dir="ltr">{raw}</code></td></tr>))}</tbody>
+          </table></div>
+          <h3>{t.stage2Word}</h3>
+          <div class="table-wrap" tabindex="0"><table class="details-table">
+            <thead><tr><th scope="col">{t.classWord}</th><th scope="col">{t.modelLabelWord}</th></tr></thead>
+            <tbody>{rawStage2.map((raw, i) => (<tr><td>{t.stage2Names[i]}</td><td class="details-model-label"><code dir="ltr">{raw}</code></td></tr>))}</tbody>
+          </table></div>
           <p>{t.gateP}</p>
 
       </div>
