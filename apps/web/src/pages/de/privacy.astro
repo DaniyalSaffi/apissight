@@ -1,0 +1,11 @@
+---
+import BaseLayout from "../../components/BaseLayout.astro";
+import PrivacyPage from "../../components/pages/PrivacyPage.astro";
+import { getDict } from "../../i18n/index";
+
+const t = getDict("de");
+---
+
+<BaseLayout title={t.pages.privacy} lang="de" dir="ltr">
+  <PrivacyPage lang="de" />
+</BaseLayout>

@@ -1,0 +1,11 @@
+---
+import BaseLayout from "../../components/BaseLayout.astro";
+import RoadmapPage from "../../components/pages/RoadmapPage.astro";
+import { getDict } from "../../i18n/index";
+
+const t = getDict("de");
+---
+
+<BaseLayout title={t.pages.roadmap} lang="de" dir="ltr">
+  <RoadmapPage lang="de" />
+</BaseLayout>

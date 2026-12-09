@@ -1,0 +1,11 @@
+---
+import BaseLayout from "../../components/BaseLayout.astro";
+import JourneyPage from "../../components/pages/JourneyPage.astro";
+import { getDict } from "../../i18n/index";
+
+const t = getDict("de");
+---
+
+<BaseLayout title={t.pages.journey} lang="de" dir="ltr">
+  <JourneyPage lang="de" />
+</BaseLayout>

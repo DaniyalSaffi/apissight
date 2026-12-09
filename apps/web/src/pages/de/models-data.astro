@@ -1,0 +1,11 @@
+---
+import BaseLayout from "../../components/BaseLayout.astro";
+import ModelsDataPage from "../../components/pages/ModelsDataPage.astro";
+import { getDict } from "../../i18n/index";
+
+const t = getDict("de");
+---
+
+<BaseLayout title={t.pages.modelsData} lang="de" dir="ltr">
+  <ModelsDataPage lang="de" />
+</BaseLayout>
