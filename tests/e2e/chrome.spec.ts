@@ -19,10 +19,11 @@ test.describe("desktop chrome", () => {
     await page.keyboard.press("Escape");
     await expect(page.locator("#nav-project-menu")).toBeHidden();
     await expect(btn).toBeFocused();
-    // Outside click closes.
+    // Outside click closes. (Click low on the page: the open menu
+    // legitimately overlays the hero heading.)
     await btn.click();
     await expect(page.locator("#nav-project-menu")).toBeVisible();
-    await page.locator("main h1").click();
+    await page.mouse.click(640, 720);
     await expect(page.locator("#nav-project-menu")).toBeHidden();
   });
 

@@ -1,21 +1,65 @@
 ---
 import PageHeader from "../PageHeader.astro";
-import { faqs } from "../../data/faq";
-import { localizePath } from "../../i18n/index";
+import Accordion from "../ui/Accordion.astro";
+import { faqs, type FaqCategory } from "../../data/faq";
 import type { LangCode } from "../../site.config";
 
+// DE/UR routes reuse this component; the lang prop is accepted for parity
+// with the other page components. FAQ copy is not localised yet.
 const { lang = "en" } = Astro.props as { lang?: LangCode };
-const lh = (path: string) => localizePath(path, lang);
+void lang;
+
+const categories: Array<"All" | FaqCategory> = [
+  "All",
+  "Detector",
+  "Accuracy & limits",
+  "Privacy",
+  "Project",
+  "Contact",
+];
 ---
   <PageHeader
     title="Frequently asked questions"
     intro="Short, honest answers. Where the answer is 'not yet known', the page says so."
   />
   <div class="container">
-    {faqs.map((item) => (
-      <article style="margin-bottom:1.4rem;">
-        <h2 style="font-size:1.25rem;margin-bottom:0.3rem;">{item.question}</h2>
-        <p>{item.answer}</p>
-      </article>
-    ))}
+    <div class="faq-filters" role="group" aria-label="Filter questions by category">
+      {categories.map((category) => (
+        <button
+          type="button"
+          class="chip faq-filter"
+          data-faq-filter={category}
+          aria-pressed={category === "All" ? "true" : "false"}
+        >
+          {category}
+        </button>
+      ))}
+    </div>
+    <div class="faq-list">
+      {faqs.map((item) => (
+        <div class="faq-item" data-category={item.category}>
+          <Accordion title={item.question}>
+            <p>{item.answer}</p>
+          </Accordion>
+        </div>
+      ))}
+    </div>
   </div>
+  <script is:inline>
+    (function () {
+      var buttons = document.querySelectorAll("[data-faq-filter]");
+      var items = document.querySelectorAll(".faq-item[data-category]");
+      buttons.forEach(function (button) {
+        button.addEventListener("click", function () {
+          var filter = button.getAttribute("data-faq-filter");
+          buttons.forEach(function (other) {
+            other.setAttribute("aria-pressed", other === button ? "true" : "false");
+          });
+          items.forEach(function (item) {
+            item.hidden =
+              filter !== "All" && item.getAttribute("data-category") !== filter;
+          });
+        });
+      });
+    })();
+  </script>
