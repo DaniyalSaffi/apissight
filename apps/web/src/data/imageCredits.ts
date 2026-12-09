@@ -70,3 +70,43 @@ export const imageCredits: ImageCredit[] = [
     sourceUrl: "https://commons.wikimedia.org/wiki/File:Female_Varroa_destructor_on_the_head_of_a_bee_nymph_(5048099307).jpg",
   },
 ];
+
+/**
+ * Localised captions (D3). Only the caption wording is translated; file,
+ * author, licence, and URLs are carried over unchanged from the entries
+ * above, in the same order.
+ */
+export type ImageCreditsLang = "en" | "de" | "ur";
+
+const captionsDe: string[] = [
+  "Eine Honigbiene, Nahaufnahme.",
+  "Eine Honigbiene auf einer Blüte.",
+  "Bienenstöcke in einem Bienenstand.",
+  "Kalkbrutmumien auf einem Anflugbrett, mit Arbeiterinnen.",
+  "Eine Honigbiene mit missgebildeten Flügeln und einer sichtbaren Varroamilbe.",
+  "Eine verlassene Bienenwabe.",
+  "Eine Varroamilbe auf einer Bienenlarve, vergrößert.",
+];
+
+const captionsUr: string[] = [
+  "ایک شہد کی مکھی، قریب سے۔",
+  "پھول پر ایک شہد کی مکھی۔",
+  "ایپیئری میں چھتے۔",
+  "چھتے کے داخلی بورڈ پر چاک بروڈ کی ممیز، ورکر مکھیوں کے ساتھ۔",
+  "بدشکل پروں اور نظر آنے والے ویروا مائٹ کے ساتھ ایک شہد کی مکھی۔",
+  "ایک چھوڑا ہوا شہد کا چھتہ۔",
+  "مکھی کے نمف پر ایک ویروا مائٹ، بڑا کر کے دکھایا گیا۔",
+];
+
+export const imageCreditsByLang: Record<ImageCreditsLang, ImageCredit[]> = {
+  en: imageCredits,
+  de: imageCredits.map((credit, index) => ({ ...credit, caption: captionsDe[index] })),
+  ur: imageCredits.map((credit, index) => ({
+    ...credit,
+    caption: captionsUr[index],
+    // Author names stay; only the English "from" is localised.
+    author: credit.author
+      .replace(" from United States", "، امریکہ سے")
+      .replace(" from Namur, Belgium", "، نامور، بیلجیم سے"),
+  })),
+};

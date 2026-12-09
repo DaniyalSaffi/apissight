@@ -17,6 +17,12 @@ import { QueueController, validateImageDimensions, validateImageFile } from "./q
 import { clearRuns, deleteRun, listRuns, saveRun } from "./history";
 import { clearCharts, renderCharts } from "./charts";
 import { exportCsv, exportJson, exportPdf, exportXlsx } from "./exports";
+import {
+  getDetectorStrings,
+  localizeErrorMessage,
+  localizeStageLabel,
+  normalizeDetectorLang,
+} from "./strings.ts";
 
 const SETTINGS_KEY = "apissight-detector-settings";
 
@@ -110,7 +116,9 @@ function queueItemToHistory(item: QueueItem): HistoryItem | null {
 }
 
 export function initDetector(urls: DetectorUrls): void {
-  const client = new DetectorClient(urls);
+  const lang = normalizeDetectorLang(urls.lang);
+  const s = getDetectorStrings(lang);
+  const client = new DetectorClient({ ...urls, lang });
   // Parity hook: test builds only. Production builds ignore ?pixels= and
   // never expose worker preprocessing to the page.
   if (urls.testHooks && new URLSearchParams(location.search).get("pixels") === "1") {
@@ -121,7 +129,7 @@ export function initDetector(urls: DetectorUrls): void {
       client.getPixels(image, options);
   }
   const settings = loadSettings();
-  const queue = new QueueController();
+  const queue = new QueueController(lang);
   let viewingRun: HistoryRun | null = null;
 
   const $ = <T extends HTMLElement>(id: string): T | null =>
@@ -183,6 +191,36 @@ export function initDetector(urls: DetectorUrls): void {
     if (retryButton) retryButton.hidden = client.status !== "not-loaded";
   }
 
+  function queueStatusLabel(status: string): string {
+    switch (status) {
+      case "queued":
+        return s.statusQueued;
+      case "processing":
+        return s.statusProcessing;
+      case "done":
+        return s.statusDone;
+      case "error":
+        return s.statusError;
+      case "duplicate":
+        return s.statusDuplicate;
+      case "skipped":
+        return s.statusSkipped;
+      default:
+        return status;
+    }
+  }
+
+  /** Raw label (with leading index) behind a stored display label. */
+  function rawLabelFor(
+    probabilities: Array<{ rawLabel: string; label: string }> | null,
+    displayLabel: string,
+  ): string {
+    return (
+      probabilities?.find((entry) => entry.label === displayLabel)?.rawLabel ??
+      displayLabel
+    );
+  }
+
   function renderQueue(): void {
     if (!queueList) return;
     if (queueEmpty) queueEmpty.hidden = queue.items.length > 0;
@@ -193,11 +231,11 @@ export function initDetector(urls: DetectorUrls): void {
           ${item.thumbnail ? `<img src="${item.thumbnail}" alt="" class="queue-thumb" />` : `<span class="queue-thumb queue-thumb-empty" aria-hidden="true"></span>`}
           <span class="queue-name">${escapeHtml(item.fileName)}</span>
           <span class="muted small">${formatBytes(item.fileSize)}</span>
-          <span class="chip chip-${item.status}">${escapeHtml(item.status)}</span>
-          ${item.error ? `<span class="queue-error small">${escapeHtml(item.error)}</span>` : ""}
+          <span class="chip chip-${item.status}">${escapeHtml(queueStatusLabel(item.status))}</span>
+          ${item.error ? `<span class="queue-error small">${escapeHtml(localizeErrorMessage(item.error, lang))}</span>` : ""}
           <span class="queue-actions">
-            <button type="button" class="btn-small" data-analyse-single="${escapeHtml(item.id)}" ${queue.running || item.status !== "queued" ? "disabled" : ""}>Analyse this image</button>
-            <button type="button" class="btn-small" data-remove="${escapeHtml(item.id)}" ${queue.running ? "disabled" : ""}>Remove</button>
+            <button type="button" class="btn-small" data-analyse-single="${escapeHtml(item.id)}" ${queue.running || item.status !== "queued" ? "disabled" : ""}>${s.analyseThisImage}</button>
+            <button type="button" class="btn-small" data-remove="${escapeHtml(item.id)}" ${queue.running ? "disabled" : ""}>${s.remove}</button>
           </span>
         </li>`,
       )
@@ -222,14 +260,15 @@ export function initDetector(urls: DetectorUrls): void {
   }
 
   function probabilityBars(
-    probabilities: Array<{ label: string; probability: number }>,
+    probabilities: Array<{ rawLabel: string; label: string; probability: number }>,
     topLabel: string,
+    stage: 1 | 2,
   ): string {
     return `<ul class="prob-list">${probabilities
       .map(
         (entry) => `
         <li class="${entry.label === topLabel ? "prob-top" : ""}">
-          <span>${escapeHtml(entry.label)}</span>
+          <span>${escapeHtml(localizeStageLabel(stage, entry.label, lang))}<br /><small class="muted" dir="ltr">${escapeHtml(entry.rawLabel)}</small></span>
           <span class="conf-bar"><span style="width:${Math.round(entry.probability * 100)}%"></span></span>
           <span>${percent(entry.probability)}</span>
         </li>`,
@@ -246,7 +285,7 @@ export function initDetector(urls: DetectorUrls): void {
     if (resultsNote) {
       resultsNote.hidden = viewingRun === null;
       if (viewingRun) {
-        resultsNote.textContent = `Viewing a saved run from ${viewingRun.createdAt} (model ${viewingRun.modelVersion}). Use "Back to current results" to return.`;
+        resultsNote.textContent = s.viewingRun(viewingRun.createdAt, viewingRun.modelVersion === "unknown" ? s.unknownWord : viewingRun.modelVersion);
       }
     }
     resultsGrid.innerHTML = items
@@ -256,13 +295,17 @@ export function initDetector(urls: DetectorUrls): void {
         const lowConf =
           item.stage1Confidence < settings.lowConfidenceThreshold ||
           (item.stage2Confidence !== null && item.stage2Confidence < settings.lowConfidenceThreshold);
-        const status = !item.valid ? "Invalid" : healthy ? "Healthy" : "Diseased";
+        const status = !item.valid ? s.chipInvalid : healthy ? s.chipHealthy : s.chipDiseased;
         const statusClass = !item.valid ? "chip-invalid" : healthy ? "chip-healthy" : "chip-diseased";
         const verdict = !item.valid
-          ? "Not a honeybee or beehive photo. Stage 2 was skipped."
+          ? s.verdictInvalid
           : healthy
-            ? "No visible sign of the three diseases in this photo."
-            : `Possible sign of ${item.stage2 ?? "disease"}. Confirm with an inspector or lab.`;
+            ? s.verdictHealthy
+            : s.verdictDiseased(
+                item.stage2
+                  ? localizeStageLabel(2, item.stage2, lang)
+                  : s.diseaseFallback,
+              );
         const mainConfidence = item.valid && item.stage2Confidence !== null ? item.stage2Confidence : item.stage1Confidence;
         return `
         <article class="card result-card">
@@ -271,34 +314,34 @@ export function initDetector(urls: DetectorUrls): void {
           <h3>${escapeHtml(item.file)}</h3>
           <p class="result-verdict">${escapeHtml(verdict)}</p>
           <p class="result-confidence">
-            <span class="conf-bar conf-bar-main" role="img" aria-label="Confidence ${percent(mainConfidence)}"><span style="width:${Math.round(mainConfidence * 100)}%"></span></span>
-            <strong>${percent(mainConfidence)}</strong> <span class="muted small">confidence</span>
+            <span class="conf-bar conf-bar-main" role="img" aria-label="${escapeHtml(s.confidenceAria(percent(mainConfidence)))}"><span style="width:${Math.round(mainConfidence * 100)}%"></span></span>
+            <strong>${percent(mainConfidence)}</strong> <span class="muted small">${s.confidenceWord}</span>
           </p>
-          ${lowConf ? `<p class="notice notice-warn small">Low confidence. Treat this result with extra caution and confirm with an inspector or lab.</p>` : ""}
+          ${lowConf ? `<p class="notice notice-warn small">${s.lowConfidenceWarning}</p>` : ""}
           <details class="result-details">
-            <summary>Details</summary>
-            <p class="small muted">Analysed ${escapeHtml(item.analysedAt)}</p>
-            <p><span class="chip chip-stage1">Stage 1: ${escapeHtml(item.stage1)}</span>
+            <summary>${s.details}</summary>
+            <p class="small muted">${escapeHtml(s.analysedAt(item.analysedAt))}</p>
+            <p><span class="chip chip-stage1">${s.stage1Word}: ${escapeHtml(localizeStageLabel(1, item.stage1, lang))}</span><br /><small class="muted" dir="ltr">${escapeHtml(rawLabelFor(item.stage1Probabilities, item.stage1))}</small>
             <span class="conf-bar"><span style="width:${Math.round(item.stage1Confidence * 100)}%"></span></span>
             ${percent(item.stage1Confidence)}</p>
             ${
               item.valid
-                ? `<p><span class="chip chip-stage2">Stage 2: ${escapeHtml(item.stage2 ?? "")}</span>
+                ? `<p><span class="chip chip-stage2">${s.stage2Word}: ${escapeHtml(localizeStageLabel(2, item.stage2 ?? "", lang))}</span><br /><small class="muted" dir="ltr">${escapeHtml(rawLabelFor(item.stage2Probabilities, item.stage2 ?? ""))}</small>
                    <span class="conf-bar"><span style="width:${Math.round((item.stage2Confidence ?? 0) * 100)}%"></span></span>
                    ${percent(item.stage2Confidence ?? 0)}</p>`
-                : `<p><span class="chip chip-invalid">Invalid image — Stage 2 skipped</span></p>`
+                : `<p><span class="chip chip-invalid">${s.invalidStage2Skipped}</span></p>`
             }
-            <h4>All probabilities</h4>
-            <h5>Stage 1</h5>
-            ${probabilityBars(item.stage1Probabilities, item.stage1)}
-            ${item.stage2Probabilities && item.stage2 ? `<h5>Stage 2</h5>${probabilityBars(item.stage2Probabilities, item.stage2)}` : ""}
-            <p class="small muted">Limits: Stage 1 can accept some non-honeybee images with high confidence, and Stage 2 always chooses one of its four labels for images that pass. Close-ups of comb, larvae or mites without bees may be rejected. This is not a measured error rate.</p>
+            <h4>${s.allProbabilities}</h4>
+            <h5>${s.stage1Word}</h5>
+            ${probabilityBars(item.stage1Probabilities, item.stage1, 1)}
+            ${item.stage2Probabilities && item.stage2 ? `<h5>${s.stage2Word}</h5>${probabilityBars(item.stage2Probabilities, item.stage2, 2)}` : ""}
+            <p class="small muted">${s.resultLimits}</p>
             <p>
-              <button type="button" class="btn-small" data-download-json="${index}">Download this result (JSON)</button>
-              ${urls.wrongResultUrl ? `<a class="btn-small" href="${escapeHtml(urls.wrongResultUrl)}" rel="noopener">Report a wrong result</a>` : ""}
-              ${urls.wrongResultMailto ? `<a class="btn-small" href="${escapeHtml(urls.wrongResultMailto)}">Email a wrong result</a>` : ""}
+              <button type="button" class="btn-small" data-download-json="${index}">${s.downloadResultJson}</button>
+              ${urls.wrongResultUrl ? `<a class="btn-small" href="${escapeHtml(urls.wrongResultUrl)}" rel="noopener">${s.reportWrongResult}</a>` : ""}
+              ${urls.wrongResultMailto ? `<a class="btn-small" href="${escapeHtml(urls.wrongResultMailto)}">${s.emailWrongResult}</a>` : ""}
             </p>
-            <p class="small muted">For wrong-result reports, do not attach photos containing people or location data.</p>
+            <p class="small muted">${s.wrongReportNote}</p>
           </details>
         </article>`;
       })
@@ -328,7 +371,7 @@ export function initDetector(urls: DetectorUrls): void {
       return;
     }
     try {
-      await renderCharts(items, settings.healthyKeyword);
+      await renderCharts(items, settings.healthyKeyword, lang);
     } catch (error) {
       console.error("Charts failed to render:", error);
     }
@@ -348,10 +391,10 @@ export function initDetector(urls: DetectorUrls): void {
         (run) => `
         <li class="history-item">
           <span>${escapeHtml(run.createdAt)}</span>
-          <span>${run.items.length} image(s)</span>
-          <span class="muted small">model ${escapeHtml(run.modelVersion)}</span>
-          <button type="button" class="btn-small" data-view-run="${escapeHtml(run.id)}">View</button>
-          <button type="button" class="btn-small" data-delete-run="${escapeHtml(run.id)}">Delete</button>
+          <span>${escapeHtml(s.historyImages(run.items.length))}</span>
+          <span class="muted small">${s.modelWord} ${escapeHtml(run.modelVersion === "unknown" ? s.unknownWord : run.modelVersion)}</span>
+          <button type="button" class="btn-small" data-view-run="${escapeHtml(run.id)}">${s.view}</button>
+          <button type="button" class="btn-small" data-delete-run="${escapeHtml(run.id)}">${s.deleteWord}</button>
         </li>`,
       )
       .join("");
@@ -370,7 +413,7 @@ export function initDetector(urls: DetectorUrls): void {
     historyList.querySelectorAll<HTMLButtonElement>("[data-delete-run]").forEach((button) => {
       button.addEventListener("click", async () => {
         const id = button.getAttribute("data-delete-run");
-        if (!id || !window.confirm("Delete this saved run? This cannot be undone.")) return;
+        if (!id || !window.confirm(s.deleteRunConfirm)) return;
         await deleteRun(id);
         if (viewingRun?.id === id) viewingRun = null;
         await refreshHistory();
@@ -384,7 +427,7 @@ export function initDetector(urls: DetectorUrls): void {
   async function analyseSingle(id: string): Promise<void> {
     if (queue.running) return;
     if (client.status !== "ready") {
-      toast("The model is not ready yet. Wait for loading to finish, then try again.");
+      toast(s.modelNotReady);
       return;
     }
     viewingRun = null;
@@ -397,39 +440,39 @@ export function initDetector(urls: DetectorUrls): void {
   async function runQueue(): Promise<void> {
     if (queue.running) return;
     if (client.status !== "ready") {
-      toast("The model is not ready yet. Wait for loading to finish, then try again.");
+      toast(s.modelNotReady);
       return;
     }
     if (!queue.items.some((item) => item.status === "queued")) {
-      toast("Nothing to analyse. Add images to the queue first.");
+      toast(s.nothingToAnalyse);
       return;
     }
     viewingRun = null;
     const outcome = await queue.run((blob) => client.classify(blob));
     syncControls();
     await refreshCharts();
-    if (outcome) toast(outcome === "stopped" ? "Analysis stopped." : "Analysis finished.");
+    if (outcome) toast(outcome === "stopped" ? s.analysisStopped : s.analysisFinished);
   }
 
   async function addFiles(fileList: FileList | File[]): Promise<void> {
     const incoming = [...fileList];
     let added = 0;
     for (const file of incoming) {
-      const problem = validateImageFile(file);
+      const problem = validateImageFile(file, lang);
       if (problem) {
-        toast(`Skipped ${file.name}: ${problem}.`);
+        toast(s.skippedFile(file.name, problem));
         continue;
       }
       try {
         const bitmap = await createImageBitmap(file);
-        const sizeProblem = validateImageDimensions(bitmap.width, bitmap.height);
+        const sizeProblem = validateImageDimensions(bitmap.width, bitmap.height, lang);
         bitmap.close();
         if (sizeProblem) {
-          toast(`Skipped ${file.name}: ${sizeProblem}.`);
+          toast(s.skippedFile(file.name, sizeProblem));
           continue;
         }
       } catch {
-        toast(`Skipped ${file.name}: this photo could not be read; try another image.`);
+        toast(s.skippedFile(file.name, s.photoUnreadable));
         continue;
       }
       const sha1 = await sha1Hex(file);
@@ -444,7 +487,7 @@ export function initDetector(urls: DetectorUrls): void {
       added += 1;
     }
     if (added > 0) {
-      toast(`${added} image(s) added to the queue.`);
+      toast(s.addedImages(added));
     }
     renderQueue();
     syncControls();
@@ -458,13 +501,13 @@ export function initDetector(urls: DetectorUrls): void {
     if (status === "loading") {
       const progress = Math.max(0, Math.min(100, detail?.progress ?? 0));
       statusEl.className = "notice";
-      statusEl.innerHTML = `<strong>Loading models… ${progress}%</strong> ${escapeHtml(detail?.message ?? "Preparing the detector.")}<progress class="model-progress" value="${progress}" max="100" aria-label="Model loading progress"></progress>`;
+      statusEl.innerHTML = `<strong>${escapeHtml(s.loadingModels(progress))}</strong> ${escapeHtml(detail?.message ?? s.preparingDetector)}<progress class="model-progress" value="${progress}" max="100" aria-label="${escapeHtml(s.modelLoadingAria)}"></progress>`;
     } else if (status === "ready") {
       statusEl.className = "notice notice-ok";
-      statusEl.innerHTML = `<strong>Model ready.</strong> Version ${escapeHtml(modelVersion ?? client.modelVersion ?? "unknown")}${detail?.backend || client.backend ? ` · backend ${escapeHtml(detail?.backend ?? client.backend)}` : ""}. Images are analysed on this device and are not uploaded.`;
+      statusEl.innerHTML = `<strong>${s.modelReady}</strong> ${s.versionWord} ${escapeHtml(modelVersion ?? client.modelVersion ?? s.unknownWord)}${detail?.backend || client.backend ? ` · ${s.backendWord} ${escapeHtml(detail?.backend ?? client.backend)}` : ""}. ${s.analysedOnDevice}`;
     } else {
       statusEl.className = "notice notice-warn";
-      statusEl.innerHTML = "<strong>Model unavailable.</strong> The detector could not load its model files. Check your connection, then try again. No predictions are shown until the model loads.";
+      statusEl.innerHTML = `<strong>${s.modelUnavailable}</strong> ${s.modelUnavailableText}`;
       if (reason) console.warn("Detector models not loaded:", reason);
     }
     syncControls();
@@ -523,14 +566,14 @@ export function initDetector(urls: DetectorUrls): void {
     };
     try {
       await saveRun(run);
-      toast("Run saved to this device's history.");
+      toast(s.runSaved);
       await refreshHistory();
     } catch (error) {
-      toast(`Could not save the run: ${error instanceof Error ? error.message : String(error)}`);
+      toast(s.couldNotSaveRun(localizeErrorMessage(error instanceof Error ? error.message : String(error), lang)));
     }
   });
   onClick("btn-clear-history", async () => {
-    if (!window.confirm("Delete all saved runs from this device? This cannot be undone.")) return;
+    if (!window.confirm(s.deleteAllRunsConfirm)) return;
     await clearRuns();
     viewingRun = null;
     await refreshHistory();
@@ -538,16 +581,16 @@ export function initDetector(urls: DetectorUrls): void {
     void refreshCharts();
     syncControls();
   });
-  onClick("btn-export-csv", () => exportCsv(displayedItems(), client.modelVersion || "unknown"));
-  onClick("btn-export-json", () => exportJson(displayedItems(), client.modelVersion || "unknown"));
+  onClick("btn-export-csv", () => exportCsv(displayedItems(), client.modelVersion || "unknown", lang));
+  onClick("btn-export-json", () => exportJson(displayedItems(), client.modelVersion || "unknown", lang));
   onClick("btn-export-xlsx", () => {
-    void exportXlsx(displayedItems(), client.modelVersion || "unknown").catch((error: unknown) =>
-      toast(`Spreadsheet export failed: ${error instanceof Error ? error.message : String(error)}`),
+    void exportXlsx(displayedItems(), client.modelVersion || "unknown", lang).catch((error: unknown) =>
+      toast(s.spreadsheetExportFailed(localizeErrorMessage(error instanceof Error ? error.message : String(error), lang))),
     );
   });
   onClick("btn-export-pdf", () => {
-    void exportPdf(displayedItems(), client.modelVersion || "unknown").catch((error: unknown) =>
-      toast(`PDF export failed: ${error instanceof Error ? error.message : String(error)}`),
+    void exportPdf(displayedItems(), client.modelVersion || "unknown", lang).catch((error: unknown) =>
+      toast(s.pdfExportFailed(localizeErrorMessage(error instanceof Error ? error.message : String(error), lang))),
     );
   });
 
@@ -628,14 +671,14 @@ export function initDetector(urls: DetectorUrls): void {
       button.disabled = true;
       try {
         const response = await fetch(url);
-        if (!response.ok) throw new Error(`sample fetch failed (${response.status})`);
+        if (!response.ok) throw new Error(s.sampleFetchFailed(response.status));
         const blob = await response.blob();
         const file = new File([blob], name, { type: blob.type || "image/jpeg" });
         await addFiles([file]);
         if (client.status === "ready") void runQueue();
-        else toast("Sample added. Analysis starts when the model is ready.");
+        else toast(s.sampleAddedWait);
       } catch (error) {
-        toast(`Could not load the sample: ${error instanceof Error ? error.message : String(error)}`);
+        toast(s.couldNotLoadSample(localizeErrorMessage(error instanceof Error ? error.message : String(error), lang)));
       } finally {
         button.disabled = false;
       }

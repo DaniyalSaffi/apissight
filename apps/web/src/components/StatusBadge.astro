@@ -1,17 +1,14 @@
 ---
+import { getDict } from "../i18n/index";
+import type { LangCode } from "../site.config";
 export interface Props {
   kind: "evidence" | "consent" | "approval" | "review" | "planned" | "pending";
   label?: string;
+  lang?: LangCode;
 }
 const { kind, label } = Astro.props;
-const defaults: Record<Props["kind"], string> = {
-  evidence: "Evidence pending",
-  consent: "Consent pending",
-  approval: "Pending SAWiE approval",
-  review: "Pending expert review",
-  planned: "Planned",
-  pending: "Pending",
-};
+const lang: LangCode = Astro.props.lang ?? (Astro.url.pathname.includes("/de/") ? "de" : Astro.url.pathname.includes("/ur/") ? "ur" : "en");
+const defaults = getDict(lang).badges;
 ---
 
 <span class={`badge badge-${kind}`}>{label ?? defaults[kind]}</span>

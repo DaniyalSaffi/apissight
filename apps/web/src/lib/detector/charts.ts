@@ -4,6 +4,11 @@
  * accuracy claims.
  */
 import { isHealthyLabel, type HistoryItem } from "@apissight/core";
+import {
+  getDetectorStrings,
+  localizeStageLabel,
+  type DetectorLang,
+} from "./strings.ts";
 
 type ChartInstance = import("chart.js").Chart;
 
@@ -48,7 +53,9 @@ function destroyCharts(): void {
 export async function renderCharts(
   items: HistoryItem[],
   healthyKeyword: string,
+  lang: DetectorLang | string = "en",
 ): Promise<void> {
+  const s = getDetectorStrings(lang);
   const { Chart, DoughnutController, BarController, ArcElement, BarElement, CategoryScale, LinearScale, Tooltip, Legend } =
     await import("chart.js");
   Chart.register(DoughnutController, BarController, ArcElement, BarElement, CategoryScale, LinearScale, Tooltip, Legend);
@@ -90,7 +97,7 @@ export async function renderCharts(
     new Chart(outcomesCanvas, {
       type: "doughnut",
       data: {
-        labels: ["Healthy", "Diseased", "Invalid image"],
+        labels: [s.chartHealthy, s.chartDiseased, s.chartInvalidImage],
         datasets: [{ data: [healthy, diseased, invalid], backgroundColor: [COLORS.green, COLORS.red, COLORS.grey] }],
       },
       options: { plugins: { legend: { position: "bottom" } } },
@@ -100,8 +107,12 @@ export async function renderCharts(
     new Chart(diseaseCanvas, {
       type: "bar",
       data: {
-        labels: [...diseaseCounts.keys()],
-        datasets: [{ label: "Images", data: [...diseaseCounts.values()], backgroundColor: COLORS.honey }],
+        // Legend/axis names are localised; the underlying counts still
+        // key on the raw stage 2 label.
+        labels: [...diseaseCounts.keys()].map((label) =>
+          localizeStageLabel(2, label, lang),
+        ),
+        datasets: [{ label: s.chartImages, data: [...diseaseCounts.values()], backgroundColor: COLORS.honey }],
       },
       options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } },
     }),
@@ -110,10 +121,10 @@ export async function renderCharts(
     new Chart(confidenceCanvas, {
       type: "bar",
       data: {
-        labels: ["Stage 1 (avg)", "Stage 2 (avg)"],
+        labels: [s.chartStage1Avg, s.chartStage2Avg],
         datasets: [
           {
-            label: "Average confidence",
+            label: s.chartAverageConfidence,
             data: [stage1Sum / count, stage2Count ? stage2Sum / stage2Count : 0],
             backgroundColor: [COLORS.ink, COLORS.amber],
           },

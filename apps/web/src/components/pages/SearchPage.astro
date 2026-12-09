@@ -8,21 +8,78 @@ const basePath = import.meta.env.BASE_URL ?? "/";
 
 const { lang = "en" } = Astro.props as { lang?: LangCode };
 const lh = (path: string) => localizePath(path, lang);
+void lh;
+
+// D3: copy keyed by lang. Status strings are passed to lib/search-page.ts
+// via data attributes; {q} and {count} are filled in by the script.
+const copy = {
+  en: {
+    title: "Search",
+    intro: "Search every page of this site. Results stay on this site.",
+    formLabel: "Site search",
+    inputLabel: "Search the site",
+    inputPlaceholder: "Search the site",
+    button: "Search",
+    statusInitial: "Type a search term above.",
+    statusUnavailable: "Search is unavailable in this build.",
+    statusSearching: "Searching…",
+    statusNoMatch: "No pages matched “{q}”.",
+    statusMatchedOne: "{count} page matched.",
+    statusMatchedMany: "{count} pages matched.",
+  },
+  de: {
+    title: "Suche",
+    intro: "Durchsuchen Sie jede Seite dieser Website. Die Ergebnisse bleiben auf dieser Website.",
+    formLabel: "Websitesuche",
+    inputLabel: "Website durchsuchen",
+    inputPlaceholder: "Website durchsuchen",
+    button: "Suchen",
+    statusInitial: "Geben Sie oben einen Suchbegriff ein.",
+    statusUnavailable: "Die Suche ist in dieser Version nicht verfügbar.",
+    statusSearching: "Suche läuft…",
+    statusNoMatch: "Keine Seiten entsprachen „{q}“.",
+    statusMatchedOne: "{count} Seite entsprach.",
+    statusMatchedMany: "{count} Seiten entsprachen.",
+  },
+  ur: {
+    title: "تلاش",
+    intro: "اس سائٹ کے ہر صفحے میں تلاش کریں۔ نتائج اسی سائٹ پر رہتے ہیں۔",
+    formLabel: "سائٹ تلاش",
+    inputLabel: "سائٹ میں تلاش کریں",
+    inputPlaceholder: "سائٹ میں تلاش کریں",
+    button: "تلاش کریں",
+    statusInitial: "اوپر تلاش کی اصطلاح لکھیں۔",
+    statusUnavailable: "اس بلڈ میں تلاش دستیاب نہیں ہے۔",
+    statusSearching: "تلاش ہو رہی ہے…",
+    statusNoMatch: "کوئی صفحہ ”{q}“ سے مماثل نہیں ہوا۔",
+    statusMatchedOne: "{count} صفحہ مماثل ہوا۔",
+    statusMatchedMany: "{count} صفحات مماثل ہوئے۔",
+  },
+} as const;
+
+const t = copy[lang];
 ---
-  <PageHeader title="Search" intro="Search every page of this site. Results stay on this site." />
+  <PageHeader title={t.title} intro={t.intro} />
   <div class="container">
-    <form class="search-form" id="search-form" role="search" aria-label="Site search">
+    <form class="search-form" id="search-form" role="search" aria-label={t.formLabel}>
       <label for="search-input">
-        Search the site
-        <input id="search-input" name="q" type="search" autocomplete="off" />
+        {t.inputLabel}
+        <input id="search-input" name="q" type="search" autocomplete="off" placeholder={t.inputPlaceholder} />
       </label>
-      <button type="submit">Search</button>
+      <button type="submit">{t.button}</button>
     </form>
-    <p id="search-status" class="muted" aria-live="polite">Type a search term above.</p>
+    <p id="search-status" class="muted" aria-live="polite">{t.statusInitial}</p>
     <div
       id="search-results"
       data-pagefind-js={pagefindJs}
       data-base={basePath}
+      data-lang={lang}
+      data-msg-initial={t.statusInitial}
+      data-msg-unavailable={t.statusUnavailable}
+      data-msg-searching={t.statusSearching}
+      data-msg-no-match={t.statusNoMatch}
+      data-msg-matched-one={t.statusMatchedOne}
+      data-msg-matched-many={t.statusMatchedMany}
     ></div>
   </div>
 

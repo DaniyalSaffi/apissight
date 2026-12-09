@@ -4,10 +4,14 @@ import PlaceholderBox from "../PlaceholderBox.astro";
 import StatusBadge from "../StatusBadge.astro";
 import Accordion from "../ui/Accordion.astro";
 import Card from "../ui/Card.astro";
-import { reportedResults } from "../../data/reportedResults";
+import { getReportedResults } from "../../data/reportedResults";
 import { type LangCode } from "../../site.config";
 import { localizePath } from "../../i18n/index";
 
+const { lang = "en" } = Astro.props as { lang?: LangCode };
+const lh = (path: string) => localizePath(path, lang);
+
+const reportedResults = getReportedResults(lang);
 const headlineRows = reportedResults.flatMap((group) =>
   group.rows.filter((row) => row.headline),
 );
@@ -15,87 +19,244 @@ const detailGroups = reportedResults
   .map((group) => ({ ...group, rows: group.rows.filter((row) => !row.headline) }))
   .filter((group) => group.rows.length > 0);
 
-const { lang = "en" } = Astro.props as { lang?: LangCode };
-const lh = (path: string) => localizePath(path, lang);
+/**
+ * Page-body copy, dictionary-driven (D3). DE formal "Sie", UR Western digits.
+ * DE/UR are drafts under the existing needsReview behaviour (unchanged).
+ * Reported figures come from getReportedResults(lang) in reportedResults.ts.
+ */
+const copy = {
+  en: {
+    title: "Research",
+    intro:
+      "A summary of the final-year project report. The report PDF is not published here. The research paper is under review, and nothing from it is published here.",
+    reportH: "Final-year project report",
+    reportTitle:
+      "AI-Driven Honeybee and Beehive Health Monitoring System for Disease Detection and Population Analysis.",
+    reportMeta:
+      "Final-year project report, BSc Computer Science, Department of Computer Science, Namal University, cohort 2021–2025. Thirteen chapters plus references.",
+    coversTitle: "What the report covers",
+    covers: [
+      ["Problem and objectives", "(Chapter 1): colony decline, limits of manual inspection, and targets for image-based monitoring."],
+      ["Literature", "(Chapter 2): prior work on bee detection, disease imaging, and counting. Figures in this chapter belong to other researchers, not to this project."],
+      ["Method", "(Chapter 4): three-part framework, preprocessing, two MobileNet models, and a counting approach."],
+      ["Results and discussion", "(Chapters 5–6): several metric sets that do not agree with each other, plus limits that qualify every result. Reported figures are published with sources in the section below."],
+      ["System design, data, and testing", "(Chapters 7–11): prototype design, data sources, and small-scale testing including a small expert check."],
+      ["Conclusions and future work", "(Chapters 12–13): summary and planned extensions, including a mobile app and pilot programmes."],
+    ],
+    noDiagrams:
+      "No report diagrams or images are republished here. The report's figures are diagrams, one bee-counting image, and two interface screenshots. Rights and permissions for reuse have not been confirmed.",
+    placeholderReport:
+      "decision on publishing a redacted report copy (student IDs removed) with co-author and university permission — summary only for now",
+    resultsH: "Reported project results (from the final report and poster)",
+    resultsP1:
+      "Reported by the project team. Independent measurement of the deployed demo models is pending.",
+    resultsP2Before:
+      "The figures below describe the project as reported in the final-year project report and on the project poster. Each figure carries its exact source and what it measures. The report's chapters disagree with each other on several measures, so the sets are shown separately and are never merged into one headline figure. None of these figures describes the two demo models on the",
+    modelsDataLink: "Models & data",
+    resultsP2After:
+      "page: no report metric is tied to the supplied model files by name, and the demo models have not been measured yet.",
+    withheldStrong: "Withheld values.",
+    withheld:
+      "Three values from the report and poster are not shown here, because they also appear in the report's literature review as other researchers' results. They stay withheld until the project lead confirms in writing that each was independently measured in this project and on which test set. No processing-time figures are published, and no counting-model version number is shown.",
+    headlineH: "Headline: the most conservative independently tested figures",
+    headlineP:
+      "These figures come from Chapter 11 prototype testing: new images, cross-validation, and checks against expert assessment. Each carries its exact source and what it measures.",
+    sourceWord: "Source:",
+    allOtherH: "All other reported figures, by chapter",
+    allOtherP: "The remaining figures are grouped by chapter. Open a section to see its table.",
+    tableHeads: ["Figure", "Value", "What it measures", "Source"],
+    paperH: "Research paper",
+    underReview: "Under review",
+    paperStatusBefore: "Status only:",
+    paperStatusStrong: "under review",
+    paperStatusAfter:
+      ". No title, abstract, figures, or unpublished results are shown, and no journal is named, until the team supplies the details and confirms the journal's sharing policy.",
+    placeholderPaper:
+      "paper title, journal, submission date, and journal preprint/sharing policy, as confirmed by the team",
+    usesH: "How this site uses the report",
+    uses: [
+      "Facts are tied to report sections. Targets are labelled as targets. Literature figures are never presented as project results.",
+    ],
+    usesMidBefore:
+      "Where report chapters disagree, the site says so instead of picking one number silently. See",
+    usesLast:
+      "Claims from outside the report (field work, awards, paper status) are labelled as team statements, with certificates and photos still to be added.",
+    projectLink: "Project summary",
+    teamLink: "Team and supervisors",
+  },
+  de: {
+    title: "Forschung",
+    intro:
+      "Eine Zusammenfassung des Berichts zum Abschlussprojekt. Das PDF des Berichts wird hier nicht veröffentlicht. Das Forschungspaper befindet sich in Begutachtung, und nichts daraus wird hier veröffentlicht.",
+    reportH: "Bericht zum Abschlussprojekt",
+    reportTitle:
+      "AI-Driven Honeybee and Beehive Health Monitoring System for Disease Detection and Population Analysis.",
+    reportMeta:
+      "Bericht zum Abschlussprojekt, BSc Computer Science, Department of Computer Science, Namal University, Jahrgang 2021–2025. Dreizehn Kapitel plus Referenzen.",
+    coversTitle: "Was der Bericht abdeckt",
+    covers: [
+      ["Problem und Ziele", "(Kapitel 1): Völkerückgang, Grenzen manueller Inspektion und Zielwerte für bildbasierte Überwachung."],
+      ["Literatur", "(Kapitel 2): frühere Arbeiten zu Bienenerkennung, Krankheitsbildgebung und Zählung. Zahlen in diesem Kapitel gehören anderen Forschenden, nicht diesem Projekt."],
+      ["Methode", "(Kapitel 4): dreiteiliger Rahmen, Vorverarbeitung, zwei MobileNet-Modelle und ein Zählansatz."],
+      ["Ergebnisse und Diskussion", "(Kapitel 5–6): mehrere Metriksätze, die nicht miteinander übereinstimmen, sowie Grenzen, die jedes Ergebnis einschränken. Berichtete Zahlen sind mit Quellen im Abschnitt unten veröffentlicht."],
+      ["Systemdesign, Daten und Tests", "(Kapitel 7–11): Prototyp-Design, Datenquellen und Tests in kleinem Maßstab einschließlich einer kleinen Expertenprüfung."],
+      ["Schlussfolgerungen und zukünftige Arbeit", "(Kapitel 12–13): Zusammenfassung und geplante Erweiterungen, einschließlich einer mobilen App und Pilotprogrammen."],
+    ],
+    noDiagrams:
+      "Hier werden keine Diagramme oder Bilder des Berichts erneut veröffentlicht. Die Abbildungen des Berichts sind Diagramme, ein Bild zur Bienenzählung und zwei Screenshots der Oberfläche. Rechte und Genehmigungen für die Wiederverwendung sind nicht bestätigt.",
+    placeholderReport:
+      "Entscheidung über die Veröffentlichung einer geschwärzten Berichtskopie (Studierenden-IDs entfernt) mit Genehmigung der Mitautorin und der Universität — vorerst nur Zusammenfassung",
+    resultsH: "Berichtete Projektergebnisse (aus dem Abschlussbericht und dem Poster)",
+    resultsP1:
+      "Berichtet vom Projektteam. Eine unabhängige Messung der bereitgestellten Demo-Modelle steht noch aus.",
+    resultsP2Before:
+      "Die Zahlen unten beschreiben das Projekt wie im Bericht zum Abschlussprojekt und auf dem Projektposter berichtet. Jede Zahl trägt ihre genaue Quelle und was sie misst. Die Kapitel des Berichts widersprechen sich bei mehreren Maßen, daher werden die Sätze getrennt gezeigt und niemals zu einer einzigen Schlagzeilenzahl zusammengeführt. Keine dieser Zahlen beschreibt die zwei Demo-Modelle auf der Seite",
+    modelsDataLink: "Modelle & Daten",
+    resultsP2After:
+      ": keine Berichtsmetrik ist namentlich an die bereitgestellten Modelldateien gebunden, und die Demo-Modelle sind noch nicht gemessen.",
+    withheldStrong: "Zurückgehaltene Werte.",
+    withheld:
+      "Drei Werte aus dem Bericht und dem Poster werden hier nicht gezeigt, weil sie auch in der Literaturübersicht des Berichts als Ergebnisse anderer Forschender erscheinen. Sie bleiben zurückgehalten, bis die Projektleitung schriftlich bestätigt, dass jeder in diesem Projekt unabhängig gemessen wurde und auf welchem Testdatensatz. Es werden keine Zahlen zur Verarbeitungszeit veröffentlicht, und es wird keine Versionsnummer eines Zählmodells gezeigt.",
+    headlineH: "Schlagzeile: die konservativsten unabhängig getesteten Zahlen",
+    headlineP:
+      "Diese Zahlen stammen aus den Prototyp-Tests in Kapitel 11: neue Bilder, Kreuzvalidierung und Prüfungen gegen Bewertungen von Fachleuten. Jede trägt ihre genaue Quelle und was sie misst.",
+    sourceWord: "Quelle:",
+    allOtherH: "Alle anderen berichteten Zahlen, nach Kapitel",
+    allOtherP:
+      "Die übrigen Zahlen sind nach Kapitel gruppiert. Öffnen Sie einen Abschnitt, um seine Tabelle zu sehen.",
+    tableHeads: ["Zahl", "Wert", "Was sie misst", "Quelle"],
+    paperH: "Forschungspaper",
+    underReview: "In Begutachtung",
+    paperStatusBefore: "Nur Status:",
+    paperStatusStrong: "in Begutachtung",
+    paperStatusAfter:
+      ". Es werden kein Titel, keine Zusammenfassung, keine Abbildungen und keine unveröffentlichten Ergebnisse gezeigt, und es wird keine Zeitschrift genannt, bis das Team die Details liefert und die Weitergabepolitik der Zeitschrift bestätigt.",
+    placeholderPaper:
+      "Titel des Papers, Zeitschrift, Einreichungsdatum und Preprint-/Weitergabepolitik der Zeitschrift, wie vom Team bestätigt",
+    usesH: "Wie diese Website den Bericht nutzt",
+    uses: [
+      "Fakten sind an Berichtsabschnitte gebunden. Zielwerte sind als Zielwerte gekennzeichnet. Literaturzahlen werden niemals als Projektergebnisse dargestellt.",
+    ],
+    usesMidBefore:
+      "Wo Berichtskapitel sich widersprechen, sagt die Website dies, statt still eine Zahl auszuwählen. Siehe",
+    usesLast:
+      "Angaben außerhalb des Berichts (Feldarbeit, Auszeichnungen, Paper-Status) sind als Aussagen des Teams gekennzeichnet, mit noch hinzuzufügenden Zertifikaten und Fotos.",
+    projectLink: "Projektübersicht",
+    teamLink: "Team und Betreuende",
+  },
+  ur: {
+    title: "تحقیق",
+    intro:
+      "فائنل ایئر منصوبے کی رپورٹ کا خلاصہ۔ رپورٹ کی PDF یہاں شائع نہیں کی جاتی۔ تحقیقی مقالہ زیر جائزہ ہے، اور اس میں سے کچھ بھی یہاں شائع نہیں کیا جاتا۔",
+    reportH: "فائنل ایئر منصوبے کی رپورٹ",
+    reportTitle:
+      "AI-Driven Honeybee and Beehive Health Monitoring System for Disease Detection and Population Analysis۔",
+    reportMeta:
+      "فائنل ایئر منصوبے کی رپورٹ، BSc Computer Science، شعبہ کمپیوٹر سائنس، نمل یونیورسٹی، کوہورٹ 2021–2025۔ تیرہ ابواب اور حوالے۔",
+    coversTitle: "رپورٹ کیا شامل کرتی ہے",
+    covers: [
+      ["مسئلہ اور مقاصد", "(باب 1): کالونی کمی، دستی معائنے کی حدود، اور تصویر پر مبنی نگرانی کے اہداف۔"],
+      ["ادب", "(باب 2): مکھی شناخت، بیماری امیجنگ، اور گنتی پر سابقہ کام۔ اس باب کے اعداد دیگر محققین کے ہیں، اس منصوبے کے نہیں۔"],
+      ["طریقہ", "(باب 4): تین حصوں کا فریم ورک، پری پروسیسنگ، دو MobileNet ماڈلز، اور گنتی کا طریقہ۔"],
+      ["نتائج اور بحث", "(ابواب 5–6): کئی میٹرک سیٹس جو ایک دوسرے سے متفق نہیں، نیز حدود جو ہر نتیجے کو مشروط کرتی ہیں۔ رپورٹ شدہ اعداد نیچے کے حصے میں ذرائع کے ساتھ شائع ہیں۔"],
+      ["سسٹم ڈیزائن، ڈیٹا، اور جانچ", "(ابواب 7–11): پروٹوٹائپ ڈیزائن، ڈیٹا ذرائع، اور چھوٹی ماہر جانچ سمیت چھوٹے پیمانے کی جانچ۔"],
+      ["نتائج اور مستقبل کا کام", "(ابواب 12–13): خلاصہ اور منصوبہ بند توسیعات، موبائل ایپ اور پائلٹ پروگرام سمیت۔"],
+    ],
+    noDiagrams:
+      "یہاں رپورٹ کے کوئی خاکے یا تصاویر دوبارہ شائع نہیں کی جاتیں۔ رپورٹ کی تصاویر خاکے، مکھیوں کی گنتی کی ایک تصویر، اور انٹرفیس کے دو اسکرین شاٹس ہیں۔ دوبارہ استعمال کے حقوق اور اجازتوں کی تصدیق نہیں ہوئی۔",
+    placeholderReport:
+      "شریک مصنف اور یونیورسٹی کی اجازت سے ترمیم شدہ رپورٹ کاپی (طلبہ کی IDs ہٹائی گئی) شائع کرنے کا فیصلہ — فی الحال صرف خلاصہ",
+    resultsH: "رپورٹ شدہ منصوبے کے نتائج (حتمی رپورٹ اور پوسٹر سے)",
+    resultsP1:
+      "پراجیکٹ ٹیم کی طرف سے رپورٹ کیا گیا۔ تعینات ڈیمو ماڈلز کی آزاد پیمائش زیر التوا ہے۔",
+    resultsP2Before:
+      "نیچے کے اعداد منصوبے کو جیسا فائنل ایئر منصوبے کی رپورٹ اور منصوبے کے پوسٹر پر رپورٹ کیا گیا بیان کرتے ہیں۔ ہر عدد اپنا عین ماخذ اور یہ کہ وہ کیا ناپتا ہے رکھتا ہے۔ رپورٹ کے ابواب کئی پیمائشوں پر ایک دوسرے سے اختلاف کرتے ہیں، اس لیے سیٹس الگ دکھائے جاتے ہیں اور کبھی ایک سرخی عدد میں نہیں ملائے جاتے۔ ان اعداد میں سے کوئی بھی",
+    modelsDataLink: "ماڈلز اور ڈیٹا",
+    resultsP2After:
+      "کے صفحے پر دو ڈیمو ماڈلز کو بیان نہیں کرتا: رپورٹ کا کوئی میٹرک نام کے ذریعے فراہم کردہ ماڈل فائلوں سے منسلک نہیں، اور ڈیمو ماڈلز کی ابھی پیمائش نہیں ہوئی۔",
+    withheldStrong: "روکی گئی اقدار۔",
+    withheld:
+      "رپورٹ اور پوسٹر کی تین اقدار یہاں نہیں دکھائی جاتیں، کیونکہ وہ رپورٹ کے ادبی جائزے میں دیگر محققین کے نتائج کے طور پر بھی آتی ہیں۔ وہ روکی رہتی ہیں جب تک پراجیکٹ لیڈ تحریری طور پر تصدیق نہ کرے کہ ہر ایک اس منصوبے میں آزادانہ طور پر ناپی گئی تھی اور کس ٹیسٹ سیٹ پر۔ پروسیسنگ وقت کے کوئی اعداد شائع نہیں کیے جاتے، اور گنتی ماڈل کا کوئی ورژن نمبر نہیں دکھایا جاتا۔",
+    headlineH: "سرخی: سب سے محتاط آزادانہ طور پر آزمائے گئے اعداد",
+    headlineP:
+      "یہ اعداد باب 11 پروٹوٹائپ جانچ سے ہیں: نئی تصاویر، کراس ویلیڈیشن، اور ماہر جائزے کے خلاف جانچیں۔ ہر ایک اپنا عین ماخذ اور یہ کہ وہ کیا ناپتا ہے رکھتا ہے۔",
+    sourceWord: "ماخذ:",
+    allOtherH: "دیگر تمام رپورٹ شدہ اعداد، باب کے مطابق",
+    allOtherP: "باقی اعداد باب کے مطابق گروپ کیے گئے ہیں۔ اس کی جدول دیکھنے کے لیے حصہ کھولیں۔",
+    tableHeads: ["عدد", "قدر", "یہ کیا ناپتا ہے", "ماخذ"],
+    paperH: "تحقیقی مقالہ",
+    underReview: "زیر جائزہ",
+    paperStatusBefore: "صرف حیثیت:",
+    paperStatusStrong: "زیر جائزہ",
+    paperStatusAfter:
+      "۔ کوئی عنوان، خلاصہ، تصاویر، یا غیر شائع شدہ نتائج نہیں دکھائے جاتے، اور کسی جریدے کا نام نہیں لیا جاتا، جب تک ٹیم تفصیلات فراہم نہ کرے اور جریدے کی شیئرنگ پالیسی کی تصدیق نہ کرے۔",
+    placeholderPaper:
+      "مقالے کا عنوان، جریدہ، جمع کرانے کی تاریخ، اور جریدے کی پری پرنٹ/شیئرنگ پالیسی، جیسا ٹیم نے تصدیق کیا",
+    usesH: "یہ سائٹ رپورٹ کو کیسے استعمال کرتی ہے",
+    uses: [
+      "حقائق رپورٹ کے حصوں سے منسلک ہیں۔ اہداف کو اہداف کے طور پر لیبل کیا جاتا ہے۔ ادبی اعداد کبھی منصوبے کے نتائج کے طور پر پیش نہیں کیے جاتے۔",
+    ],
+    usesMidBefore:
+      "جہاں رپورٹ کے ابواب اختلاف کرتے ہیں، سائٹ یہ کہتی ہے بجائے اس کے کہ خاموشی سے ایک عدد منتخب کرے۔ دیکھیں",
+    usesLast:
+      "رپورٹ سے باہر کے دعوے (فیلڈ ورک، ایوارڈز، مقالے کی حیثیت) ٹیم کے بیانات کے طور پر لیبل کیے جاتے ہیں، سرٹیفکیٹس اور تصاویر ابھی شامل کی جانی ہیں۔",
+    projectLink: "منصوبے کا خلاصہ",
+    teamLink: "ٹیم اور نگران",
+  },
+};
+const t = copy[lang] ?? copy.en;
 ---
-  <PageHeader
-    title="Research"
-    intro="A summary of the final-year project report. The report PDF is not published here. The research paper is under review, and nothing from it is published here."
-  />
+  <PageHeader title={t.title} intro={t.intro} />
   <div class="container">
     <section>
-      <h2>Final-year project report</h2>
+      <h2>{t.reportH}</h2>
       <p>
-        <strong>AI-Driven Honeybee and Beehive Health Monitoring System for Disease Detection and
-        Population Analysis.</strong> Final-year project report, BSc Computer Science, Department of
-        Computer Science, Namal University, cohort 2021–2025. Thirteen chapters plus references.
+        <strong>{t.reportTitle}</strong> {t.reportMeta}
       </p>
-      <Accordion title="What the report covers">
+      <Accordion title={t.coversTitle}>
         <ul>
-          <li><strong>Problem and objectives</strong> (Chapter 1): colony decline, limits of manual inspection, and targets for image-based monitoring.</li>
-          <li><strong>Literature</strong> (Chapter 2): prior work on bee detection, disease imaging, and counting. Figures in this chapter belong to other researchers, not to this project.</li>
-          <li><strong>Method</strong> (Chapter 4): three-part framework, preprocessing, two MobileNet models, and a counting approach.</li>
-          <li><strong>Results and discussion</strong> (Chapters 5–6): several metric sets that do not agree with each other, plus limits that qualify every result. Reported figures are published with sources in the section below.</li>
-          <li><strong>System design, data, and testing</strong> (Chapters 7–11): prototype design, data sources, and small-scale testing including a small expert check.</li>
-          <li><strong>Conclusions and future work</strong> (Chapters 12–13): summary and planned extensions, including a mobile app and pilot programmes.</li>
+          {t.covers.map((item) => (
+            <li><strong>{item[0]}</strong> {item[1]}</li>
+          ))}
         </ul>
-        <p>
-          No report diagrams or images are republished here. The report's figures are diagrams, one
-          bee-counting image, and two interface screenshots. Rights and permissions for reuse have
-          not been confirmed.
-        </p>
+        <p>{t.noDiagrams}</p>
       </Accordion>
-      <PlaceholderBox text="decision on publishing a redacted report copy (student IDs removed) with co-author and university permission — summary only for now" />
+      <PlaceholderBox text={t.placeholderReport} />
     </section>
 
     <section>
-      <h2>Reported project results (from the final report and poster)</h2>
+      <h2>{t.resultsH}</h2>
+      <p>{t.resultsP1}</p>
       <p>
-        Reported by the project team. Independent measurement of the deployed demo models is pending.
-      </p>
-      <p>
-        The figures below describe the project as reported in the final-year project report and on
-        the project poster. Each figure carries its exact source and what it measures. The report's
-        chapters disagree with each other on several measures, so the sets are shown separately and
-        are never merged into one headline figure. None of these figures describes the two demo
-        models on the <a href={lh("/models-data")}>Models &amp; data</a> page: no report metric is
-        tied to the supplied model files by name, and the demo models have not been measured yet.
+        {t.resultsP2Before}
+        <a href={lh("/models-data")}>{t.modelsDataLink}</a> {t.resultsP2After}
       </p>
       <div class="notice">
         <p>
-          <strong>Withheld values.</strong> Three values from the report and poster are not shown
-          here, because they also appear in the report's literature review as other researchers'
-          results. They stay withheld until the project lead confirms in writing that each was
-          independently measured in this project and on which test set. No processing-time figures
-          are published, and no counting-model version number is shown.
+          <strong>{t.withheldStrong}</strong> {t.withheld}
         </p>
       </div>
-      <h3>Headline: the most conservative independently tested figures</h3>
-      <p>
-        These figures come from Chapter 11 prototype testing: new images, cross-validation, and
-        checks against expert assessment. Each carries its exact source and what it measures.
-      </p>
+      <h3>{t.headlineH}</h3>
+      <p>{t.headlineP}</p>
       <div class="figure-cards figure-grid">
         {headlineRows.map((row) => (
           <Card class="figure-card">
             <h4>{row.figure}</h4>
             <p class="figure-value"><strong>{row.value}</strong></p>
             <p>{row.measures}</p>
-            <p class="small muted">Source: {row.source}</p>
+            <p class="small muted">{t.sourceWord} {row.source}</p>
           </Card>
         ))}
       </div>
-      <h3>All other reported figures, by chapter</h3>
-      <p class="small muted">
-        The remaining figures are grouped by chapter. Open a section to see its table.
-      </p>
+      <h3>{t.allOtherH}</h3>
+      <p class="small muted">{t.allOtherP}</p>
       {detailGroups.map((group) => (
         <Accordion title={group.group}>
           {group.note && <p class="small muted">{group.note}</p>}
           <div class="table-wrap">
             <table>
               <thead>
-                <tr><th>Figure</th><th>Value</th><th>What it measures</th><th>Source</th></tr>
+                <tr>{t.tableHeads.map((head) => <th>{head}</th>)}</tr>
               </thead>
               <tbody>
                 {group.rows.map((row) => (
@@ -114,26 +275,27 @@ const lh = (path: string) => localizePath(path, lang);
     </section>
 
     <section>
-      <h2>Research paper</h2>
-      <p><StatusBadge kind="pending" label="Under review" /></p>
+      <h2>{t.paperH}</h2>
+      <p><StatusBadge kind="pending" label={t.underReview} /></p>
       <p>
-        Status only: <strong>under review</strong>. No title, abstract, figures, or unpublished
-        results are shown, and no journal is named, until the team supplies the details and confirms
-        the journal's sharing policy.
+        {t.paperStatusBefore} <strong>{t.paperStatusStrong}</strong>{t.paperStatusAfter}
       </p>
-      <PlaceholderBox text="paper title, journal, submission date, and journal preprint/sharing policy, as confirmed by the team" />
+      <PlaceholderBox text={t.placeholderPaper} />
     </section>
 
     <section>
-      <h2>How this site uses the report</h2>
+      <h2>{t.usesH}</h2>
       <ul>
-        <li>Facts are tied to report sections. Targets are labelled as targets. Literature figures are never presented as project results.</li>
-        <li>Where report chapters disagree, the site says so instead of picking one number silently. See <a href={lh("/models-data")}>Models &amp; data</a>.</li>
-        <li>Claims from outside the report (field work, awards, paper status) are labelled as team statements, with certificates and photos still to be added.</li>
+        {t.uses.map((item) => <li>{item}</li>)}
+        <li>
+          {t.usesMidBefore}
+          <a href={lh("/models-data")}>{t.modelsDataLink}</a>.
+        </li>
+        <li>{t.usesLast}</li>
       </ul>
       <p>
-        <a href={lh("/project")}>Project summary</a> ·
-        <a href={lh("/team")}>Team and supervisors</a>
+        <a href={lh("/project")}>{t.projectLink}</a> ·
+        <a href={lh("/team")}>{t.teamLink}</a>
       </p>
     </section>
   </div>

@@ -7,34 +7,194 @@ const hasFormKey = SITE.contactForm.accessKey.length > 0;
 
 const { lang = "en" } = Astro.props as { lang?: LangCode };
 const lh = (path: string) => localizePath(path, lang);
+
+// D3: copy keyed by lang. DE formal "Sie", UR Western digits. Script
+// strings are passed to the inline script via data attributes on the form
+// so validation/success/error messages follow the page language. Contact
+// details (email, LinkedIn, WhatsApp number) come from site.config and are
+// unchanged. Topic option values stay in English; only labels translate.
+const copy = {
+  en: {
+    title: "Contact",
+    introWithKey:
+      "Reach the project lead with the form below, or directly by email, LinkedIn, or WhatsApp.",
+    introNoKey:
+      "Reach the project lead directly. The message form below is being set up and sends nothing yet; for now, use email or WhatsApp.",
+    formHeading: "Message form",
+    formNoteWithKey:
+      "Messages sent through this form go through the form service (Web3Forms) to the project lead's email. Do not send sensitive information through this form.",
+    formNoteNoKey:
+      "This form is being set up and sends nothing yet. Until it is connected, use email or WhatsApp. Do not send sensitive information through this form.",
+    nameLabel: "Name",
+    namePlaceholder: "Your name",
+    nameError: "Please enter your name.",
+    emailLabel: "Email",
+    emailPlaceholder: "Your email address",
+    emailError: "Please enter a valid email address.",
+    topicLabel: "Topic",
+    topics: [
+      "General question",
+      "Research collaboration",
+      "Beekeeper feedback",
+      "Press",
+      "Report a problem with this site",
+    ],
+    messageLabel: "Message",
+    messagePlaceholder: "Your message",
+    messageError: "Please enter your message.",
+    noKeyNotice:
+      "The contact form is being set up, so your message cannot be sent yet. Please use the email address or WhatsApp link instead.",
+    send: "Send message",
+    sendNoKey: "Send (form being set up)",
+    sending: "Sending…",
+    directHeading: "Direct contact",
+    emailButton: "Email",
+    linkedinDetail: "Muhammad Daniyal Saffi on LinkedIn",
+    whatsappDetail: "Start a WhatsApp chat",
+    whatsappNoteBefore:
+      "Messages sent through WhatsApp go through WhatsApp/Meta under their terms. See the",
+    privacyLink: "Privacy",
+    whatsappNoteAfter:
+      "page. Do not send sensitive personal information through any channel on this page.",
+    invalidEmail:
+      "That email address does not look valid. Please check it and try again.",
+    fillAll: "Please fill in your name, email, and message before sending.",
+    success: "Thank you — your message was sent. The project lead will reply by email.",
+    sendFailed:
+      "Sorry, your message could not be sent. Please try again, or use the email address or WhatsApp link instead.",
+    sendFailedConnection:
+      "Sorry, your message could not be sent. Please check your connection and try again, or use the email address or WhatsApp link instead.",
+  },
+  de: {
+    title: "Kontakt",
+    introWithKey:
+      "Erreichen Sie die Projektleitung über das Formular unten oder direkt per E-Mail, LinkedIn oder WhatsApp.",
+    introNoKey:
+      "Erreichen Sie die Projektleitung direkt. Das Nachrichtenformular unten wird eingerichtet und sendet noch nichts; nutzen Sie vorerst E-Mail oder WhatsApp.",
+    formHeading: "Nachrichtenformular",
+    formNoteWithKey:
+      "Über dieses Formular gesendete Nachrichten gehen über den Formulardienst (Web3Forms) an die E-Mail-Adresse der Projektleitung. Senden Sie über dieses Formular keine sensiblen Informationen.",
+    formNoteNoKey:
+      "Dieses Formular wird eingerichtet und sendet noch nichts. Bis es verbunden ist, nutzen Sie E-Mail oder WhatsApp. Senden Sie über dieses Formular keine sensiblen Informationen.",
+    nameLabel: "Name",
+    namePlaceholder: "Ihr Name",
+    nameError: "Bitte geben Sie Ihren Namen ein.",
+    emailLabel: "E-Mail",
+    emailPlaceholder: "Ihre E-Mail-Adresse",
+    emailError: "Bitte geben Sie eine gültige E-Mail-Adresse ein.",
+    topicLabel: "Thema",
+    topics: [
+      "Allgemeine Frage",
+      "Forschungszusammenarbeit",
+      "Rückmeldung von Imkerinnen und Imkern",
+      "Presse",
+      "Ein Problem mit dieser Website melden",
+    ],
+    messageLabel: "Nachricht",
+    messagePlaceholder: "Ihre Nachricht",
+    messageError: "Bitte geben Sie Ihre Nachricht ein.",
+    noKeyNotice:
+      "Das Kontaktformular wird eingerichtet, sodass Ihre Nachricht noch nicht gesendet werden kann. Bitte nutzen Sie stattdessen die E-Mail-Adresse oder den WhatsApp-Link.",
+    send: "Nachricht senden",
+    sendNoKey: "Senden (Formular wird eingerichtet)",
+    sending: "Wird gesendet…",
+    directHeading: "Direkter Kontakt",
+    emailButton: "E-Mail",
+    linkedinDetail: "Muhammad Daniyal Saffi auf LinkedIn",
+    whatsappDetail: "Einen WhatsApp-Chat starten",
+    whatsappNoteBefore:
+      "Über WhatsApp gesendete Nachrichten gehen zu deren Bedingungen über WhatsApp/Meta. Siehe die Seite",
+    privacyLink: "Datenschutz",
+    whatsappNoteAfter:
+      ". Senden Sie über keinen Kanal auf dieser Seite sensible persönliche Informationen.",
+    invalidEmail:
+      "Diese E-Mail-Adresse scheint nicht gültig zu sein. Bitte prüfen Sie sie und versuchen Sie es erneut.",
+    fillAll: "Bitte füllen Sie Ihren Namen, Ihre E-Mail-Adresse und Ihre Nachricht aus, bevor Sie senden.",
+    success: "Vielen Dank — Ihre Nachricht wurde gesendet. Die Projektleitung antwortet per E-Mail.",
+    sendFailed:
+      "Entschuldigung, Ihre Nachricht konnte nicht gesendet werden. Bitte versuchen Sie es erneut oder nutzen Sie stattdessen die E-Mail-Adresse oder den WhatsApp-Link.",
+    sendFailedConnection:
+      "Entschuldigung, Ihre Nachricht konnte nicht gesendet werden. Bitte prüfen Sie Ihre Verbindung und versuchen Sie es erneut oder nutzen Sie stattdessen die E-Mail-Adresse oder den WhatsApp-Link.",
+  },
+  ur: {
+    title: "رابطہ",
+    introWithKey:
+      "نیچے دیے گئے فارم کے ذریعے، یا براہ راست ای میل، LinkedIn، یا WhatsApp کے ذریعے پراجیکٹ لیڈ سے رابطہ کریں۔",
+    introNoKey:
+      "براہ راست پراجیکٹ لیڈ سے رابطہ کریں۔ نیچے دیا گیا پیغام فارم ترتیب دیا جا رہا ہے اور ابھی کچھ نہیں بھیجتا؛ فی الحال ای میل یا WhatsApp استعمال کریں۔",
+    formHeading: "پیغام فارم",
+    formNoteWithKey:
+      "اس فارم کے ذریعے بھیجے گئے پیغامات فارم سروس (Web3Forms) کے ذریعے پراجیکٹ لیڈ کی ای میل پر جاتے ہیں۔ اس فارم کے ذریعے حساس معلومات نہ بھیجیں۔",
+    formNoteNoKey:
+      "یہ فارم ترتیب دیا جا رہا ہے اور ابھی کچھ نہیں بھیجتا۔ جب تک یہ منسلک نہ ہو، ای میل یا WhatsApp استعمال کریں۔ اس فارم کے ذریعے حساس معلومات نہ بھیجیں۔",
+    nameLabel: "نام",
+    namePlaceholder: "آپ کا نام",
+    nameError: "براہ کرم اپنا نام درج کریں۔",
+    emailLabel: "ای میل",
+    emailPlaceholder: "آپ کا ای میل ایڈریس",
+    emailError: "براہ کرم درست ای میل ایڈریس درج کریں۔",
+    topicLabel: "موضوع",
+    topics: [
+      "عمومی سوال",
+      "تحقیقی تعاون",
+      "مکھی پالنے والوں کی رائے",
+      "پریس",
+      "اس سائٹ کے مسئلے کی اطلاع دیں",
+    ],
+    messageLabel: "پیغام",
+    messagePlaceholder: "آپ کا پیغام",
+    messageError: "براہ کرم اپنا پیغام درج کریں۔",
+    noKeyNotice:
+      "رابطہ فارم ترتیب دیا جا رہا ہے، اس لیے آپ کا پیغام ابھی نہیں بھیجا جا سکتا۔ براہ کرم اس کے بجائے ای میل ایڈریس یا WhatsApp لنک استعمال کریں۔",
+    send: "پیغام بھیجیں",
+    sendNoKey: "بھیجیں (فارم ترتیب دیا جا رہا ہے)",
+    sending: "بھیجا جا رہا ہے…",
+    directHeading: "براہ راست رابطہ",
+    emailButton: "ای میل",
+    linkedinDetail: "Muhammad Daniyal Saffi LinkedIn پر",
+    whatsappDetail: "WhatsApp چیٹ شروع کریں",
+    whatsappNoteBefore:
+      "WhatsApp کے ذریعے بھیجے گئے پیغامات ان کی شرائط کے تحت WhatsApp/Meta کے ذریعے جاتے ہیں۔",
+    privacyLink: "پرائیویسی",
+    whatsappNoteAfter:
+      "کا صفحہ دیکھیں۔ اس صفحے کے کسی بھی ذریعے سے حساس ذاتی معلومات نہ بھیجیں۔",
+    invalidEmail:
+      "وہ ای میل ایڈریس درست نہیں لگتا۔ براہ کرم اسے جانچیں اور دوبارہ کوشش کریں۔",
+    fillAll: "بھیجنے سے پہلے براہ کرم اپنا نام، ای میل، اور پیغام درج کریں۔",
+    success: "شکریہ — آپ کا پیغام بھیج دیا گیا۔ پراجیکٹ لیڈ ای میل کے ذریعے جواب دیں گے۔",
+    sendFailed:
+      "معذرت، آپ کا پیغام نہیں بھیجا جا سکا۔ براہ کرم دوبارہ کوشش کریں، یا اس کے بجائے ای میل ایڈریس یا WhatsApp لنک استعمال کریں۔",
+    sendFailedConnection:
+      "معذرت، آپ کا پیغام نہیں بھیجا جا سکا۔ براہ کرم اپنا کنکشن جانچیں اور دوبارہ کوشش کریں، یا اس کے بجائے ای میل ایڈریس یا WhatsApp لنک استعمال کریں۔",
+  },
+} as const;
+
+const t = copy[lang];
+const topicValues = copy.en.topics;
 ---
-  <PageHeader
-    title="Contact"
-    intro={hasFormKey
-      ? "Reach the project lead with the form below, or directly by email, LinkedIn, or WhatsApp."
-      : "Reach the project lead directly. The message form below is being set up and sends nothing yet; for now, use email or WhatsApp."}
-  />
+  <PageHeader title={t.title} intro={hasFormKey ? t.introWithKey : t.introNoKey} />
   <div class="container">
     <div class="contact-layout">
       <section class="card contact-form-card">
-        <h2>Message form</h2>
-        {hasFormKey ? (
-          <p class="muted">
-            Messages sent through this form go through the form service (Web3Forms) to the project
-            lead's email. Do not send sensitive information through this form.
-          </p>
-        ) : (
-          <p class="muted">
-            This form is being set up and sends nothing yet. Until it is connected, use email or
-            WhatsApp. Do not send sensitive information through this form.
-          </p>
-        )}
+        <h2>{t.formHeading}</h2>
+        <p class="muted">{hasFormKey ? t.formNoteWithKey : t.formNoteNoKey}</p>
         <form
           class="contact"
           id="contact-form"
           action={hasFormKey ? SITE.contactForm.endpoint : undefined}
           method="post"
           novalidate
+          data-lang={lang}
+          data-msg-name={t.nameError}
+          data-msg-email={t.emailError}
+          data-msg-message={t.messageError}
+          data-msg-invalid-email={t.invalidEmail}
+          data-msg-fill-all={t.fillAll}
+          data-msg-sending={t.sending}
+          data-msg-send={t.send}
+          data-msg-success={t.success}
+          data-msg-send-failed={t.sendFailed}
+          data-msg-send-failed-connection={t.sendFailedConnection}
         >
           {hasFormKey && (
             <>
@@ -45,63 +205,57 @@ const lh = (path: string) => localizePath(path, lang);
             </>
           )}
           <div class="form-field">
-            <label for="name">Name</label>
-            <input id="name" name="name" type="text" autocomplete="name" required disabled={!hasFormKey} aria-describedby="name-error" />
-            <p class="field-error" id="name-error" hidden>Please enter your name.</p>
+            <label for="name">{t.nameLabel}</label>
+            <input id="name" name="name" type="text" autocomplete="name" placeholder={t.namePlaceholder} required disabled={!hasFormKey} aria-describedby="name-error" />
+            <p class="field-error" id="name-error" hidden>{t.nameError}</p>
           </div>
           <div class="form-field">
-            <label for="email">Email</label>
-            <input id="email" name="email" type="email" autocomplete="email" required disabled={!hasFormKey} aria-describedby="email-error" />
-            <p class="field-error" id="email-error" hidden>Please enter a valid email address.</p>
+            <label for="email">{t.emailLabel}</label>
+            <input id="email" name="email" type="email" autocomplete="email" placeholder={t.emailPlaceholder} required disabled={!hasFormKey} aria-describedby="email-error" />
+            <p class="field-error" id="email-error" hidden>{t.emailError}</p>
           </div>
           <div class="form-field">
-            <label for="topic">Topic</label>
+            <label for="topic">{t.topicLabel}</label>
             <select id="topic" name="topic" disabled={!hasFormKey}>
-              <option>General question</option>
-              <option>Research collaboration</option>
-              <option>Beekeeper feedback</option>
-              <option>Press</option>
-              <option>Report a problem with this site</option>
+              {t.topics.map((topic, index) => (
+                <option value={topicValues[index]}>{topic}</option>
+              ))}
             </select>
           </div>
           <div class="form-field">
-            <label for="message">Message</label>
-            <textarea id="message" name="message" rows="6" required disabled={!hasFormKey} aria-describedby="message-error"></textarea>
-            <p class="field-error" id="message-error" hidden>Please enter your message.</p>
+            <label for="message">{t.messageLabel}</label>
+            <textarea id="message" name="message" rows="6" placeholder={t.messagePlaceholder} required disabled={!hasFormKey} aria-describedby="message-error"></textarea>
+            <p class="field-error" id="message-error" hidden>{t.messageError}</p>
           </div>
           <p id="form-notice" class="notice" role="status" hidden={!hasFormKey ? false : true}>
-            {hasFormKey
-              ? ""
-              : "The contact form is being set up, so your message cannot be sent yet. Please use the email address or WhatsApp link instead."}
+            {hasFormKey ? "" : t.noKeyNotice}
           </p>
           <button class="btn" type="submit" disabled={!hasFormKey}>
-            {hasFormKey ? "Send message" : "Send (form being set up)"}
+            {hasFormKey ? t.send : t.sendNoKey}
           </button>
         </form>
       </section>
 
       <section class="card contact-direct-card">
-        <h2>Direct contact</h2>
+        <h2>{t.directHeading}</h2>
         <div class="direct-actions direct-contact-buttons">
           <p>
-            <a class="btn" href={`mailto:${SITE.contactEmail}`}>Email</a>
+            <a class="btn" href={`mailto:${SITE.contactEmail}`}>{t.emailButton}</a>
             <span class="direct-detail">{SITE.contactEmail}</span>
           </p>
           {SITE.socials.linkedin && (
             <p>
               <a class="btn btn-secondary" href={SITE.socials.linkedin} rel="noopener">LinkedIn</a>
-              <span class="direct-detail">Muhammad Daniyal Saffi on LinkedIn</span>
+              <span class="direct-detail">{t.linkedinDetail}</span>
             </p>
           )}
           <p>
             <a class="btn btn-secondary" href={SITE.whatsapp.chatUrl} rel="noopener">WhatsApp</a>
-            <span class="direct-detail">{SITE.whatsapp.displayNumber} — Start a WhatsApp chat</span>
+            <span class="direct-detail">{SITE.whatsapp.displayNumber} — {t.whatsappDetail}</span>
           </p>
         </div>
         <p class="small muted">
-          Messages sent through WhatsApp go through WhatsApp/Meta under their terms. See the
-          <a href={lh("/privacy")}>Privacy</a> page. Do not send sensitive personal information
-          through any channel on this page.
+          {t.whatsappNoteBefore} <a href={lh("/privacy")}>{t.privacyLink}</a> {t.whatsappNoteAfter}
         </p>
       </section>
     </div>
@@ -110,25 +264,39 @@ const lh = (path: string) => localizePath(path, lang);
     (function () {
       var form = document.getElementById("contact-form");
       if (!form) return;
+      // Localised strings arrive via data attributes (page language).
+      var msg = {
+        name: form.getAttribute("data-msg-name") || "",
+        email: form.getAttribute("data-msg-email") || "",
+        message: form.getAttribute("data-msg-message") || "",
+        invalidEmail: form.getAttribute("data-msg-invalid-email") || "",
+        fillAll: form.getAttribute("data-msg-fill-all") || "",
+        sending: form.getAttribute("data-msg-sending") || "",
+        send: form.getAttribute("data-msg-send") || "",
+        success: form.getAttribute("data-msg-success") || "",
+        sendFailed: form.getAttribute("data-msg-send-failed") || "",
+        sendFailedConnection:
+          form.getAttribute("data-msg-send-failed-connection") || "",
+      };
       var notice = document.getElementById("form-notice");
       var fields = {
         name: {
           input: form.elements["name"],
           error: document.getElementById("name-error"),
           valid: function (value) { return value.length > 0; },
-          message: "Please enter your name.",
+          message: msg.name,
         },
         email: {
           input: form.elements["email"],
           error: document.getElementById("email-error"),
           valid: function (value) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value); },
-          message: "Please enter a valid email address.",
+          message: msg.email,
         },
         message: {
           input: form.elements["message"],
           error: document.getElementById("message-error"),
           valid: function (value) { return value.length > 0; },
-          message: "Please enter your message.",
+          message: msg.message,
         },
       };
       function validateField(field) {
@@ -168,16 +336,16 @@ const lh = (path: string) => localizePath(path, lang);
         if (!nameOk || !emailOk || !messageOk) {
           var email = fields.email.input.value.trim();
           if (nameOk && messageOk && email && !emailOk) {
-            show("That email address does not look valid. Please check it and try again.");
+            show(msg.invalidEmail);
           } else {
-            show("Please fill in your name, email, and message before sending.");
+            show(msg.fillAll);
           }
           var firstInvalid = !nameOk ? fields.name : !emailOk ? fields.email : fields.message;
           if (firstInvalid.input) firstInvalid.input.focus();
           return;
         }
         button.disabled = true;
-        button.textContent = "Sending…";
+        button.textContent = msg.sending;
         try {
           var response = await fetch(form.action, {
             method: "POST",
@@ -186,7 +354,7 @@ const lh = (path: string) => localizePath(path, lang);
           });
           var result = await response.json();
           if (response.ok && result.success) {
-            show("Thank you — your message was sent. The project lead will reply by email.");
+            show(msg.success);
             form.reset();
             Object.keys(fields).forEach(function (key) {
               var field = fields[key];
@@ -194,13 +362,13 @@ const lh = (path: string) => localizePath(path, lang);
               if (field.input) field.input.removeAttribute("aria-invalid");
             });
           } else {
-            show("Sorry, your message could not be sent. Please try again, or use the email address or WhatsApp link instead.");
+            show(msg.sendFailed);
           }
         } catch (error) {
-          show("Sorry, your message could not be sent. Please check your connection and try again, or use the email address or WhatsApp link instead.");
+          show(msg.sendFailedConnection);
         } finally {
           button.disabled = false;
-          button.textContent = "Send message";
+          button.textContent = msg.send;
         }
       });
     })();

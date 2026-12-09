@@ -3,64 +3,207 @@ import PageHeader from "../PageHeader.astro";
 import { SITE, href, type LangCode } from "../../site.config";
 import { localizePath } from "../../i18n/index";
 
-const brandColours = [
-  { name: "Honey", hex: "#F5A524", note: "Primary brand colour; the hexagon mark." },
-  { name: "Honey dark", hex: "#8A5C00", note: "Text and accents on light backgrounds." },
-  { name: "Ink", hex: "#1D1408", note: "Headings and body text." },
-  { name: "Paper", hex: "#FFFCF5", note: "Page background (light theme)." },
-  { name: "Honey light", hex: "#FDEED3", note: "Highlights and selected states." },
-];
-
 const { lang = "en" } = Astro.props as { lang?: LangCode };
 const lh = (path: string) => localizePath(path, lang);
----
-  <PageHeader
-    title="Press"
-    intro="Fact sheet, boilerplate, logo, and brand colours for journalists and partners. No photos or quotes are offered until each is approved."
-  />
-  <div class="container">
-    <h2>Boilerplate (draft)</h2>
-    <p>
-      {SITE.name} is a final-year project from the Department of Computer
-      Science, Namal University, built with SAWiE Ecosystem as industrial partner. The project
-      explores whether two small image models can help beekeepers flag possible signs of three
-      honeybee diseases from photos, as decision support alongside expert inspection. The research paper is
-      under review.
-    </p>
-    <p class="small muted">Boilerplate wording needs team and partner approval before use in any publication.</p>
 
-    <h2>Fact sheet</h2>
+const copy = {
+  en: {
+    title: "Press",
+    intro: "Fact sheet, boilerplate, logo, and brand colours for journalists and partners. No photos or quotes are offered until each is approved.",
+    boilerplateTitle: "Boilerplate (draft)",
+    boilerplate: "is a final-year project from the Department of Computer Science, Namal University, built with SAWiE Ecosystem as industrial partner. The project explores whether two small image models can help beekeepers flag possible signs of three honeybee diseases from photos, as decision support alongside expert inspection. The research paper is under review.",
+    boilerplateNote: "Boilerplate wording needs team and partner approval before use in any publication.",
+    factSheetTitle: "Fact sheet",
+    project: "Project",
+    team: "Team",
+    teamBefore: "Final-year project team, Namal University (names on the",
+    teamLink: "Team",
+    teamAfter: "page, with consent status per person)",
+    partner: "Partner",
+    partnerBody: "SAWiE Ecosystem (description approved; confirmed by the project lead, 12 Nov 2026)",
+    whatItDoes: "What it does",
+    whatItDoesBody: "Two-stage photo check: honeybee/beehive gate, then Healthy / DWV / Varroa / Chalkbrood labels",
+    status: "Status",
+    statusBody: "Prototype. Converted models passed browser parity testing on 12 Nov 2026 and are published in the public repo with an all-rights-reserved notice. Paper under review.",
+    accuracy: "Accuracy",
+    accuracyBefore: "Reported project results on the",
+    researchLink: "Research",
+    accuracyAfter: "page, with sources. Demo-model measurement pending a labelled test set.",
+    awards: "Awards",
+    awardsBefore: "Team claims; certificates to be added; see the",
+    awardsLink: "Awards",
+    awardsAfter: "page.",
+    keyDates: "Key dates",
+    keyDatesBefore: "Project start approx. Sep 2024. AgriFusion 2025: 31 May 2025. Innovative Lyallpur 3.0: approx. 29 May 2025. Other dates are being confirmed; see the",
+    journeyLink: "Journey",
+    keyDatesAfter: "page.",
+    logoTitle: "Logo and brand colours",
+    logoAlt: "ApisSight hexagon mark",
+    downloadLogo: "Download the logo (SVG)",
+    logoBody: "— the hexagon mark used in the site header. Do not reuse the logo, images, or text from this site without written permission; ownership and licensing are unconfirmed.",
+    colour: "Colour",
+    swatch: "Swatch",
+    hex: "Hex",
+    use: "Use",
+    colours: [
+      { name: "Honey", hex: "#F5A524", note: "Primary brand colour; the hexagon mark." },
+      { name: "Honey dark", hex: "#8A5C00", note: "Text and accents on light backgrounds." },
+      { name: "Ink", hex: "#1D1408", note: "Headings and body text." },
+      { name: "Paper", hex: "#FFFCF5", note: "Page background (light theme)." },
+      { name: "Honey light", hex: "#FDEED3", note: "Highlights and selected states." },
+    ],
+    noPhotos: "No team or field photos are offered yet. No screenshots are offered yet.",
+    quotesTitle: "Quotes",
+    quotesBody: "No quotes are offered. No quote from any person or partner exists in the project report, and none has been approved for publication.",
+    contactTitle: "Press contact",
+    contactBefore: "— project lead. See the",
+    contactLink: "Contact page",
+    contactAfter: "for LinkedIn and WhatsApp.",
+  },
+  de: {
+    title: "Presse",
+    intro: "Faktenblatt, Standardtext, Logo und Markenfarben für Journalistinnen, Journalisten und Partner. Es werden keine Fotos oder Zitate angeboten, bis jedes genehmigt ist.",
+    boilerplateTitle: "Standardtext (Entwurf)",
+    boilerplate: "ist ein Abschlussprojekt des Department of Computer Science, Namal University, erstellt mit SAWiE Ecosystem als Industriepartner. Das Projekt untersucht, ob zwei kleine Bildmodelle Imkern helfen können, mögliche Anzeichen von drei Honigbienenkrankheiten auf Fotos zu erkennen, als Entscheidungsunterstützung neben der Prüfung durch Fachleute. Die Forschungsarbeit befindet sich in Begutachtung.",
+    boilerplateNote: "Die Formulierung des Standardtexts benötigt vor der Verwendung in einer Veröffentlichung die Genehmigung des Teams und des Partners.",
+    factSheetTitle: "Faktenblatt",
+    project: "Projekt",
+    team: "Team",
+    teamBefore: "Abschlussprojektteam, Namal University (Namen auf der Seite",
+    teamLink: "Team",
+    teamAfter: ", mit Einwilligungsstatus pro Person)",
+    partner: "Partner",
+    partnerBody: "SAWiE Ecosystem (Beschreibung genehmigt; bestätigt durch die Projektleitung, 12. Nov. 2026)",
+    whatItDoes: "Was es tut",
+    whatItDoesBody: "Zweistufige Fotoprüfung: Honigbiene/Bienenstock als Zugang, dann die Beschriftungen Gesund / DWV / Varroa / Kalkbrut",
+    status: "Status",
+    statusBody: "Prototyp. Konvertierte Modelle bestanden am 12. Nov. 2026 den Paritätstest im Browser und sind im öffentlichen Repository mit einem Hinweis auf alle vorbehaltenen Rechte veröffentlicht. Forschungsarbeit in Begutachtung.",
+    accuracy: "Genauigkeit",
+    accuracyBefore: "Berichtete Projektergebnisse auf der Seite",
+    researchLink: "Forschung",
+    accuracyAfter: ", mit Quellen. Messung der Demo-Modelle steht bis zu einem beschrifteten Testdatensatz aus.",
+    awards: "Auszeichnungen",
+    awardsBefore: "Angaben des Teams; Urkunden werden noch ergänzt; siehe Seite",
+    awardsLink: "Auszeichnungen",
+    awardsAfter: ".",
+    keyDates: "Wichtige Daten",
+    keyDatesBefore: "Projektbeginn ca. Sept. 2024. AgriFusion 2025: 31. Mai 2025. Innovative Lyallpur 3.0: ca. 29. Mai 2025. Andere Daten werden noch bestätigt; siehe Seite",
+    journeyLink: "Verlauf",
+    keyDatesAfter: ".",
+    logoTitle: "Logo und Markenfarben",
+    logoAlt: "Sechseck-Zeichen von ApisSight",
+    downloadLogo: "Logo herunterladen (SVG)",
+    logoBody: "— das Sechseck-Zeichen, das in der Kopfzeile der Website verwendet wird. Verwenden Sie das Logo, Bilder oder Texte dieser Website nicht ohne schriftliche Genehmigung erneut; Eigentum und Lizenzierung sind unbestätigt.",
+    colour: "Farbe",
+    swatch: "Farbfeld",
+    hex: "Hex",
+    use: "Verwendung",
+    colours: [
+      { name: "Honig", hex: "#F5A524", note: "Primäre Markenfarbe; das Sechseck-Zeichen." },
+      { name: "Honig dunkel", hex: "#8A5C00", note: "Text und Akzente auf hellen Hintergründen." },
+      { name: "Tinte", hex: "#1D1408", note: "Überschriften und Fließtext." },
+      { name: "Papier", hex: "#FFFCF5", note: "Seitenhintergrund (helles Design)." },
+      { name: "Honig hell", hex: "#FDEED3", note: "Hervorhebungen und ausgewählte Zustände." },
+    ],
+    noPhotos: "Es werden noch keine Team- oder Feld-Fotos angeboten. Es werden noch keine Bildschirmfotos angeboten.",
+    quotesTitle: "Zitate",
+    quotesBody: "Es werden keine Zitate angeboten. Im Projektbericht gibt es kein Zitat einer Person oder eines Partners, und keines wurde für die Veröffentlichung genehmigt.",
+    contactTitle: "Pressekontakt",
+    contactBefore: "— Projektleitung. Siehe",
+    contactLink: "Kontaktseite",
+    contactAfter: "für LinkedIn und WhatsApp.",
+  },
+  ur: {
+    title: "پریس",
+    intro: "صحافیوں اور شراکت داروں کے لیے معلوماتی شیٹ، معیاری متن، لوگو اور برانڈ کے رنگ۔ جب تک ہر ایک منظور نہ ہو، کوئی تصاویر یا اقتباسات پیش نہیں کیے جاتے۔",
+    boilerplateTitle: "معیاری متن (مسودہ)",
+    boilerplate: "Department of Computer Science، Namal University کا فائنل ایئر منصوبہ ہے، جو SAWiE Ecosystem کے صنعتی شراکت دار کے طور پر ساتھ بنایا گیا ہے۔ منصوبہ اس بات کی کھوج کرتا ہے کہ آیا دو چھوٹے تصویری ماڈلز شہد کی مکھی پالنے والوں کو تصاویر سے شہد کی مکھیوں کی تین بیماریوں کی ممکنہ علامات کی نشاندہی میں مدد دے سکتے ہیں، ماہر معائنے کے ساتھ فیصلہ سازی میں مدد کے طور پر۔ تحقیقی مقالہ زیرِ جائزہ ہے۔",
+    boilerplateNote: "کسی اشاعت میں استعمال سے پہلے معیاری متن کی عبارت کو ٹیم اور شراکت دار کی منظوری درکار ہے۔",
+    factSheetTitle: "معلوماتی شیٹ",
+    project: "منصوبہ",
+    team: "ٹیم",
+    teamBefore: "فائنل ایئر منصوبے کی ٹیم، Namal University (نام",
+    teamLink: "ٹیم",
+    teamAfter: "کے صفحے پر، ہر شخص کی رضامندی کی حیثیت کے ساتھ)",
+    partner: "شراکت دار",
+    partnerBody: "SAWiE Ecosystem (تفصیل منظور شدہ؛ منصوبے کے سربراہ کی تصدیق، 12 نومبر 2026)",
+    whatItDoes: "یہ کیا کرتا ہے",
+    whatItDoesBody: "دو مرحلوں والی تصویری جانچ: شہد کی مکھی/چھتہ کا دروازہ، پھر صحت مند / DWV / Varroa / Chalkbrood لیبلز",
+    status: "حیثیت",
+    statusBody: "پروٹو ٹائپ۔ تبدیل شدہ ماڈلز نے 12 نومبر 2026 کو براؤزر میں برابری (parity) کا ٹیسٹ پاس کیا اور تمام حقوق محفوظ ہونے کے نوٹس کے ساتھ عوامی ریپوزیٹری میں شائع ہیں۔ مقالہ زیرِ جائزہ ہے۔",
+    accuracy: "درستگی",
+    accuracyBefore: "رپورٹ شدہ منصوبے کے نتائج",
+    researchLink: "تحقیق",
+    accuracyAfter: "کے صفحے پر، ذرائع کے ساتھ۔ ڈیمو ماڈلز کی پیمائش لیبل شدہ ٹیسٹ سیٹ تک باقی ہے۔",
+    awards: "ایوارڈز",
+    awardsBefore: "ٹیم کے دعوے؛ سرٹیفکیٹس بعد میں شامل کیے جائیں گے؛ دیکھیں",
+    awardsLink: "ایوارڈز",
+    awardsAfter: "کا صفحہ۔",
+    keyDates: "اہم تاریخیں",
+    keyDatesBefore: "منصوبے کا آغاز تقریباً ستمبر 2024۔ AgriFusion 2025: 31 مئی 2025۔ Innovative Lyallpur 3.0: تقریباً 29 مئی 2025۔ دیگر تاریخوں کی تصدیق ہو رہی ہے؛ دیکھیں",
+    journeyLink: "سفر",
+    keyDatesAfter: "کا صفحہ۔",
+    logoTitle: "لوگو اور برانڈ کے رنگ",
+    logoAlt: "ApisSight کا مسدس نشان",
+    downloadLogo: "لوگو ڈاؤن لوڈ کریں (SVG)",
+    logoBody: "— مسدس نشان جو سائٹ کے ہیڈر میں استعمال ہوتا ہے۔ تحریری اجازت کے بغیر اس سائٹ کا لوگو، تصاویر یا متن دوبارہ استعمال نہ کریں؛ ملکیت اور لائسنس غیر تصدیق شدہ ہیں۔",
+    colour: "رنگ",
+    swatch: "رنگ کا نمونہ",
+    hex: "Hex",
+    use: "استعمال",
+    colours: [
+      { name: "شہد", hex: "#F5A524", note: "بنیادی برانڈ رنگ؛ مسدس نشان۔" },
+      { name: "گہرا شہد", hex: "#8A5C00", note: "ہلکے پس منظر پر متن اور نمایاں حصے۔" },
+      { name: "سیاہی", hex: "#1D1408", note: "سرخیاں اور مرکزی متن۔" },
+      { name: "کاغذ", hex: "#FFFCF5", note: "صفحے کا پس منظر (ہلکی تھیم)۔" },
+      { name: "ہلکا شہد", hex: "#FDEED3", note: "نمایاں حصے اور منتخب حالتیں۔" },
+    ],
+    noPhotos: "ابھی ٹیم یا فیلڈ کی کوئی تصاویر پیش نہیں کی جاتیں۔ ابھی کوئی اسکرین شاٹس پیش نہیں کیے جاتے۔",
+    quotesTitle: "اقتباسات",
+    quotesBody: "کوئی اقتباسات پیش نہیں کیے جاتے۔ منصوبے کی رپورٹ میں کسی شخص یا شراکت دار کا کوئی اقتباس موجود نہیں، اور اشاعت کے لیے کسی کی منظوری نہیں دی گئی۔",
+    contactTitle: "پریس رابطہ",
+    contactBefore: "— منصوبے کے سربراہ۔ LinkedIn اور WhatsApp کے لیے دیکھیں",
+    contactLink: "رابطے کا صفحہ",
+    contactAfter: "۔",
+  },
+}[lang];
+---
+  <PageHeader title={copy.title} intro={copy.intro} />
+  <div class="container">
+    <h2>{copy.boilerplateTitle}</h2>
+    <p>{SITE.name} {copy.boilerplate}</p>
+    <p class="small muted">{copy.boilerplateNote}</p>
+
+    <h2>{copy.factSheetTitle}</h2>
     <div class="table-wrap">
       <table>
         <tbody>
-          <tr><th>Project</th><td>AI-Driven Honeybee and Beehive Health Monitoring System for Disease Detection and Population Analysis</td></tr>
-          <tr><th>Team</th><td>Final-year project team, Namal University (names on the <a href={lh("/team")}>Team</a> page, with consent status per person)</td></tr>
-          <tr><th>Partner</th><td>SAWiE Ecosystem (description approved; confirmed by the project lead, 12 Nov 2026)</td></tr>
-          <tr><th>What it does</th><td>Two-stage photo check: honeybee/beehive gate, then Healthy / DWV / Varroa / Chalkbrood labels</td></tr>
-          <tr><th>Status</th><td>Prototype. Converted models passed browser parity testing on 12 Nov 2026 and are published in the public repo with an all-rights-reserved notice. Paper under review.</td></tr>
-          <tr><th>Accuracy</th><td>Reported project results on the <a href={lh("/research")}>Research</a> page, with sources. Demo-model measurement pending a labelled test set.</td></tr>
-          <tr><th>Awards</th><td>Team claims; certificates to be added; see the <a href={lh("/awards")}>Awards</a> page.</td></tr>
-          <tr><th>Key dates</th><td>Project start approx. Sep 2024. AgriFusion 2025: 31 May 2025. Innovative Lyallpur 3.0: approx. 29 May 2025. Other dates are being confirmed; see the <a href={lh("/journey")}>Journey</a> page.</td></tr>
+          <tr><th>{copy.project}</th><td>AI-Driven Honeybee and Beehive Health Monitoring System for Disease Detection and Population Analysis</td></tr>
+          <tr><th>{copy.team}</th><td>{copy.teamBefore} <a href={lh("/team")}>{copy.teamLink}</a> {copy.teamAfter}</td></tr>
+          <tr><th>{copy.partner}</th><td>{copy.partnerBody}</td></tr>
+          <tr><th>{copy.whatItDoes}</th><td>{copy.whatItDoesBody}</td></tr>
+          <tr><th>{copy.status}</th><td>{copy.statusBody}</td></tr>
+          <tr><th>{copy.accuracy}</th><td>{copy.accuracyBefore} <a href={lh("/research")}>{copy.researchLink}</a> {copy.accuracyAfter}</td></tr>
+          <tr><th>{copy.awards}</th><td>{copy.awardsBefore} <a href={lh("/awards")}>{copy.awardsLink}</a> {copy.awardsAfter}</td></tr>
+          <tr><th>{copy.keyDates}</th><td>{copy.keyDatesBefore} <a href={lh("/journey")}>{copy.journeyLink}</a> {copy.keyDatesAfter}</td></tr>
         </tbody>
       </table>
     </div>
 
-    <h2>Logo and brand colours</h2>
+    <h2>{copy.logoTitle}</h2>
     <p>
-      <img src={href("/favicon.svg")} alt="ApisSight hexagon mark" width="40" height="44" />
+      <img src={href("/favicon.svg")} alt={copy.logoAlt} width="40" height="44" />
     </p>
     <p>
-      <a href={href("/favicon.svg")} download>Download the logo (SVG)</a> — the hexagon mark used
-      in the site header. Do not reuse the logo, images, or text from this site without written
-      permission; ownership and licensing are unconfirmed.
+      <a href={href("/favicon.svg")} download>{copy.downloadLogo}</a> {copy.logoBody}
     </p>
     <div class="table-wrap">
       <table>
         <thead>
-          <tr><th>Colour</th><th>Swatch</th><th>Hex</th><th>Use</th></tr>
+          <tr><th>{copy.colour}</th><th>{copy.swatch}</th><th>{copy.hex}</th><th>{copy.use}</th></tr>
         </thead>
         <tbody>
-          {brandColours.map((colour) => (
+          {copy.colours.map((colour) => (
             <tr>
               <th>{colour.name}</th>
               <td>
@@ -76,14 +219,14 @@ const lh = (path: string) => localizePath(path, lang);
         </tbody>
       </table>
     </div>
-    <p>No team or field photos are offered yet. No screenshots are offered yet.</p>
+    <p>{copy.noPhotos}</p>
 
-    <h2>Quotes</h2>
-    <p>No quotes are offered. No quote from any person or partner exists in the project report, and none has been approved for publication.</p>
+    <h2>{copy.quotesTitle}</h2>
+    <p>{copy.quotesBody}</p>
 
-    <h2>Press contact</h2>
+    <h2>{copy.contactTitle}</h2>
     <p>
-      <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a> — project lead. See the
-      <a href={lh("/contact")}>Contact page</a> for LinkedIn and WhatsApp.
+      <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a> {copy.contactBefore}
+      <a href={lh("/contact")}>{copy.contactLink}</a> {copy.contactAfter}
     </p>
   </div>

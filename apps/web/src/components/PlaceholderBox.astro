@@ -1,10 +1,14 @@
 ---
+import { getDict } from "../i18n/index";
+import type { LangCode } from "../site.config";
 export interface Props {
   text: string;
+  lang?: LangCode;
 }
 const { text } = Astro.props;
+const lang: LangCode = Astro.props.lang ?? (Astro.url.pathname.includes("/de/") ? "de" : Astro.url.pathname.includes("/ur/") ? "ur" : "en");
 ---
 
 <div class="placeholder-box" role="note" data-placeholder={text}>
-  <strong>To be added:</strong> {text}
+  <strong>{getDict(lang).placeholder.toBeAdded}</strong> {text}
 </div>

@@ -7,106 +7,172 @@ import { localizePath } from "../../i18n/index";
 
 const { lang = "en" } = Astro.props as { lang?: LangCode };
 const lh = (path: string) => localizePath(path, lang);
+
+const copy = {
+  en: {
+    title: "Partnership",
+    intro: "An industry partnership and a university project. What each side did, and what public sources confirm.",
+    partners: "Partners",
+    sawieTitle: "SAWiE Ecosystem — industrial partner",
+    sawieBody1: "The project report names SAWiE Ecosystem as the project's primary industrial partner (§1.8). The collaboration included mentorship, technical guidance, and industry insight; an executive visit to Namal University; and regular video calls.",
+    sawieBody2: "Description, paraphrased from public sources: SAWiE (Sustainable Agriculture, Water & Intelligent Ecosystem) offers data-driven farm advisory services using satellite and sensor data, machine learning, and mapping, aimed mainly at smallholder farmers. Its own site describes work with farmers in Pakistan. Use of the name, this description, and the website link is confirmed by the project lead, 12 Nov 2026.",
+    officialWebsite: "Official website:",
+    aboutPage: "About page:",
+    sawiePlaceholder: "logo permission (not approved) — no logo, photo, or quote is shown",
+    boehmlerTitle: SITE.person.boehmlerTitle,
+    boehmlerBody: "The project report calls him CEO (§1.8). SAWiE's announcement of 30 April 2025 of his appointment as Chief Executive Officer also signs him as Managing Director, and Namal University's newsletter uses the combined title \u201cCEO and Managing Director of SAWiE, Germany\u201d. This page uses the combined title and shows both sources. Inclusion and role wording are confirmed by the project lead, 12 Nov 2026.",
+    boehmlerTeamBefore: "Mr Böhmler is also listed as co-supervisor (industry partner) on the",
+    teamLink: "Team",
+    boehmlerTeamAfter: "page, per the project lead's decision of 12 November 2026.",
+    announcementLabel: "SAWiE announcement (link only):",
+    announcementLink: "SAWiE welcomes Mr Fritz Böhmler as new CEO",
+    germanyStrong: "On \u201cGermany\u201d.",
+    germanyBody: "Public sources link Mr Böhmler personally with Germany, and Namal University's newsletter labels the engagement \u201cSAWiE, Germany\u201d. SAWiE's own site describes Pakistan-based operations, and no Germany office was found on its site. This page therefore does not call SAWiE a German company. It states the Germany link only as sourced above.",
+    boehmlerNoPhoto: "No photo, logo, or quote from Mr Böhmler is shown. No quote from him exists in the project report.",
+    namalBody: "The project was completed at the Department of Computer Science, Namal University, 30-KM Talagang Road, Mianwali, Pakistan (report title page). The university's Office of Research, Innovation, and Commercialization (ORIC) organised AgriFusion 2025. Use of the university name on this public site is confirmed by the project lead, 12 Nov 2026. Logo use is not approved.",
+    universityWebsite: "University website:",
+    namalPlaceholder: "logo permission (not approved), and ownership/licensing decision for code, models, and data",
+    didTitle: "What the partnership did — and did not do",
+    did: "Did",
+    didBody: "Mentorship, technical guidance, industry insight, a visit, and video collaboration (report §1.8).",
+    didNot: "Did not",
+    didNot1: "Did not, on the evidence in the report: supply a published expert statement about this project or endorse any result figure. No such statement is quoted here.",
+    didNot2: "General mentor feedback in the report (Chapter 10) is unattributed and undated. It is not turned into testimonials or quotes anywhere on this site.",
+    teamLink2: "Team and supervisors",
+    fieldWorkLink: "Field work",
+  },
+  de: {
+    title: "Partnerschaft",
+    intro: "Eine Industriepartnerschaft und ein Universitätsprojekt. Was jede Seite getan hat und was öffentliche Quellen bestätigen.",
+    partners: "Partner",
+    sawieTitle: "SAWiE Ecosystem — Industriepartner",
+    sawieBody1: "Der Projektbericht nennt SAWiE Ecosystem als wichtigsten Industriepartner des Projekts (§1.8). Die Zusammenarbeit umfasste Mentoring, technische Anleitung und Einblicke in die Industrie; einen Besuch der Geschäftsführung an der Namal University; und regelmäßige Videoanrufe.",
+    sawieBody2: "Beschreibung, aus öffentlichen Quellen umformuliert: SAWiE (Sustainable Agriculture, Water & Intelligent Ecosystem) bietet datengestützte landwirtschaftliche Beratungsdienste mit Satelliten- und Sensordaten, maschinellem Lernen und Kartierung an, die sich hauptsächlich an Kleinbauern richten. Die eigene Website beschreibt die Arbeit mit Landwirten in Pakistan. Die Verwendung des Namens, dieser Beschreibung und des Website-Links ist durch die Projektleitung bestätigt, 12. Nov. 2026.",
+    officialWebsite: "Offizielle Website:",
+    aboutPage: "Über-uns-Seite:",
+    sawiePlaceholder: "Logo-Genehmigung (nicht genehmigt) — es wird kein Logo, Foto oder Zitat gezeigt",
+    boehmlerTitle: "CEO und Managing Director",
+    boehmlerBody: "Der Projektbericht nennt ihn CEO (§1.8). Die Ankündigung von SAWiE vom 30. April 2025 zu seiner Ernennung zum Chief Executive Officer unterzeichnet ihn auch als Managing Director, und der Newsletter der Namal University verwendet den kombinierten Titel \u201eCEO and Managing Director of SAWiE, Germany\u201c. Diese Seite verwendet den kombinierten Titel und zeigt beide Quellen. Aufnahme und Rollenformulierung sind durch die Projektleitung bestätigt, 12. Nov. 2026.",
+    boehmlerTeamBefore: "Herr Böhmler ist auch als Co-Betreuer (Industriepartner) auf der Seite",
+    teamLink: "Team",
+    boehmlerTeamAfter: "aufgeführt, gemäß der Entscheidung der Projektleitung vom 12. November 2026.",
+    announcementLabel: "Ankündigung von SAWiE (nur Link):",
+    announcementLink: "SAWiE begrüßt Herrn Fritz Böhmler als neuen CEO",
+    germanyStrong: "Zu \u201eDeutschland\u201c.",
+    germanyBody: "Öffentliche Quellen verbinden Herrn Böhmler persönlich mit Deutschland, und der Newsletter der Namal University bezeichnet das Engagement als \u201eSAWiE, Germany\u201c. Die eigene Website von SAWiE beschreibt Aktivitäten mit Sitz in Pakistan, und auf ihrer Website wurde kein Büro in Deutschland gefunden. Diese Seite nennt SAWiE daher kein deutsches Unternehmen. Sie nennt die Verbindung zu Deutschland nur so, wie sie oben belegt ist.",
+    boehmlerNoPhoto: "Es wird kein Foto, Logo oder Zitat von Herrn Böhmler gezeigt. Im Projektbericht gibt es kein Zitat von ihm.",
+    namalBody: "Das Projekt wurde am Department of Computer Science, Namal University, 30-KM Talagang Road, Mianwali, Pakistan, abgeschlossen (Titelseite des Berichts). Das Office of Research, Innovation, and Commercialization (ORIC) der Universität organisierte die AgriFusion 2025. Die Verwendung des Universitätsnamens auf dieser öffentlichen Website ist durch die Projektleitung bestätigt, 12. Nov. 2026. Die Verwendung des Logos ist nicht genehmigt.",
+    universityWebsite: "Website der Universität:",
+    namalPlaceholder: "Logo-Genehmigung (nicht genehmigt) und Entscheidung zu Eigentum/Lizenzierung für Code, Modelle und Daten",
+    didTitle: "Was die Partnerschaft getan hat — und was nicht",
+    did: "Getan",
+    didBody: "Mentoring, technische Anleitung, Einblicke in die Industrie, ein Besuch und Zusammenarbeit per Video (Bericht §1.8).",
+    didNot: "Nicht getan",
+    didNot1: "Hat nach den Belegen im Bericht nicht: eine veröffentlichte Expertenstellungnahme zu diesem Projekt bereitgestellt oder eine Ergebniszahl bestätigt. Eine solche Stellungnahme wird hier nicht zitiert.",
+    didNot2: "Allgemeines Mentor-Feedback im Bericht (Kapitel 10) ist ohne Zuschreibung und ohne Datum. Es wird nirgendwo auf dieser Website in Erfahrungsberichte oder Zitate umgewandelt.",
+    teamLink2: "Team und Betreuer",
+    fieldWorkLink: "Feldarbeit",
+  },
+  ur: {
+    title: "شراکت داری",
+    intro: "ایک صنعتی شراکت داری اور ایک یونیورسٹی منصوبہ۔ ہر فریق نے کیا کیا، اور عوامی ذرائع کیا تصدیق کرتے ہیں۔",
+    partners: "شراکت دار",
+    sawieTitle: "SAWiE Ecosystem — صنعتی شراکت دار",
+    sawieBody1: "منصوبے کی رپورٹ میں SAWiE Ecosystem کو منصوبے کا بنیادی صنعتی شراکت دار کہا گیا ہے (§1.8)۔ تعاون میں رہنمائی، تکنیکی ہدایت اور صنعتی بصیرت؛ Namal University کا انتظامی دورہ؛ اور باقاعدہ ویڈیو کالز شامل تھیں۔",
+    sawieBody2: "تفصیل، عوامی ذرائع سے اپنے الفاظ میں: SAWiE (Sustainable Agriculture, Water & Intelligent Ecosystem) سیٹلائٹ اور سینسر ڈیٹا، مشین لرننگ اور نقشہ سازی کا استعمال کرتے ہوئے ڈیٹا پر مبنی زرعی مشاورتی خدمات پیش کرتا ہے، جو بنیادی طور پر چھوٹے کسانوں کے لیے ہیں۔ اس کی اپنی سائٹ پاکستان میں کسانوں کے ساتھ کام کی تفصیل دیتی ہے۔ نام، اس تفصیل اور ویب سائٹ لنک کے استعمال کی تصدیق منصوبے کے سربراہ نے کی ہے، 12 نومبر 2026۔",
+    officialWebsite: "سرکاری ویب سائٹ:",
+    aboutPage: "تعارف کا صفحہ:",
+    sawiePlaceholder: "لوگو کی اجازت (منظور نہیں) — کوئی لوگو، تصویر یا اقتباس نہیں دکھایا جاتا",
+    boehmlerTitle: "CEO اور Managing Director",
+    boehmlerBody: "منصوبے کی رپورٹ میں انہیں CEO کہا گیا ہے (§1.8)۔ Chief Executive Officer کے طور پر ان کی تقرری کا SAWiE کا 30 اپریل 2025 کا اعلان انہیں Managing Director کے طور پر بھی دستخط کرتا ہے، اور Namal University کا نیوز لیٹر مشترکہ عنوان \u201dCEO and Managing Director of SAWiE, Germany\u201c استعمال کرتا ہے۔ یہ صفحہ مشترکہ عنوان استعمال کرتا ہے اور دونوں ذرائع دکھاتا ہے۔ شمولیت اور کردار کی عبارت کی تصدیق منصوبے کے سربراہ نے کی ہے، 12 نومبر 2026۔",
+    boehmlerTeamBefore: "جناب Böhmler",
+    teamLink: "ٹیم",
+    boehmlerTeamAfter: "کے صفحے پر شریک نگران (صنعتی شراکت دار) کے طور پر بھی درج ہیں، منصوبے کے سربراہ کے 12 نومبر 2026 کے فیصلے کے مطابق۔",
+    announcementLabel: "SAWiE کا اعلان (صرف لنک):",
+    announcementLink: "SAWiE جناب Fritz Böhmler کو نئے CEO کے طور پر خوش آمدید کہتا ہے",
+    germanyStrong: "\u201dجرمنی\u201c کے بارے میں۔",
+    germanyBody: "عوامی ذرائع جناب Böhmler کو ذاتی طور پر جرمنی سے جوڑتے ہیں، اور Namal University کا نیوز لیٹر اس وابستگی کو \u201dSAWiE, Germany\u201c کہتا ہے۔ SAWiE کی اپنی سائٹ پاکستان میں مبنی سرگرمیوں کی تفصیل دیتی ہے، اور اس کی سائٹ پر جرمنی کا کوئی دفتر نہیں ملا۔ اس لیے یہ صفحہ SAWiE کو جرمن کمپنی نہیں کہتا۔ یہ جرمنی کا تعلق صرف اسی طرح بیان کرتا ہے جیسا کہ اوپر ذرائع سے ثابت ہے۔",
+    boehmlerNoPhoto: "جناب Böhmler کی کوئی تصویر، لوگو یا اقتباس نہیں دکھایا جاتا۔ منصوبے کی رپورٹ میں ان کا کوئی اقتباس موجود نہیں۔",
+    namalBody: "منصوبہ Department of Computer Science، Namal University، 30-KM Talagang Road، Mianwali، Pakistan میں مکمل ہوا (رپورٹ کا عنوان کا صفحہ)۔ یونیورسٹی کے Office of Research, Innovation, and Commercialization (ORIC) نے AgriFusion 2025 کا اہتمام کیا۔ اس عوامی سائٹ پر یونیورسٹی کے نام کے استعمال کی تصدیق منصوبے کے سربراہ نے کی ہے، 12 نومبر 2026۔ لوگو کا استعمال منظور نہیں۔",
+    universityWebsite: "یونیورسٹی کی ویب سائٹ:",
+    namalPlaceholder: "لوگو کی اجازت (منظور نہیں)، اور کوڈ، ماڈلز اور ڈیٹا کے لیے ملکیت/لائسنس کا فیصلہ",
+    didTitle: "شراکت داری نے کیا کیا — اور کیا نہیں کیا",
+    did: "کیا",
+    didBody: "رہنمائی، تکنیکی ہدایت، صنعتی بصیرت، ایک دورہ، اور ویڈیو تعاون (رپورٹ §1.8)۔",
+    didNot: "نہیں کیا",
+    didNot1: "رپورٹ میں موجود شواہد کے مطابق نہیں کیا: اس منصوبے کے بارے میں شائع شدہ ماہر بیان فراہم کرنا یا کسی نتیجے کے عدد کی توثیق کرنا۔ یہاں ایسا کوئی بیان نقل نہیں کیا جاتا۔",
+    didNot2: "رپورٹ میں عمومی رہنما تاثرات (باب 10) بغیر نسبت اور بغیر تاریخ کے ہیں۔ انہیں اس سائٹ پر کہیں بھی تعریفی بیانات یا اقتباسات میں تبدیل نہیں کیا جاتا۔",
+    teamLink2: "ٹیم اور نگران",
+    fieldWorkLink: "فیلڈ ورک",
+  },
+}[lang];
 ---
-  <PageHeader
-    title="Partnership"
-    intro="An industry partnership and a university project. What each side did, and what public sources confirm."
-  />
+  <PageHeader title={copy.title} intro={copy.intro} />
   <div class="container">
     <section>
-      <h2 class="visually-hidden">Partners</h2>
+      <h2 class="visually-hidden">{copy.partners}</h2>
       <div class="grid partner-grid">
         <Card class="partner-card">
-          <h3>SAWiE Ecosystem — industrial partner</h3>
+          <h3>{copy.sawieTitle}</h3>
+          <p>{copy.sawieBody1}</p>
+          <p>{copy.sawieBody2}</p>
           <p>
-            The project report names SAWiE Ecosystem as the project's primary industrial partner
-            (§1.8). The collaboration included mentorship, technical guidance, and industry insight; an
-            executive visit to Namal University; and regular video calls.
+            {copy.officialWebsite} <a href={SITE.links.sawieWebsite} rel="noopener">sawie.net</a> ·
+            {copy.aboutPage} <a href={SITE.links.sawieAbout} rel="noopener">sawie.net/about</a>
           </p>
-          <p>
-            Description, paraphrased from public sources: SAWiE
-            (Sustainable Agriculture, Water &amp; Intelligent Ecosystem) offers data-driven farm advisory
-            services using satellite and sensor data, machine learning, and mapping, aimed mainly at
-            smallholder farmers. Its own site describes work with farmers in Pakistan. Use of the name,
-            this description, and the website link is confirmed by the project lead, 12 Nov 2026.
-          </p>
-          <p>
-            Official website: <a href={SITE.links.sawieWebsite} rel="noopener">sawie.net</a> ·
-            About page: <a href={SITE.links.sawieAbout} rel="noopener">sawie.net/about</a>
-          </p>
-          <PlaceholderBox text="logo permission (not approved) — no logo, photo, or quote is shown" />
+          <PlaceholderBox text={copy.sawiePlaceholder} />
         </Card>
 
         <Card class="partner-card">
           <h3>Fritz Böhmler</h3>
           <p>
-            <strong>Fritz Böhmler — {SITE.person.boehmlerTitle}, SAWiE.</strong> The project report
-            calls him CEO (§1.8). SAWiE's announcement of 30 April 2025 of his appointment as Chief Executive Officer
-            also signs him as Managing Director, and Namal University's newsletter uses the combined
-            title "CEO and Managing Director of SAWiE, Germany". This page uses the combined title and
-            shows both sources. Inclusion and role wording are confirmed by the project lead,
-            12 Nov 2026.
+            <strong>Fritz Böhmler — {copy.boehmlerTitle}, SAWiE.</strong> {copy.boehmlerBody}
           </p>
           <p>
-            Mr Böhmler is also listed as co-supervisor (industry partner) on the
-            <a href={lh("/team")}>Team</a> page, per the project lead's decision of 12 November 2026.
+            {copy.boehmlerTeamBefore} <a href={lh("/team")}>{copy.teamLink}</a> {copy.boehmlerTeamAfter}
           </p>
           <p>
-            SAWiE announcement (link only):
-            <a href={SITE.links.sawieCeoAnnouncement} rel="noopener">SAWiE welcomes Mr Fritz Böhmler as new CEO</a>
+            {copy.announcementLabel}
+            <a href={SITE.links.sawieCeoAnnouncement} rel="noopener">{copy.announcementLink}</a>
           </p>
           <div class="notice">
-            <p>
-              <strong>On "Germany".</strong> Public sources link Mr Böhmler personally with Germany, and
-              Namal University's newsletter labels the engagement "SAWiE, Germany". SAWiE's own site
-              describes Pakistan-based operations, and no Germany office was found on its site. This page
-              therefore does not call SAWiE a German company. It states the Germany link only as sourced
-              above.
-            </p>
+            <p><strong>{copy.germanyStrong}</strong> {copy.germanyBody}</p>
           </div>
-          <p>No photo, logo, or quote from Mr Böhmler is shown. No quote from him exists in the project report.</p>
+          <p>{copy.boehmlerNoPhoto}</p>
         </Card>
 
         <Card class="partner-card">
           <h3>Namal University</h3>
+          <p>{copy.namalBody}</p>
           <p>
-            The project was completed at the Department of Computer Science, Namal University,
-            30-KM Talagang Road, Mianwali, Pakistan (report title page). The university's Office of
-            Research, Innovation, and Commercialization (ORIC) organised AgriFusion 2025. Use of the
-            university name on this public site is confirmed by the project lead, 12 Nov 2026. Logo use
-            is not approved.
-          </p>
-          <p>
-            University website:
+            {copy.universityWebsite}
             <a href={SITE.links.namalUniversity} rel="noopener">namal.edu.pk</a>
           </p>
-          <PlaceholderBox text="logo permission (not approved), and ownership/licensing decision for code, models, and data" />
+          <PlaceholderBox text={copy.namalPlaceholder} />
         </Card>
       </div>
     </section>
 
     <section>
       <Card class="did-did-not-card">
-        <h2>What the partnership did — and did not do</h2>
+        <h2>{copy.didTitle}</h2>
         <div class="grid">
           <div>
-            <h3>Did</h3>
-            <ul>
-              <li>Mentorship, technical guidance, industry insight, a visit, and video collaboration (report §1.8).</li>
-            </ul>
+            <h3>{copy.did}</h3>
+            <ul><li>{copy.didBody}</li></ul>
           </div>
           <div>
-            <h3>Did not</h3>
+            <h3>{copy.didNot}</h3>
             <ul>
-              <li>Did not, on the evidence in the report: supply a published expert statement about this project or endorse any result figure. No such statement is quoted here.</li>
-              <li>General mentor feedback in the report (Chapter 10) is unattributed and undated. It is not turned into testimonials or quotes anywhere on this site.</li>
+              <li>{copy.didNot1}</li>
+              <li>{copy.didNot2}</li>
             </ul>
           </div>
         </div>
       </Card>
       <p>
-        <a href={lh("/team")}>Team and supervisors</a> ·
-        <a href={lh("/field-work")}>Field work</a>
+        <a href={lh("/team")}>{copy.teamLink2}</a> ·
+        <a href={lh("/field-work")}>{copy.fieldWorkLink}</a>
       </p>
     </section>
   </div>

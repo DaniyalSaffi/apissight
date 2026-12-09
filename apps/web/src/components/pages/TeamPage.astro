@@ -2,29 +2,69 @@
 import PageHeader from "../PageHeader.astro";
 import PlaceholderBox from "../PlaceholderBox.astro";
 import Card from "../ui/Card.astro";
-import { team } from "../../data/team";
+import { getTeam } from "../../data/team";
 import { href, type LangCode } from "../../site.config";
 import { localizePath } from "../../i18n/index";
 
 const { lang = "en" } = Astro.props as { lang?: LangCode };
 const lh = (path: string) => localizePath(path, lang);
+const team = getTeam(lang);
+
+const copy = {
+  en: {
+    title: "Team",
+    intro: "Names and roles from the final-year project report and the project lead's decisions. Consent status is shown for each person. No student IDs are shown, ever.",
+    noticeStrong: "Two co-supervisors.",
+    notice: "Shehzad Arif (as named in the report) and Fritz Böhmler (industry partner, as named on the project poster) are both listed as co-supervisors, per the project lead's decision of 12 November 2026. Inclusion of every person named on this page is confirmed by the project lead, 12 Nov 2026. Written confirmations can be added later.",
+    members: "Team members",
+    source: "Source:",
+    email: "Email",
+    placeholder: (name: string) => `bio and photo for ${name}, with consent`,
+    othersTitle: "Others named in the report",
+    othersBody: "The report's acknowledgments also name the Head of Department and two faculty members. They are not listed as team members here, and their names are not published on this page, until website use is confirmed with each person.",
+    partnershipBefore: "The industry partner and its leadership appear on the",
+    partnershipLink: "Partnership",
+    partnershipAfter: "page.",
+  },
+  de: {
+    title: "Team",
+    intro: "Namen und Rollen aus dem Abschlussbericht und den Entscheidungen der Projektleitung. Der Einwilligungsstatus wird für jede Person gezeigt. Studierenden-IDs werden niemals gezeigt.",
+    noticeStrong: "Zwei Co-Betreuer.",
+    notice: "Shehzad Arif (wie im Bericht genannt) und Fritz Böhmler (Industriepartner, wie auf dem Projektposter genannt) sind beide als Co-Betreuer aufgeführt, gemäß der Entscheidung der Projektleitung vom 12. November 2026. Die Aufnahme jeder auf dieser Seite genannten Person ist durch die Projektleitung bestätigt, 12. Nov. 2026. Schriftliche Bestätigungen können später ergänzt werden.",
+    members: "Teammitglieder",
+    source: "Quelle:",
+    email: "E-Mail",
+    placeholder: (name: string) => `Biografie und Foto für ${name}, mit Einwilligung`,
+    othersTitle: "Weitere im Bericht genannte Personen",
+    othersBody: "Die Danksagungen des Berichts nennen auch die Leitung des Fachbereichs und zwei Lehrkräfte. Sie sind hier nicht als Teammitglieder aufgeführt, und ihre Namen werden auf dieser Seite nicht veröffentlicht, bis die Verwendung auf der Website mit jeder Person bestätigt ist.",
+    partnershipBefore: "Der Industriepartner und seine Leitung erscheinen auf der Seite",
+    partnershipLink: "Partnerschaft",
+    partnershipAfter: ".",
+  },
+  ur: {
+    title: "ٹیم",
+    intro: "نام اور کردار فائنل ایئر منصوبے کی رپورٹ اور منصوبے کے سربراہ کے فیصلوں سے لیے گئے ہیں۔ ہر شخص کے لیے رضامندی کی حیثیت دکھائی جاتی ہے۔ طلبہ کی IDs کبھی نہیں دکھائی جاتیں۔",
+    noticeStrong: "دو شریک نگران۔",
+    notice: "Shehzad Arif (جیسا کہ رپورٹ میں نام دیا گیا ہے) اور Fritz Böhmler (صنعتی شراکت دار، جیسا کہ منصوبے کے پوسٹر پر نام دیا گیا ہے) دونوں شریک نگران کے طور پر درج ہیں، منصوبے کے سربراہ کے 12 نومبر 2026 کے فیصلے کے مطابق۔ اس صفحے پر نام دیے گئے ہر شخص کی شمولیت کی تصدیق منصوبے کے سربراہ نے کی ہے، 12 نومبر 2026۔ تحریری تصدیقات بعد میں شامل کی جا سکتی ہیں۔",
+    members: "ٹیم کے اراکین",
+    source: "ذریعہ:",
+    email: "ای میل",
+    placeholder: (name: string) => `${name} کے لیے سوانح اور تصویر، رضامندی کے ساتھ`,
+    othersTitle: "رپورٹ میں نام دیے گئے دیگر افراد",
+    othersBody: "رپورٹ کے اظہارِ تشکر میں شعبے کے سربراہ اور دو اساتذہ کا نام بھی دیا گیا ہے۔ وہ یہاں ٹیم کے اراکین کے طور پر درج نہیں ہیں، اور ان کے نام اس صفحے پر شائع نہیں کیے جاتے، جب تک ہر شخص سے ویب سائٹ پر استعمال کی تصدیق نہ ہو جائے۔",
+    partnershipBefore: "صنعتی شراکت دار اور اس کی قیادت",
+    partnershipLink: "شراکت داری",
+    partnershipAfter: "کے صفحے پر موجود ہیں۔",
+  },
+}[lang];
 ---
-  <PageHeader
-    title="Team"
-    intro="Names and roles from the final-year project report and the project lead's decisions. Consent status is shown for each person. No student IDs are shown, ever."
-  />
+  <PageHeader title={copy.title} intro={copy.intro} />
   <div class="container">
     <div class="notice">
-      <p>
-        <strong>Two co-supervisors.</strong> Shehzad Arif (as named in the report) and
-        Fritz Böhmler (industry partner, as named on the project poster) are both listed as
-        co-supervisors, per the project lead's decision of 12 November 2026. Inclusion of every
-        person named on this page is confirmed by the project lead, 12 Nov 2026. Written
-        confirmations can be added later.
-      </p>
+      <p><strong>{copy.noticeStrong}</strong> {copy.notice}</p>
     </div>
     <section>
-      <h2 class="visually-hidden">Team members</h2>
+      <h2 class="visually-hidden">{copy.members}</h2>
       <div class="grid">
         {team.map((member) => (
           <Card class="team-card">
@@ -33,29 +73,24 @@ const lh = (path: string) => localizePath(path, lang);
             <p><strong>{member.role}</strong></p>
             {member.bio && <p>{member.bio}</p>}
             <p class="small">{member.consentNote}</p>
-            <p class="small muted">Source: {member.source}</p>
+            <p class="small muted">{copy.source} {member.source}</p>
             {(member.links.email || member.links.linkedin || member.links.github) && (
               <p class="card-actions">
-                {member.links.email && <a class="btn btn-secondary btn-small" href={`mailto:${member.links.email}`}>Email</a>}
+                {member.links.email && <a class="btn btn-secondary btn-small" href={`mailto:${member.links.email}`}>{copy.email}</a>}
                 {member.links.linkedin && <a class="btn btn-secondary btn-small" href={member.links.linkedin} rel="noopener">LinkedIn</a>}
                 {member.links.github && <a class="btn btn-secondary btn-small" href={member.links.github} rel="noopener">GitHub</a>}
               </p>
             )}
-            <PlaceholderBox text={`bio and photo for ${member.name}, with consent`} />
+            <PlaceholderBox text={copy.placeholder(member.name)} />
           </Card>
         ))}
       </div>
     </section>
     <section>
-      <h2>Others named in the report</h2>
+      <h2>{copy.othersTitle}</h2>
+      <p>{copy.othersBody}</p>
       <p>
-        The report's acknowledgments also name the Head of Department and two faculty members. They
-        are not listed as team members here, and their names are not published on this page, until
-        website use is confirmed with each person.
-      </p>
-      <p>
-        The industry partner and its leadership appear on the
-        <a href={lh("/partnership")}>Partnership</a> page.
+        {copy.partnershipBefore} <a href={lh("/partnership")}>{copy.partnershipLink}</a> {copy.partnershipAfter}
       </p>
     </section>
   </div>

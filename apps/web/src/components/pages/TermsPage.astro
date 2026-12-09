@@ -1,53 +1,148 @@
 ---
 import PageHeader from "../PageHeader.astro";
-import PlaceholderBox from "../PlaceholderBox.astro";
-import Disclaimer from "../Disclaimer.astro";
 import { localizePath } from "../../i18n/index";
-import type { LangCode } from "../../site.config";
+import { SITE, type LangCode } from "../../site.config";
 
 const { lang = "en" } = Astro.props as { lang?: LangCode };
 const lh = (path: string) => localizePath(path, lang);
+void lh;
+
+// D3: copy keyed by lang. The disclaimer and placeholder boxes are rendered
+// inline (same classes/attributes as Disclaimer/PlaceholderBox) so their
+// wording translates too; those components are outside this slice. The
+// English disclaimer text still comes from site.config.
+const copy = {
+  en: {
+    title: "Terms",
+    intro:
+      "Draft terms for this site. They need review by the team and, where needed, the university. That review is still pending.",
+    draftStrong: "Draft.",
+    draft:
+      "These terms describe an early release. They are not legal advice. Review by the team and, where needed, the university is still pending.",
+    reviewHeading: "Content under review",
+    reviewPara:
+      "This site is an early release. Some sections are still being completed. Facts marked pending, placeholders, and draft descriptions may be wrong or incomplete. Do not rely on pending claims, and do not republish them as confirmed.",
+    disclaimerLabel: "Important notice",
+    disclaimerStrong: "Decision support only.",
+    disclaimer: SITE.disclaimer,
+    disclaimerNote:
+      "This tool supports, but does not replace, inspection by a qualified apiary expert.",
+    useHeading: "Intended use",
+    usePara:
+      "The planned detector is a decision-support tool for beekeepers and inspectors. It is not a veterinary service, not a laboratory test, and not a substitute for inspection by a qualified apiary inspector or lab. Follow local rules on reporting bee diseases.",
+    accuracyHeading: "Accuracy",
+    accuracyPara:
+      "Reported project results from the final report and poster are published on the Research page, each with its exact source. They describe the project as reported and do not describe the demo models, which are unmeasured. Results from photos depend heavily on photo quality and on what is visible in the frame.",
+    reuseHeading: "Reuse",
+    reusePara:
+      "Do not reuse text, images, models, or code from this site without written permission. Ownership and licensing between the university, the industry partner, and the team are not yet confirmed, and no licence is granted by this site.",
+    availabilityHeading: "Availability",
+    availabilityPara:
+      "This site may change or go offline without notice. No uptime, support, or service promise is made.",
+    governingHeading: "Governing details",
+    toBeAdded: "To be added:",
+    placeholders: [
+      "operator identity, governing law, and contact for legal notices, as confirmed by the team and university",
+      "last-updated date and version of these terms",
+    ],
+  },
+  de: {
+    title: "Nutzungsbedingungen",
+    intro:
+      "Entwurf der Bedingungen für diese Website. Sie müssen vom Team und, wo nötig, von der Universität geprüft werden. Diese Prüfung steht noch aus.",
+    draftStrong: "Entwurf.",
+    draft:
+      "Diese Bedingungen beschreiben eine frühe Version. Sie sind keine Rechtsberatung. Die Prüfung durch das Team und, wo nötig, die Universität steht noch aus.",
+    reviewHeading: "Inhalte in Prüfung",
+    reviewPara:
+      "Diese Website ist eine frühe Version. Einige Abschnitte werden noch fertiggestellt. Als ausstehend gekennzeichnete Fakten, Platzhalter und Entwurfsbeschreibungen können falsch oder unvollständig sein. Verlassen Sie sich nicht auf ausstehende Angaben und veröffentlichen Sie sie nicht als bestätigt erneut.",
+    disclaimerLabel: "Wichtiger Hinweis",
+    disclaimerStrong: "Nur Entscheidungsunterstützung.",
+    disclaimer:
+      "Lassen Sie das Ergebnis von einer qualifizierten Imkerei-Inspektorin, einem Inspektor oder einem Labor bestätigen. Einige Bienenkrankheiten sind meldepflichtig.",
+    disclaimerNote:
+      "Dieses Werkzeug unterstützt die Kontrolle durch eine qualifizierte Fachperson für Imkerei, ersetzt sie aber nicht.",
+    useHeading: "Vorgesehene Verwendung",
+    usePara:
+      "Der geplante Detektor ist ein Werkzeug zur Entscheidungsunterstützung für Imkerinnen, Imker und Inspektorinnen und Inspektoren. Er ist keine tierärztliche Leistung, kein Labortest und kein Ersatz für eine Kontrolle durch eine qualifizierte Imkerei-Inspektorin, einen Inspektor oder ein Labor. Befolgen Sie die örtlichen Vorschriften zur Meldung von Bienenkrankheiten.",
+    accuracyHeading: "Genauigkeit",
+    accuracyPara:
+      "Berichtete Projektergebnisse aus dem Abschlussbericht und dem Poster sind auf der Seite Forschung veröffentlicht, jeweils mit ihrer genauen Quelle. Sie beschreiben das Projekt so, wie es berichtet wurde, und beschreiben nicht die Demo-Modelle, die ungemessen sind. Ergebnisse aus Fotos hängen stark von der Fotoqualität und davon ab, was im Rähmchen sichtbar ist.",
+    reuseHeading: "Wiederverwendung",
+    reusePara:
+      "Verwenden Sie Text, Bilder, Modelle oder Code von dieser Website nicht ohne schriftliche Erlaubnis wieder. Eigentum und Lizenzierung zwischen der Universität, dem Industriepartner und dem Team sind noch nicht bestätigt, und diese Website gewährt keine Lizenz.",
+    availabilityHeading: "Verfügbarkeit",
+    availabilityPara:
+      "Diese Website kann sich ohne Ankündigung ändern oder offline gehen. Es wird kein Versprechen zu Verfügbarkeit, Unterstützung oder Leistung gegeben.",
+    governingHeading: "Maßgebliche Angaben",
+    toBeAdded: "Wird ergänzt:",
+    placeholders: [
+      "Identität des Betreibers, maßgebliches Recht und Kontakt für rechtliche Mitteilungen, wie vom Team und der Universität bestätigt",
+      "Datum der letzten Aktualisierung und Version dieser Bedingungen",
+    ],
+  },
+  ur: {
+    title: "شرائط",
+    intro:
+      "اس سائٹ کے لیے مسودہ شرائط۔ انہیں ٹیم اور، جہاں ضروری ہو، یونیورسٹی کے جائزے کی ضرورت ہے۔ وہ جائزہ ابھی زیر التوا ہے۔",
+    draftStrong: "مسودہ۔",
+    draft:
+      "یہ شرائط ابتدائی ریلیز کو بیان کرتی ہیں۔ یہ قانونی مشورہ نہیں ہیں۔ ٹیم اور، جہاں ضروری ہو، یونیورسٹی کا جائزہ ابھی زیر التوا ہے۔",
+    reviewHeading: "زیر جائزہ مواد",
+    reviewPara:
+      "یہ سائٹ ابتدائی ریلیز ہے۔ کچھ حصے ابھی مکمل ہو رہے ہیں۔ زیر التوا نشان زد حقائق، پلیس ہولڈرز، اور مسودہ تفصیلات غلط یا نامکمل ہو سکتی ہیں۔ زیر التوا دعووں پر انحصار نہ کریں، اور انہیں تصدیق شدہ کے طور پر دوبارہ شائع نہ کریں۔",
+    disclaimerLabel: "اہم نوٹس",
+    disclaimerStrong: "صرف فیصلے میں معاونت۔",
+    disclaimer:
+      "کسی مستند شہد کی مکھیوں کے معائنہ کار یا لیب سے تصدیق کریں۔ کچھ بیماریوں کی اطلاع حکام کو دینا ضروری ہے۔",
+    disclaimerNote:
+      "یہ آلہ مستند شہد کی مکھیوں کے ماہر کے معائنے کی حمایت کرتا ہے، لیکن اس کا متبادل نہیں ہے۔",
+    useHeading: "مطلوبہ استعمال",
+    usePara:
+      "منصوبہ بند ڈیٹیکٹر مکھی پالنے والوں اور معائنہ کاروں کے لیے فیصلے میں معاونت کا آلہ ہے۔ یہ ویٹرنری سروس نہیں ہے، لیبارٹری ٹیسٹ نہیں ہے، اور مستند شہد کی مکھیوں کے معائنہ کار یا لیب کے معائنے کا متبادل نہیں ہے۔ شہد کی مکھیوں کی بیماریوں کی اطلاع پر مقامی قواعد کی پیروی کریں۔",
+    accuracyHeading: "درستگی",
+    accuracyPara:
+      "حتمی رپورٹ اور پوسٹر سے رپورٹ شدہ پراجیکٹ نتائج تحقیق کے صفحے پر شائع ہیں، ہر ایک اپنے درست ماخذ کے ساتھ۔ وہ پراجیکٹ کو جیسا رپورٹ کیا گیا بیان کرتے ہیں اور ڈیمو ماڈلز کو بیان نہیں کرتے، جو غیر ماپے ہوئے ہیں۔ تصاویر سے نتائج کا بہت زیادہ انحصار تصویر کے معیار اور اس پر ہوتا ہے جو فریم میں نظر آتا ہے۔",
+    reuseHeading: "دوبارہ استعمال",
+    reusePara:
+      "تحریری اجازت کے بغیر اس سائٹ کا متن، تصاویر، ماڈلز، یا کوڈ دوبارہ استعمال نہ کریں۔ یونیورسٹی، صنعتی شراکت دار، اور ٹیم کے درمیان ملکیت اور لائسنسنگ کی ابھی تصدیق نہیں ہوئی، اور اس سائٹ کے ذریعے کوئی لائسنس نہیں دیا جاتا۔",
+    availabilityHeading: "دستیابی",
+    availabilityPara:
+      "یہ سائٹ بغیر اطلاع کے تبدیل ہو سکتی ہے یا آف لائن جا سکتی ہے۔ اپ ٹائم، معاونت، یا سروس کا کوئی وعدہ نہیں کیا جاتا۔",
+    governingHeading: "حاکم تفصیلات",
+    toBeAdded: "شامل کیا جائے گا:",
+    placeholders: [
+      "آپریٹر کی شناخت، حاکم قانون، اور قانونی نوٹسز کے لیے رابطہ، جیسا کہ ٹیم اور یونیورسٹی نے تصدیق کی ہو",
+      "ان شرائط کی آخری تازہ کاری کی تاریخ اور ورژن",
+    ],
+  },
+} as const;
+
+const t = copy[lang];
 ---
-  <PageHeader
-    title="Terms"
-    intro="Draft terms for this site. They need review by the team and, where needed, the university. That review is still pending."
-  />
+  <PageHeader title={t.title} intro={t.intro} />
   <div class="container">
     <div class="notice">
-      <p><strong>Draft.</strong> These terms describe an early release. They are not legal advice. Review by the team and, where needed, the university is still pending.</p>
+      <p><strong>{t.draftStrong}</strong> {t.draft}</p>
     </div>
-    <h2>Content under review</h2>
-    <p>
-      This site is an early release. Some sections are still being completed. Facts marked pending,
-      placeholders, and draft descriptions may be wrong or incomplete. Do not rely on pending
-      claims, and do not republish them as confirmed.
-    </p>
-    <Disclaimer />
-    <h2>Intended use</h2>
-    <p>
-      The planned detector is a decision-support tool for beekeepers and inspectors. It is not a
-      veterinary service, not a laboratory test, and not a substitute for inspection by a qualified
-      apiary inspector or lab. Follow local rules on reporting bee diseases.
-    </p>
-    <h2>Accuracy</h2>
-    <p>
-      Reported project results from the final report and poster are published on the Research page,
-      each with its exact source. They describe the project as reported and do not describe the
-      demo models, which are unmeasured. Results from photos depend heavily on photo quality and
-      on what is visible in the frame.
-    </p>
-    <h2>Reuse</h2>
-    <p>
-      Do not reuse text, images, models, or code from this site without written permission.
-      Ownership and licensing between the university, the industry partner, and the team are not
-      yet confirmed, and no licence is granted by this site.
-    </p>
-    <h2>Availability</h2>
-    <p>
-      This site may change or go offline without notice. No uptime, support, or service promise
-      is made.
-    </p>
-    <h2>Governing details</h2>
-    <PlaceholderBox text="operator identity, governing law, and contact for legal notices, as confirmed by the team and university" />
-    <PlaceholderBox text="last-updated date and version of these terms" />
+    <h2>{t.reviewHeading}</h2>
+    <p>{t.reviewPara}</p>
+    <aside class="disclaimer" aria-label={t.disclaimerLabel}>
+      <p><strong>{t.disclaimerStrong}</strong> {t.disclaimer}</p>
+      <p class="small" style="margin-bottom:0">{t.disclaimerNote}</p>
+    </aside>
+    <h2>{t.useHeading}</h2>
+    <p>{t.usePara}</p>
+    <h2>{t.accuracyHeading}</h2>
+    <p>{t.accuracyPara}</p>
+    <h2>{t.reuseHeading}</h2>
+    <p>{t.reusePara}</p>
+    <h2>{t.availabilityHeading}</h2>
+    <p>{t.availabilityPara}</p>
+    <h2>{t.governingHeading}</h2>
+    {t.placeholders.map((text) => (
+      <div class="placeholder-box" role="note" data-placeholder={text}>
+        <strong>{t.toBeAdded}</strong> {text}
+      </div>
+    ))}
   </div>

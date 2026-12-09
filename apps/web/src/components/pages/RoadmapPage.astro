@@ -1,32 +1,73 @@
 ---
 import PageHeader from "../PageHeader.astro";
 import StatusBadge from "../StatusBadge.astro";
-import { tiers, sitePhases } from "../../data/roadmap";
-import { href, type LangCode } from "../../site.config";
+import { getTiers, getSitePhases } from "../../data/roadmap";
+import type { LangCode } from "../../site.config";
 import { localizePath } from "../../i18n/index";
 
 const { lang = "en" } = Astro.props as { lang?: LangCode };
 const lh = (path: string) => localizePath(path, lang);
+const tiers = getTiers(lang);
+const sitePhases = getSitePhases(lang);
+
+const copy = {
+  en: {
+    title: "Roadmap",
+    intro: "One step at a time. The photo check is current work. Everything beyond it is planned or exploring, and stays labelled that way until experts have checked it.",
+    tiersTitle: "Monitoring tiers",
+    planned: "Planned",
+    exploring: "Exploring",
+    now: "Now (Phase 2 pending)",
+    phasesTitle: "Site phases",
+    futureTitle: "From the report's future work",
+    futureBody: "The report's Chapter 13 sketches a mobile app, offline use, sensor integration, pilot programmes, and commercial models. All of that is future work in the report's own framing. No dates, prices, or availability claims are made here. The report's phased 18-month sketch has no calendar dates and is not reproduced as a schedule.",
+    detectorLink: "Detector status",
+    projectLink: "Project summary",
+  },
+  de: {
+    title: "Fahrplan",
+    intro: "Ein Schritt nach dem anderen. Die Fotoprüfung ist die aktuelle Arbeit. Alles darüber hinaus ist geplant oder in Erkundung und bleibt so gekennzeichnet, bis Fachleute es geprüft haben.",
+    tiersTitle: "Überwachungsstufen",
+    planned: "Geplant",
+    exploring: "In Erkundung",
+    now: "Jetzt (Phase 2 ausstehend)",
+    phasesTitle: "Phasen der Website",
+    futureTitle: "Aus der künftigen Arbeit des Berichts",
+    futureBody: "Kapitel 13 des Berichts skizziert eine mobile App, Offline-Nutzung, Sensorintegration, Pilotprogramme und kommerzielle Modelle. All das ist in der eigenen Darstellung des Berichts künftige Arbeit. Hier werden keine Daten, Preise oder Verfügbarkeitsangaben gemacht. Die in Phasen gegliederte 18-monatige Skizze des Berichts hat keine Kalenderdaten und wird nicht als Zeitplan wiedergegeben.",
+    detectorLink: "Status des Detektors",
+    projectLink: "Projektzusammenfassung",
+  },
+  ur: {
+    title: "روڈ میپ",
+    intro: "ایک وقت میں ایک قدم۔ تصویری جانچ موجودہ کام ہے۔ اس سے آگے کی ہر چیز منصوبہ بند یا زیرِ تلاش ہے، اور جب تک ماہرین اس کی جانچ نہ کر لیں، اسی طرح درج رہتی ہے۔",
+    tiersTitle: "نگرانی کے مراحل",
+    planned: "منصوبہ بند",
+    exploring: "زیرِ تلاش",
+    now: "ابھی (مرحلہ 2 باقی ہے)",
+    phasesTitle: "سائٹ کے مراحل",
+    futureTitle: "رپورٹ کے مستقبل کے کام سے",
+    futureBody: "رپورٹ کا باب 13 موبائل ایپ، آف لائن استعمال، سینسر انضمام، پائلٹ پروگراموں اور تجارتی ماڈلز کا خاکہ پیش کرتا ہے۔ رپورٹ کی اپنی پیشکش میں یہ سب مستقبل کا کام ہے۔ یہاں تاریخوں، قیمتوں یا دستیابی کے کوئی دعوے نہیں کیے جاتے۔ رپورٹ کے مرحلہ وار 18 ماہ کے خاکے میں کوئی کیلنڈر تاریخیں نہیں ہیں اور اسے شیڈول کے طور پر دوبارہ پیش نہیں کیا جاتا۔",
+    detectorLink: "ڈیٹیکٹر کی حیثیت",
+    projectLink: "منصوبے کا خلاصہ",
+  },
+}[lang];
 ---
-  <PageHeader
-    title="Roadmap"
-    intro="One step at a time. The photo check is current work. Everything beyond it is planned or exploring, and stays labelled that way until experts have checked it."
-  />
+  <PageHeader title={copy.title} intro={copy.intro} />
   <div class="container">
-    <h2>Monitoring tiers</h2>
+    <h2>{copy.tiersTitle}</h2>
     {tiers.map((tier) => (
       <article class="card" style="margin-bottom:1rem;">
         <h3 style="margin-top:0;">{tier.tier} — {tier.name}</h3>
         <p>
-          {tier.status === "Planned" && <StatusBadge kind="planned" />}
-          {tier.status === "Exploring" && <StatusBadge kind="pending" label="Exploring" />}
-          {tier.status.startsWith("Now") && <StatusBadge kind="pending" label={tier.status} />}
+          {tier.status === "Planned" && <StatusBadge kind="planned" label={copy.planned} />}
+          {tier.status === "Exploring" && <StatusBadge kind="pending" label={copy.exploring} />}
+          {tier.status.startsWith("Now") && <StatusBadge kind="pending" label={copy.now} />}
         </p>
         <p>{tier.description}</p>
       </article>
     ))}
 
-    <h2>Site phases</h2>
+    <h2>{copy.phasesTitle}</h2>
     {sitePhases.map((phase) => (
       <article class="card" style="margin-bottom:1rem;">
         <h3 style="margin-top:0;">{phase.phase}</h3>
@@ -35,15 +76,10 @@ const lh = (path: string) => localizePath(path, lang);
       </article>
     ))}
 
-    <h2>From the report's future work</h2>
+    <h2>{copy.futureTitle}</h2>
+    <p>{copy.futureBody}</p>
     <p>
-      The report's Chapter 13 sketches a mobile app, offline use, sensor integration, pilot
-      programmes, and commercial models. All of that is future work in the report's own framing. No
-      dates, prices, or availability claims are made here. The report's phased 18-month sketch has
-      no calendar dates and is not reproduced as a schedule.
-    </p>
-    <p>
-      <a href={lh("/detector")}>Detector status</a> ·
-      <a href={lh("/project")}>Project summary</a>
+      <a href={lh("/detector")}>{copy.detectorLink}</a> ·
+      <a href={lh("/project")}>{copy.projectLink}</a>
     </p>
   </div>

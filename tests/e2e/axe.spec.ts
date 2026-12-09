@@ -45,7 +45,7 @@ for (const route of routes) {
   });
 }
 
-for (const route of ["/", "/detector/", "/de/", "/ur/"]) {
+for (const route of ["/", "/detector/", "/de/", "/ur/", "/de/detector/", "/ur/detector/", "/de/contact/", "/ur/contact/"]) {
   test(`axe dark: ${route} has no violations`, async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem("apissight-theme", "dark"));
     await page.goto(route);

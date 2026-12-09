@@ -1,5 +1,6 @@
 // Search page behaviour (Pagefind). Extracted from the page component in D1
-// so the same script serves EN/DE/UR search routes.
+// so the same script serves EN/DE/UR search routes. D3: status strings are
+// read from data attributes set by SearchPage.astro (page language), set for every language; {q} and {count} placeholders are filled in here.
   const container = document.getElementById("search-results");
   const input = document.getElementById("search-input");
   const status = document.getElementById("search-status");
@@ -7,6 +8,14 @@
   const pagefindJs = container.dataset.pagefindJs;
   const rawBase = container.dataset.base ?? "/";
   const base = rawBase.endsWith("/") ? rawBase.slice(0, -1) : rawBase;
+  const msg = {
+    initial: container.dataset.msgInitial ?? "",
+    unavailable: container.dataset.msgUnavailable ?? "",
+    searching: container.dataset.msgSearching ?? "",
+    noMatch: container.dataset.msgNoMatch ?? "{q}",
+    matchedOne: container.dataset.msgMatchedOne ?? "{count}",
+    matchedMany: container.dataset.msgMatchedMany ?? "{count}",
+  };
   let pagefind = null;
   let loadFailed = false;
   let debounce = null;
@@ -18,7 +27,7 @@
       if (typeof pagefind.init === "function") await pagefind.init();
     } catch {
       loadFailed = true;
-      status.textContent = "Search is unavailable in this build.";
+      status.textContent = msg.unavailable;
     }
     return pagefind;
   }
@@ -27,10 +36,10 @@
     const q = query.trim();
     if (!q) {
       container.innerHTML = "";
-      status.textContent = "Type a search term above.";
+      status.textContent = msg.initial;
       return;
     }
-    status.textContent = "Searching…";
+    status.textContent = msg.searching;
     const pf = await loadPagefind();
     if (!pf) {
       container.innerHTML = "";
@@ -40,10 +49,13 @@
     const items = search.results.slice(0, 20);
     if (items.length === 0) {
       container.innerHTML = "";
-      status.textContent = `No pages matched “${q}”.`;
+      status.textContent = msg.noMatch.replace("{q}", q);
       return;
     }
-    status.textContent = `${search.results.length} page${search.results.length === 1 ? "" : "s"} matched.`;
+    status.textContent = (search.results.length === 1 ? msg.matchedOne : msg.matchedMany).replace(
+      "{count}",
+      String(search.results.length),
+    );
     const list = document.createElement("ul");
     list.className = "search-results";
     for (const item of items) {

@@ -8,78 +8,139 @@ import { localizePath } from "../../i18n/index";
 
 const { lang = "en" } = Astro.props as { lang?: LangCode };
 const lh = (path: string) => localizePath(path, lang);
+
+const copy = {
+  en: {
+    title: "Field work",
+    intro: "Workshops and site visits at the Honeybee Research Institute (HBRI) and the National Agricultural Research Centre (NARC), Islamabad — as stated by the team. Photos to be added.",
+    photosBadge: "Photos to be added",
+    teamStatesTitle: "What the team states",
+    teamStates1: "The team states that workshops and site visits took place at HBRI and NARC, Islamabad. Dates, photos, and written confirmations have not yet been supplied. Until they are, this page uses cautious wording only: workshops and site visits. It does not claim that the system was tested in the field, that experts endorsed it, or that any result was confirmed there.",
+    teamStates2: "Nothing is published here about what experts said or what was checked during those visits, because the team has not supplied that material.",
+    placeholder1: "visit dates, photos with permissions, and written confirmations from HBRI and NARC",
+    imgAlt: "Beehives in an apiary",
+    captionBefore: "Illustrative image. Beehives in an apiary. This is a stock photo, not a photo of the team's field work. Credits:",
+    creditsLink: "Image credits",
+    institutionsTitle: "The institutions",
+    institutionsBefore: "is an institute of the",
+    institutionsAfter: ", Islamabad, under the Pakistan Agricultural Research Council (PARC). These official names and the \u201cCentre\u201d spelling follow PARC's own publications. The abbreviation HBRC belongs to a different centre abroad and is not used here.",
+    sourceLabel: "Source (PARC):",
+    parcNewsLink: "PARC news: Bee Hive Products Laboratory at HBRI, NARC",
+    parcWebsite: "PARC website:",
+    reportTitle: "What the project report says",
+    reportBody1: "The project report does not mention HBRI, NARC, Islamabad, workshops, or site visits. Its own limits section states that testing stayed mainly in laboratory and controlled settings, and that performance in working apiaries over full seasons was largely untested (§6.3.3, §6.5.1). The small expert checks described in the report involved a small number of beekeepers and a small set of images from one unnamed local operation (§11.8). No names, dates, or places are given for those checks, and none are published here.",
+    reportBefore: "The workshops and site visits described above are therefore presented as team statements from outside the report, not as report findings. If evidence shows they happened after the report was written, dates on the",
+    journeyLink: "Journey",
+    reportAfter: "page will say so.",
+    photosTitle: "Photos and permissions",
+    placeholder2: "field photos and videos, with consent from every person pictured and permission from each institution",
+    photosBefore: "No field photos are shown. No institute name, logo, or statement is used as an endorsement. Institutional permission is required before any such use. See",
+    researchLink: "Research",
+    photosAfter: "for what the report itself supports.",
+  },
+  de: {
+    title: "Feldarbeit",
+    intro: "Workshops und Besuche vor Ort beim Honeybee Research Institute (HBRI) und beim National Agricultural Research Centre (NARC), Islamabad — wie vom Team angegeben. Fotos werden noch ergänzt.",
+    photosBadge: "Fotos werden noch ergänzt",
+    teamStatesTitle: "Was das Team angibt",
+    teamStates1: "Das Team gibt an, dass Workshops und Besuche vor Ort bei HBRI und NARC, Islamabad, stattfanden. Daten, Fotos und schriftliche Bestätigungen wurden noch nicht vorgelegt. Bis dahin verwendet diese Seite nur vorsichtige Formulierungen: Workshops und Besuche vor Ort. Sie behauptet nicht, dass das System im Feld getestet wurde, dass Fachleute es bestätigt haben oder dass dort ein Ergebnis bestätigt wurde.",
+    teamStates2: "Hier wird nichts darüber veröffentlicht, was Fachleute gesagt haben oder was bei diesen Besuchen geprüft wurde, weil das Team dieses Material nicht vorgelegt hat.",
+    placeholder1: "Besuchsdaten, Fotos mit Genehmigungen und schriftliche Bestätigungen von HBRI und NARC",
+    imgAlt: "Bienenstöcke in einer Imkerei",
+    captionBefore: "Illustratives Bild. Bienenstöcke in einer Imkerei. Dies ist ein Stockfoto, kein Foto der Feldarbeit des Teams. Nachweise:",
+    creditsLink: "Bildnachweise",
+    institutionsTitle: "Die Institutionen",
+    institutionsBefore: "ist ein Institut des",
+    institutionsAfter: ", Islamabad, unter dem Pakistan Agricultural Research Council (PARC). Diese offiziellen Namen und die Schreibweise \u201eCentre\u201c folgen den eigenen Veröffentlichungen des PARC. Die Abkürzung HBRC gehört zu einem anderen Zentrum im Ausland und wird hier nicht verwendet.",
+    sourceLabel: "Quelle (PARC):",
+    parcNewsLink: "PARC-Nachrichten: Bee Hive Products Laboratory bei HBRI, NARC",
+    parcWebsite: "Website des PARC:",
+    reportTitle: "Was der Projektbericht sagt",
+    reportBody1: "Der Projektbericht erwähnt HBRI, NARC, Islamabad, Workshops oder Besuche vor Ort nicht. Sein eigener Abschnitt zu den Grenzen gibt an, dass die Tests hauptsächlich im Labor und in kontrollierten Umgebungen blieben und dass die Leistung in arbeitenden Imkereien über ganze Jahreszeiten weitgehend ungetestet war (§6.3.3, §6.5.1). An den im Bericht beschriebenen kleinen Prüfungen durch Fachleute waren eine kleine Zahl von Imkern und ein kleiner Satz von Bildern aus einem ungenannten lokalen Betrieb beteiligt (§11.8). Für diese Prüfungen werden keine Namen, Daten oder Orte genannt, und hier werden keine veröffentlicht.",
+    reportBefore: "Die oben beschriebenen Workshops und Besuche vor Ort werden daher als Aussagen des Teams von außerhalb des Berichts dargestellt, nicht als Ergebnisse des Berichts. Wenn Belege zeigen, dass sie nach dem Schreiben des Berichts stattfanden, werden die Daten auf der Seite",
+    journeyLink: "Verlauf",
+    reportAfter: "dies sagen.",
+    photosTitle: "Fotos und Genehmigungen",
+    placeholder2: "Fotos und Videos aus dem Feld, mit Einwilligung jeder abgebildeten Person und Genehmigung jeder Institution",
+    photosBefore: "Es werden keine Fotos aus dem Feld gezeigt. Kein Name, kein Logo und keine Stellungnahme eines Instituts wird als Bestätigung verwendet. Vor einer solchen Verwendung ist die Genehmigung der Institution erforderlich. Siehe",
+    researchLink: "Forschung",
+    photosAfter: "für das, was der Bericht selbst stützt.",
+  },
+  ur: {
+    title: "فیلڈ ورک",
+    intro: "Honeybee Research Institute (HBRI) اور National Agricultural Research Centre (NARC)، اسلام آباد میں ورکشاپس اور دورے — جیسا کہ ٹیم نے بیان کیا۔ تصاویر بعد میں شامل کی جائیں گی۔",
+    photosBadge: "تصاویر بعد میں شامل کی جائیں گی",
+    teamStatesTitle: "ٹیم کیا بیان کرتی ہے",
+    teamStates1: "ٹیم بیان کرتی ہے کہ HBRI اور NARC، اسلام آباد میں ورکشاپس اور دورے ہوئے۔ تاریخیں، تصاویر اور تحریری تصدیقات ابھی فراہم نہیں کی گئیں۔ جب تک یہ فراہم نہ ہوں، یہ صفحہ صرف محتاط عبارت استعمال کرتا ہے: ورکشاپس اور دورے۔ یہ دعویٰ نہیں کرتا کہ نظام کو فیلڈ میں آزمایا گیا، ماہرین نے اس کی توثیق کی، یا وہاں کسی نتیجے کی تصدیق ہوئی۔",
+    teamStates2: "یہاں اس بارے میں کچھ شائع نہیں کیا جاتا کہ ماہرین نے کیا کہا یا ان دوروں کے دوران کیا جانچا گیا، کیونکہ ٹیم نے وہ مواد فراہم نہیں کیا۔",
+    placeholder1: "دوروں کی تاریخیں، اجازتوں کے ساتھ تصاویر، اور HBRI اور NARC سے تحریری تصدیقات",
+    imgAlt: "شہد کی مکھیوں کے فارم میں چھتے",
+    captionBefore: "وضاحتی تصویر۔ شہد کی مکھیوں کے فارم میں چھتے۔ یہ اسٹاک تصویر ہے، ٹیم کے فیلڈ ورک کی تصویر نہیں۔ کریڈٹس:",
+    creditsLink: "تصویری کریڈٹ",
+    institutionsTitle: "ادارے",
+    institutionsBefore: "،",
+    institutionsAfter: "، اسلام آباد کا ایک ادارہ ہے، جو Pakistan Agricultural Research Council (PARC) کے تحت ہے۔ یہ سرکاری نام اور \u201dCentre\u201c کی ہجے PARC کی اپنی اشاعتوں کے مطابق ہیں۔ مخفف HBRC بیرون ملک ایک مختلف مرکز کا ہے اور یہاں استعمال نہیں ہوتا۔",
+    sourceLabel: "ذریعہ (PARC):",
+    parcNewsLink: "PARC کی خبر: HBRI، NARC میں Bee Hive Products Laboratory",
+    parcWebsite: "PARC کی ویب سائٹ:",
+    reportTitle: "منصوبے کی رپورٹ کیا کہتی ہے",
+    reportBody1: "منصوبے کی رپورٹ میں HBRI، NARC، اسلام آباد، ورکشاپس یا دوروں کا ذکر نہیں۔ اس کے اپنے حدود والے حصے میں کہا گیا ہے کہ جانچ بنیادی طور پر لیبارٹری اور کنٹرول شدہ ماحول میں رہی، اور مکمل موسموں میں کام کرنے والے شہد کی مکھیوں کے فارموں میں کارکردگی بڑی حد تک غیر آزمودہ رہی (§6.3.3، §6.5.1)۔ رپورٹ میں بیان کردہ ماہرین کی چھوٹی جانچوں میں شہد کی مکھی پالنے والوں کی چھوٹی تعداد اور ایک بے نام مقامی کاروبار کی تصاویر کا چھوٹا سیٹ شامل تھا (§11.8)۔ ان جانچوں کے لیے کوئی نام، تاریخیں یا مقامات نہیں دیے گئے، اور یہاں کوئی شائع نہیں کیا جاتا۔",
+    reportBefore: "اس لیے اوپر بیان کردہ ورکشاپس اور دورے رپورٹ سے باہر ٹیم کے بیانات کے طور پر پیش کیے جاتے ہیں، رپورٹ کے نتائج کے طور پر نہیں۔ اگر شواہد ظاہر کریں کہ یہ رپورٹ لکھے جانے کے بعد ہوئے، تو",
+    journeyLink: "سفر",
+    reportAfter: "کے صفحے پر تاریخیں یہی بتائیں گی۔",
+    photosTitle: "تصاویر اور اجازتیں",
+    placeholder2: "فیلڈ کی تصاویر اور ویڈیوز، تصویر میں موجود ہر شخص کی رضامندی اور ہر ادارے کی اجازت کے ساتھ",
+    photosBefore: "فیلڈ کی کوئی تصاویر نہیں دکھائی جاتیں۔ کسی ادارے کا نام، لوگو یا بیان توثیق کے طور پر استعمال نہیں ہوتا۔ ایسے کسی بھی استعمال سے پہلے ادارے کی اجازت ضروری ہے۔ رپورٹ خود کس چیز کی حمایت کرتی ہے، اس کے لیے دیکھیں",
+    researchLink: "تحقیق",
+    photosAfter: "۔",
+  },
+}[lang];
 ---
-  <PageHeader
-    title="Field work"
-    intro="Workshops and site visits at the Honeybee Research Institute (HBRI) and the National Agricultural Research Centre (NARC), Islamabad — as stated by the team. Photos to be added."
-  >
-    <p><StatusBadge kind="pending" label="Photos to be added" /></p>
+  <PageHeader title={copy.title} intro={copy.intro}>
+    <p><StatusBadge kind="pending" label={copy.photosBadge} /></p>
   </PageHeader>
   <div class="container">
     <div class="grid field-work-grid">
       <Card class="field-work-card">
-        <h2>What the team states</h2>
-        <p>
-          The team states that workshops and site visits took place at HBRI and NARC, Islamabad. Dates,
-          photos, and written confirmations have not yet been supplied. Until they are, this page uses
-          cautious wording only: workshops and site visits. It does not claim that the system was tested
-          in the field, that experts endorsed it, or that any result was confirmed there.
-        </p>
-        <p>
-          Nothing is published here about what experts said or what was checked during those visits,
-          because the team has not supplied that material.
-        </p>
-        <PlaceholderBox text="visit dates, photos with permissions, and written confirmations from HBRI and NARC" />
+        <h2>{copy.teamStatesTitle}</h2>
+        <p>{copy.teamStates1}</p>
+        <p>{copy.teamStates2}</p>
+        <PlaceholderBox text={copy.placeholder1} />
         <figure>
-          <img src={href("/images/stock/beehive_apiary.jpg")} alt="Beehives in an apiary" width="960" height="640" loading="lazy" />
+          <img src={href("/images/stock/beehive_apiary.jpg")} alt={copy.imgAlt} width="960" height="640" loading="lazy" />
           <figcaption>
-            Illustrative image. Beehives in an apiary. This is a stock photo, not a photo of the
-            team's field work. Credits:
-            <a href={lh("/credits")}>Image credits</a>.
+            {copy.captionBefore}
+            <a href={lh("/credits")}>{copy.creditsLink}</a>.
           </figcaption>
         </figure>
       </Card>
 
       <Card class="field-work-card">
-        <h2>The institutions</h2>
+        <h2>{copy.institutionsTitle}</h2>
         <p>
-          <strong>Honeybee Research Institute (HBRI)</strong> is an institute of the
-          <strong>National Agricultural Research Centre (NARC)</strong>, Islamabad, under the Pakistan
-          Agricultural Research Council (PARC). These official names and the "Centre" spelling follow
-          PARC's own publications. The abbreviation HBRC belongs to a different centre abroad and is
-          not used here.
+          <strong>Honeybee Research Institute (HBRI)</strong> {copy.institutionsBefore}
+          <strong>National Agricultural Research Centre (NARC)</strong>{copy.institutionsAfter}
         </p>
         <p>
-          Source (PARC):
-          <a href={SITE.links.parcHbriNews} rel="noopener">PARC news: Bee Hive Products Laboratory at HBRI, NARC</a> ·
-          PARC website: <a href={SITE.links.parc} rel="noopener">parc.gov.pk</a>
+          {copy.sourceLabel}
+          <a href={SITE.links.parcHbriNews} rel="noopener">{copy.parcNewsLink}</a> ·
+          {copy.parcWebsite} <a href={SITE.links.parc} rel="noopener">parc.gov.pk</a>
         </p>
       </Card>
 
       <Card class="field-work-card">
-        <h2>What the project report says</h2>
+        <h2>{copy.reportTitle}</h2>
+        <p>{copy.reportBody1}</p>
         <p>
-          The project report does not mention HBRI, NARC, Islamabad, workshops, or site visits. Its own
-          limits section states that testing stayed mainly in laboratory and controlled settings, and
-          that performance in working apiaries over full seasons was largely untested (§6.3.3, §6.5.1).
-          The small expert checks described in the report involved a small number of beekeepers and a
-          small set of images from one unnamed local operation (§11.8). No names, dates, or places are
-          given for those checks, and none are published here.
-        </p>
-        <p>
-          The workshops and site visits described above are therefore presented as team statements from
-          outside the report, not as report findings. If evidence shows they happened after the report
-          was written, dates on the <a href={lh("/journey")}>Journey</a> page will say so.
+          {copy.reportBefore} <a href={lh("/journey")}>{copy.journeyLink}</a> {copy.reportAfter}
         </p>
       </Card>
 
       <Card class="field-work-card">
-        <h2>Photos and permissions</h2>
-        <PlaceholderBox text="field photos and videos, with consent from every person pictured and permission from each institution" />
+        <h2>{copy.photosTitle}</h2>
+        <PlaceholderBox text={copy.placeholder2} />
         <p>
-          No field photos are shown. No institute name, logo, or statement is used as an endorsement.
-          Institutional permission is required before any such use. See
-          <a href={lh("/research")}>Research</a> for what the report itself supports.
+          {copy.photosBefore} <a href={lh("/research")}>{copy.researchLink}</a> {copy.photosAfter}
         </p>
       </Card>
     </div>

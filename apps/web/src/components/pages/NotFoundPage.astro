@@ -4,15 +4,49 @@ import { localizePath } from "../../i18n/index";
 
 const { lang = "en" } = Astro.props as { lang?: LangCode };
 const lh = (path: string) => localizePath(path, lang);
+void href;
+
+// D3: copy keyed by lang, matching the nav wording in the i18n dictionaries.
+const copy = {
+  en: {
+    title: "Page not found",
+    intro: "The page you asked for does not exist, or it moved. Try one of these:",
+    home: "Home",
+    project: "Project",
+    detector: "Detector",
+    faq: "FAQ",
+    contact: "Contact",
+  },
+  de: {
+    title: "Seite nicht gefunden",
+    intro: "Die Seite, die Sie aufgerufen haben, existiert nicht oder wurde verschoben. Versuchen Sie eine dieser Seiten:",
+    home: "Startseite",
+    project: "Projekt",
+    detector: "Detektor",
+    faq: "FAQ",
+    contact: "Kontakt",
+  },
+  ur: {
+    title: "صفحہ نہیں ملا",
+    intro: "جو صفحہ آپ نے مانگا وہ موجود نہیں ہے، یا منتقل ہو گیا ہے۔ ان میں سے ایک آزمائیں:",
+    home: "مرکزی صفحہ",
+    project: "منصوبہ",
+    detector: "ڈیٹیکٹر",
+    faq: "سوالات",
+    contact: "رابطہ",
+  },
+} as const;
+
+const t = copy[lang];
 ---
   <div class="container" style="padding-top:3rem;">
-    <h1>Page not found</h1>
-    <p>The page you asked for does not exist, or it moved. Try one of these:</p>
+    <h1>{t.title}</h1>
+    <p>{t.intro}</p>
     <ul>
-      <li><a href={lh("/")}>Home</a></li>
-      <li><a href={lh("/project")}>Project</a></li>
-      <li><a href={lh("/detector")}>Detector</a></li>
-      <li><a href={lh("/faq")}>FAQ</a></li>
-      <li><a href={lh("/contact")}>Contact</a></li>
+      <li><a href={lh("/")}>{t.home}</a></li>
+      <li><a href={lh("/project")}>{t.project}</a></li>
+      <li><a href={lh("/detector")}>{t.detector}</a></li>
+      <li><a href={lh("/faq")}>{t.faq}</a></li>
+      <li><a href={lh("/contact")}>{t.contact}</a></li>
     </ul>
   </div>

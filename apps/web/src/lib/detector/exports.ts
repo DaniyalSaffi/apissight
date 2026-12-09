@@ -6,28 +6,41 @@
  * The build* functions return file contents without touching the DOM, so
  * tests can check export contents exactly. The export* functions download
  * those contents in the browser.
+ *
+ * Localisation (D3): headers, notices, sheet names and Yes/No follow the
+ * page language (optional last argument, English by default). Raw model
+ * labels are preserved unchanged in every format. The PDF is the one
+ * exception for Urdu: jsPDF's standard Helvetica is WinAnsi-encoded with
+ * no Arabic shaping, so Urdu text renders as mojibake (verified by
+ * generating a PDF and extracting its text). Urdu pages therefore export
+ * the PDF in English, and DetectorPage shows a visible Urdu note saying
+ * so. German umlauts are in WinAnsi and render correctly, so the German
+ * PDF is fully localised (localised label name plus the raw label).
  */
 import type { HistoryItem } from "@apissight/core";
+import {
+  getDetectorStrings,
+  localizeStageLabel,
+  normalizeDetectorLang,
+  type DetectorLang,
+} from "./strings.ts";
 
-export interface ExportRow {
-  File: string;
-  Analysed: string;
-  "Stage 1 label": string;
-  "Stage 1 confidence": string;
-  "Valid honeybee image": string;
-  "Stage 2 label": string;
-  "Stage 2 confidence": string;
-}
+/** One export row, keyed by the localised column header. */
+export type ExportRow = Record<string, string>;
 
-export function rowsFromItems(items: HistoryItem[]): ExportRow[] {
+export function rowsFromItems(
+  items: HistoryItem[],
+  lang: DetectorLang | string = "en",
+): ExportRow[] {
+  const s = getDetectorStrings(lang);
   return items.map((item) => ({
-    File: item.file,
-    Analysed: item.analysedAt,
-    "Stage 1 label": item.stage1,
-    "Stage 1 confidence": item.stage1Confidence.toFixed(3),
-    "Valid honeybee image": item.valid ? "Yes" : "No",
-    "Stage 2 label": item.stage2 ?? "Skipped (invalid image)",
-    "Stage 2 confidence":
+    [s.exportFile]: item.file,
+    [s.exportAnalysed]: item.analysedAt,
+    [s.exportStage1Label]: item.stage1,
+    [s.exportStage1Confidence]: item.stage1Confidence.toFixed(3),
+    [s.exportValidImage]: item.valid ? s.exportYes : s.exportNo,
+    [s.exportStage2Label]: item.stage2 ?? s.exportSkippedInvalid,
+    [s.exportStage2Confidence]:
       item.stage2Confidence === null ? "" : item.stage2Confidence.toFixed(3),
   }));
 }
@@ -51,90 +64,164 @@ function csvCell(value: string): string {
   return /[",\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
 }
 
-export function buildCsvText(items: HistoryItem[], modelVersion: string): string {
-  const rows = rowsFromItems(items);
-  const header = Object.keys(rows[0] ?? { File: "" });
+export function buildCsvText(
+  items: HistoryItem[],
+  modelVersion: string,
+  lang: DetectorLang | string = "en",
+): string {
+  const s = getDetectorStrings(lang);
+  const rows = rowsFromItems(items, lang);
+  const header = Object.keys(rows[0] ?? { [s.exportFile]: "" });
   const lines = [
-    `# ApisSight detector results — model ${modelVersion} — exported ${new Date().toISOString()}`,
-    "# Decision support only. Confirm with a qualified inspector or lab.",
+    s.exportCsvTitle(modelVersion, new Date().toISOString()),
+    `# ${s.exportNotice}`,
     header.map(csvCell).join(","),
-    ...rows.map((row) => header.map((key) => csvCell(String(row[key as keyof ExportRow]))).join(",")),
+    ...rows.map((row) => header.map((key) => csvCell(String(row[key]))).join(",")),
   ];
   return lines.join("\n");
 }
 
-export function exportCsv(items: HistoryItem[], modelVersion: string): void {
+export function exportCsv(
+  items: HistoryItem[],
+  modelVersion: string,
+  lang: DetectorLang | string = "en",
+): void {
   downloadBlob(
     `apissight-results-${stamp(modelVersion)}.csv`,
-    new Blob([buildCsvText(items, modelVersion)], { type: "text/csv;charset=utf-8" }),
+    // BOM only for localised CSVs, so spreadsheet apps detect UTF-8
+    // (umlauts/Urdu) instead of mangling it; English bytes are unchanged.
+    new Blob([(normalizeDetectorLang(lang) === "en" ? "" : "\uFEFF") + buildCsvText(items, modelVersion, lang)], {
+      type: "text/csv;charset=utf-8",
+    }),
   );
 }
 
-export function buildJsonText(items: HistoryItem[], modelVersion: string): string {
+export function buildJsonText(
+  items: HistoryItem[],
+  modelVersion: string,
+  lang: DetectorLang | string = "en",
+): string {
+  const s = getDetectorStrings(lang);
+  // Top-level keys are localised; the items themselves (including raw
+  // labels) are exported exactly as stored.
   const payload = {
-    tool: "ApisSight detector",
-    modelVersion,
-    exportedAt: new Date().toISOString(),
-    notice: "Decision support only. Confirm with a qualified inspector or lab.",
-    items,
+    [s.exportJsonToolKey]: s.exportTool,
+    [s.exportJsonModelKey]: modelVersion,
+    [s.exportJsonExportedKey]: new Date().toISOString(),
+    [s.exportJsonNoticeKey]: s.exportNotice,
+    [s.exportJsonItemsKey]: items,
   };
   return JSON.stringify(payload, null, 2);
 }
 
-export function exportJson(items: HistoryItem[], modelVersion: string): void {
+export function exportJson(
+  items: HistoryItem[],
+  modelVersion: string,
+  lang: DetectorLang | string = "en",
+): void {
   downloadBlob(
     `apissight-results-${stamp(modelVersion)}.json`,
-    new Blob([buildJsonText(items, modelVersion)], { type: "application/json" }),
+    new Blob([buildJsonText(items, modelVersion, lang)], {
+      type: "application/json",
+    }),
   );
 }
 
-export async function buildXlsxBytes(items: HistoryItem[], modelVersion: string): Promise<Uint8Array> {
+export async function buildXlsxBytes(
+  items: HistoryItem[],
+  modelVersion: string,
+  lang: DetectorLang | string = "en",
+): Promise<Uint8Array> {
+  const s = getDetectorStrings(lang);
   const loaded = await import("exceljs");
-  const ExcelJS = (loaded as { default?: typeof loaded }).default ?? loaded;
+  const ExcelJS = (loaded as unknown as { default?: typeof loaded }).default ?? loaded;
   const workbook = new ExcelJS.Workbook();
-  const rows = rowsFromItems(items);
-  const results = workbook.addWorksheet("Results");
-  results.columns = Object.keys(rows[0] ?? { File: "" }).map((header) => ({
+  const rows = rowsFromItems(items, lang);
+  const results = workbook.addWorksheet(s.exportSheetResults);
+  results.columns = Object.keys(rows[0] ?? { [s.exportFile]: "" }).map((header) => ({
     header,
     key: header,
     width: 24,
   }));
   results.addRows(rows);
-  const meta = workbook.addWorksheet("About");
+  const meta = workbook.addWorksheet(s.exportSheetAbout);
   meta.addRows([
-    ["Tool", "ApisSight detector"],
-    ["Model version", modelVersion],
-    ["Exported", new Date().toISOString()],
-    ["Notice", "Decision support only. Confirm with a qualified inspector or lab."],
+    [s.exportMetaTool, s.exportTool],
+    [s.exportMetaModel, modelVersion],
+    [s.exportMetaExported, new Date().toISOString()],
+    [s.exportMetaNotice, s.exportNotice],
   ]);
   const buffer = (await workbook.xlsx.writeBuffer()) as ArrayBuffer;
   return new Uint8Array(buffer);
 }
 
-export async function exportXlsx(items: HistoryItem[], modelVersion: string): Promise<void> {
-  const bytes = await buildXlsxBytes(items, modelVersion);
+export async function exportXlsx(
+  items: HistoryItem[],
+  modelVersion: string,
+  lang: DetectorLang | string = "en",
+): Promise<void> {
+  const bytes = await buildXlsxBytes(items, modelVersion, lang);
   downloadBlob(
     `apissight-results-${stamp(modelVersion)}.xlsx`,
-    new Blob([bytes], {
+    new Blob([bytes as BlobPart], {
       type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     }),
   );
 }
 
-export async function buildPdfBytes(items: HistoryItem[], modelVersion: string): Promise<ArrayBuffer> {
+/** Raw label (with leading index) for a stored display label, if known. */
+function rawLabelFor(
+  probabilities: HistoryItem["stage1Probabilities"] | null,
+  displayLabel: string,
+): string {
+  return (
+    probabilities?.find((entry) => entry.label === displayLabel)?.rawLabel ??
+    displayLabel
+  );
+}
+
+/**
+ * Label as printed in the PDF: the localised name with the raw label kept
+ * alongside it. English (and unknown labels) print exactly as before.
+ */
+function pdfLabel(
+  stage: 1 | 2,
+  item: HistoryItem,
+  lang: DetectorLang,
+): string {
+  const display = stage === 1 ? item.stage1 : (item.stage2 ?? "");
+  const localised = localizeStageLabel(stage, display, lang);
+  if (localised === display) return display;
+  const raw = rawLabelFor(
+    stage === 1 ? item.stage1Probabilities : item.stage2Probabilities,
+    display,
+  );
+  return `${localised} (${raw})`;
+}
+
+export async function buildPdfBytes(
+  items: HistoryItem[],
+  modelVersion: string,
+  lang: DetectorLang | string = "en",
+): Promise<ArrayBuffer> {
+  // Urdu falls back to English: jsPDF standard fonts cannot shape Arabic
+  // script (see the file header). DetectorPage tells Urdu readers this.
+  const pdfLang: DetectorLang = normalizeDetectorLang(lang) === "ur" ? "en" : normalizeDetectorLang(lang);
+  const s = getDetectorStrings(pdfLang);
   const { jsPDF } = await import("jspdf");
   const doc = new jsPDF({ unit: "mm", format: "a4" });
   const pageWidth = doc.internal.pageSize.getWidth();
   const margin = 14;
   let y = 16;
   doc.setFontSize(16);
-  doc.text("ApisSight detector results", margin, y);
+  doc.text(s.exportPdfTitle, margin, y);
   y += 7;
   doc.setFontSize(9);
-  doc.text(`Model: ${modelVersion}  •  Exported: ${new Date().toISOString()}`, margin, y);
+  doc.text(s.exportPdfModelExported(modelVersion, new Date().toISOString()), margin, y);
   y += 5;
-  doc.text("Decision support only. Confirm with a qualified inspector or lab.", margin, y);
-  y += 8;
+  const noticeLines = doc.splitTextToSize(s.exportNotice, pageWidth - margin * 2);
+  doc.text(noticeLines, margin, y);
+  y += 8 + (noticeLines.length - 1) * 4.5;
   for (const item of items) {
     if (y > 250) {
       doc.addPage();
@@ -151,21 +238,36 @@ export async function buildPdfBytes(items: HistoryItem[], modelVersion: string):
     doc.setFontSize(11);
     doc.text(doc.splitTextToSize(item.file, pageWidth - textX - margin), textX, y + 5);
     doc.setFontSize(9);
-    const stage1Line = `Stage 1: ${item.stage1} (${(item.stage1Confidence * 100).toFixed(1)}%) — ${item.valid ? "valid" : "invalid image"}`;
-    doc.text(doc.splitTextToSize(stage1Line, pageWidth - textX - margin), textX, y + 12);
+    const stage1Line = s.exportPdfStage1(
+      pdfLabel(1, item, pdfLang),
+      (item.stage1Confidence * 100).toFixed(1),
+      item.valid,
+    );
+    const stage1Lines = doc.splitTextToSize(stage1Line, pageWidth - textX - margin);
+    doc.text(stage1Lines, textX, y + 12);
     const stage2Line =
       item.stage2 === null
-        ? "Stage 2: skipped (invalid image)"
-        : `Stage 2: ${item.stage2} (${((item.stage2Confidence ?? 0) * 100).toFixed(1)}%)`;
-    doc.text(doc.splitTextToSize(stage2Line, pageWidth - textX - margin), textX, y + 18);
-    doc.text(`Analysed: ${item.analysedAt}`, textX, y + 24);
-    y += 34;
+        ? s.exportPdfStage2Skipped
+        : s.exportPdfStage2(
+            pdfLabel(2, item, pdfLang),
+            ((item.stage2Confidence ?? 0) * 100).toFixed(1),
+          );
+    const stage2Y = y + 18 + (stage1Lines.length - 1) * 4.5;
+    const stage2Lines = doc.splitTextToSize(stage2Line, pageWidth - textX - margin);
+    doc.text(stage2Lines, textX, stage2Y);
+    const analysedY = stage2Y + 6 + (stage2Lines.length - 1) * 4.5;
+    doc.text(s.exportPdfAnalysed(item.analysedAt), textX, analysedY);
+    y += Math.max(34, analysedY - y + 10);
   }
   return doc.output("arraybuffer");
 }
 
-export async function exportPdf(items: HistoryItem[], modelVersion: string): Promise<void> {
-  const bytes = await buildPdfBytes(items, modelVersion);
+export async function exportPdf(
+  items: HistoryItem[],
+  modelVersion: string,
+  lang: DetectorLang | string = "en",
+): Promise<void> {
+  const bytes = await buildPdfBytes(items, modelVersion, lang);
   downloadBlob(
     `apissight-results-${stamp(modelVersion)}.pdf`,
     new Blob([bytes], { type: "application/pdf" }),

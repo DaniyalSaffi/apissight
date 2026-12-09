@@ -12,7 +12,8 @@ export interface Props {
   dir?: "ltr" | "rtl";
 }
 
-const { title, description = SITE.description, lang = "en" } = Astro.props;
+const { title, lang = "en" } = Astro.props;
+const description = Astro.props.description ?? getDict(lang).site.description;
 const dir = Astro.props.dir ?? dirFor(lang);
 const pageTitle = `${title} — ${SITE.name}`;
 const currentPath = Astro.url.pathname;
@@ -36,7 +37,7 @@ const jsonLd = [
     name: SITE.name,
     url: siteHome,
     logo: siteLogo,
-    description: SITE.description,
+    description,
   },
   {
     "@context": "https://schema.org",
@@ -148,7 +149,7 @@ const languages: Array<{ code: LangCode; label: string; short: string }> = [
     <meta id="theme-color-meta" name="theme-color" content="#FFFDF8" />
     <link rel="manifest" href={href("/manifest.webmanifest")} />
     <link rel="icon" type="image/svg+xml" href={href("/favicon.svg")} />
-    <link rel="alternate" type="application/rss+xml" title={`${SITE.name} news`} href={href("/rss.xml")} />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE.name} ${t.site.newsFeed}`} href={href("/rss.xml")} />
     <link rel="canonical" href={Astro.url.href} />
     {alternates.map((alt) => (
       <link rel="alternate" hreflang={alt.lang} href={alt.url} />
@@ -206,7 +207,7 @@ const languages: Array<{ code: LangCode; label: string; short: string }> = [
           </svg>
           <span>
             <span class="brand-name">{SITE.name}</span>
-            <span class="brand-tag">{SITE.tagline}</span>
+            <span class="brand-tag">{t.site.tagline}</span>
           </span>
         </a>
         <nav class="main-nav" aria-label={t.chrome.mainNav}>

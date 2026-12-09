@@ -584,3 +584,18 @@ figcaption { font-size: 0.9rem; color: var(--text-muted); margin-top: 0.4rem; }
 .condition-card .accordion summary { padding-inline: 0; font-size: 1.15rem; }
 .condition-card .accordion-body { padding-inline: 0; }
 .form-field { display: grid; gap: 0.25rem; }
+
+/* D3 languages: German long-word safety, Urdu RTL details.
+   Urdu uses Western digits throughout (documented choice); numbers, model
+   versions and raw model labels stay LTR inside RTL text via bidi isolation. */
+[lang="de"] body { hyphens: auto; }
+[lang="de"] h1, [lang="de"] h2, [lang="de"] h3,
+[lang="de"] .btn, [lang="de"] .nav-btn, [lang="de"] .chip, [lang="de"] .badge,
+[lang="de"] summary, [lang="de"] th, [lang="de"] td { overflow-wrap: anywhere; }
+[dir="rtl"] .icon-directional, [dir="rtl"] .breadcrumb-sep { transform: scaleX(-1); display: inline-block; }
+[dir="rtl"] code, [dir="rtl"] .raw-label, [dir="rtl"] .queue-name,
+[dir="rtl"] .result-card h3, [dir="rtl"] input[type="email"],
+[dir="rtl"] input[type="url"] { direction: ltr; unicode-bidi: isolate; }
+[dir="rtl"] .conf-bar > span { inset-inline-start: 0; }
+[dir="rtl"] table { text-align: start; }
+.raw-label { display: block; font-size: 0.82em; color: var(--text-muted); font-weight: 400; }
