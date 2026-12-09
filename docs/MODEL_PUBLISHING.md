@@ -1,11 +1,11 @@
 # Model publishing — decision note
 
-Status: **undecided**. No converted weights exist yet, and nothing is
-published until two things are true: the ownership/licensing decision is
-recorded (local open-items list, IP-1), and the parity run passes (see
-`docs/PARITY_REPORT.md`). This note lists the options and the ownership
-risks of each. The project lead chooses; the choice is recorded in the
-local open-items list before any weights are published.
+Status: **decided 2026-12-09 — Option A**. The project lead chose to
+publish the converted models in this public repository after the parity run
+passed (see `docs/PARITY_REPORT.md`). The Models & Data page carries the
+notice: "All rights reserved. No licence is granted. Contact the team for
+reuse." The original `.h5` files remain unpublished and gitignored. This
+note keeps the options and ownership risks for the record.
 
 The detector loads models from one configurable location:
 `modelBaseUrl` in `apps/web/src/site.config.ts`. The default serves them
@@ -64,7 +64,8 @@ Risks:
 ## Rules for every option
 
 - No weights are published before the IP decision (IP-1) is recorded and
-  the parity run passes.
+  the parity run passes. Both conditions were met for the 2026-12-09
+  Option A publication.
 - Any change to the weight files — re-conversion, quantization, a new
   model version — needs a fresh parity run before the new files go live.
 - The published files must be the exact conversion output, with manifests
