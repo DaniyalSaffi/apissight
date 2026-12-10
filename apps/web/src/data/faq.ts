@@ -23,7 +23,7 @@ export const faqs: FaqItem[] = [
     question: "Is this a diagnosis?",
     category: "Accuracy & limits",
     answer:
-      "No. The detector is decision support only. Confirm any result with a qualified apiary inspector or lab. Some bee diseases must be reported to authorities. The system cannot detect diseases that show no visible signs in a photo, and early or subtle cases are the hardest to judge from images alone.",
+      "No. ApisSight gives model predictions to support expert inspection, not replace it. Some bee diseases must be reported to authorities. The system cannot detect diseases that show no visible signs in a photo, and early or subtle cases are the hardest to judge from images alone.",
   },
   {
     question: "How accurate is it?",
@@ -120,7 +120,7 @@ const faqsDe: FaqItem[] = [
     question: "Ist das eine Diagnose?",
     category: "Accuracy & limits",
     answer:
-      "Nein. Der Detektor dient nur der Entscheidungsunterstützung. Lassen Sie jedes Ergebnis von einer qualifizierten Imkerei-Inspektorin, einem Inspektor oder einem Labor bestätigen. Einige Bienenkrankheiten müssen den Behörden gemeldet werden. Das System kann keine Krankheiten erkennen, die auf einem Foto keine sichtbaren Anzeichen zeigen, und frühe oder unauffällige Fälle sind allein anhand von Bildern am schwersten zu beurteilen.",
+      "Nein. ApisSight gibt Modellvorhersagen, um die fachliche Inspektion zu unterstützen, nicht um sie zu ersetzen. Einige Bienenkrankheiten müssen den Behörden gemeldet werden. Das System kann keine Krankheiten erkennen, die auf einem Foto keine sichtbaren Anzeichen zeigen, und frühe oder unauffällige Fälle sind allein anhand von Bildern am schwersten zu beurteilen.",
   },
   {
     question: "Wie genau ist er?",
@@ -183,7 +183,7 @@ const faqsUr: FaqItem[] = [
     question: "کیا یہ تشخیص ہے؟",
     category: "Accuracy & limits",
     answer:
-      "نہیں۔ ڈیٹیکٹر صرف فیصلے میں معاونت کے لیے ہے۔ کسی بھی نتیجے کی تصدیق مستند شہد کی مکھیوں کے معائنہ کار یا لیب سے کروائیں۔ کچھ شہد کی مکھیوں کی بیماریوں کی اطلاع حکام کو دینا ضروری ہے۔ یہ نظام ان بیماریوں کا پتہ نہیں لگا سکتا جو تصویر میں نظر آنے والی علامات نہیں دکھاتیں، اور ابتدائی یا معمولی کیسز کا صرف تصاویر سے اندازہ لگانا سب سے مشکل ہوتا ہے۔",
+      "نہیں۔ ApisSight ماہر معائنے کی مدد کے لیے ماڈل کی پیش گوئیاں دیتا ہے، اس کی جگہ لینے کے لیے نہیں۔ کچھ شہد کی مکھیوں کی بیماریوں کی اطلاع حکام کو دینا ضروری ہے۔ یہ نظام ان بیماریوں کا پتہ نہیں لگا سکتا جو تصویر میں نظر آنے والی علامات نہیں دکھاتیں، اور ابتدائی یا معمولی کیسز کا صرف تصاویر سے اندازہ لگانا سب سے مشکل ہوتا ہے۔",
   },
   {
     question: "یہ کتنا درست ہے؟",

@@ -37,7 +37,7 @@ const en = {
     "Stage 2 has no “none of the above” option, so every image that passes Stage 1 receives one of the four labels.",
   limit3: "Stage 1 may reject close-ups of comb, larvae or mites that do not show bees.",
   limit4:
-    "Results are decision support only, not a diagnosis. Confirm with a qualified apiary inspector or lab.",
+    "Results are decision support only, not a diagnosis. ApisSight gives model predictions to support expert inspection, not replace it. Some bee diseases must be reported to authorities.",
   wrongResultPrefix: "Wrong result?",
   reportOnGithub: "Report it on GitHub",
   orWord: "or",
@@ -160,7 +160,7 @@ const en = {
   historyHeading: "History",
   historyNote: "Saved runs stay on this device, in this browser.",
   saveRun: "Save this run",
-  deleteSavedRuns: "Delete saved runs",
+  deleteSavedRuns: "Delete saved data",
   savedRunsHeading: "Saved runs",
   historyEmpty: "No saved runs yet.",
   settingsHeading: "Settings",
@@ -169,6 +169,9 @@ const en = {
   lowConfLabel: "Low-confidence warning below",
   lowConfHelp: "Results below this confidence show a warning.",
   autoAnalyseLabel: "Analyse new uploads automatically",
+  saveThumbnailsLabel: "Save thumbnails with saved runs",
+  saveThumbnailsHelp:
+    "A small thumbnail is stored on this device with each saved run. Turn this off to save results without images.",
   howItWorks: "How it works and technical details",
   pipelineHeading: "Pipeline",
   pipelineAlt: "Pipeline diagram: photo, prepare, Stage 1 gate, Stage 2 health, result",
@@ -264,15 +267,15 @@ const en = {
   emailWrongResult: "Email a wrong result",
   wrongReportNote:
     "For wrong-result reports, do not attach photos containing people or location data.",
-  viewingRun: (createdAt: string, modelVersion: string) =>
-    `Viewing a saved run from ${createdAt} (model ${modelVersion}). Use "Back to current results" to return.`,
+  viewingRun: (createdAt: string) =>
+    `Viewing a saved run from ${createdAt} \u00b7`,
   historyImages: (count: number) => countedImages("en", count),
   modelWord: "model",
   view: "View",
   deleteWord: "Delete",
   deleteRunConfirm: "Delete this saved run? This cannot be undone.",
   deleteAllRunsConfirm:
-    "Delete all saved runs from this device? This cannot be undone.",
+    "Delete all saved data (saved runs and their thumbnails) from this device? This cannot be undone.",
   modelNotReady:
     "The model is not ready yet. Wait for loading to finish, then try again.",
   nothingToAnalyse: "Nothing to analyse. Add images to the queue first.",
@@ -570,7 +573,7 @@ const de: DetectorStrings = {
   limit3:
     "Stufe 1 kann Nahaufnahmen von Waben, Larven oder Milben ohne Bienen ablehnen.",
   limit4:
-    "Die Ergebnisse sind nur eine Entscheidungshilfe, keine Diagnose. Lassen Sie sie von einer qualifizierten Imkerei-Inspektorin, einem Inspektor oder einem Labor bestätigen.",
+    "Die Ergebnisse sind nur eine Entscheidungshilfe, keine Diagnose. ApisSight gibt Modellvorhersagen, um die fachliche Inspektion zu unterstützen, nicht um sie zu ersetzen. Einige Bienenkrankheiten müssen den Behörden gemeldet werden.",
   wrongResultPrefix: "Falsches Ergebnis?",
   reportOnGithub: "Auf GitHub melden",
   orWord: "oder",
@@ -694,7 +697,7 @@ const de: DetectorStrings = {
   historyHeading: "Verlauf",
   historyNote: "Gespeicherte Läufe bleiben auf diesem Gerät in diesem Browser.",
   saveRun: "Diesen Lauf speichern",
-  deleteSavedRuns: "Gespeicherte Läufe löschen",
+  deleteSavedRuns: "Gespeicherte Daten löschen",
   savedRunsHeading: "Gespeicherte Läufe",
   historyEmpty: "Noch keine gespeicherten Läufe.",
   settingsHeading: "Einstellungen",
@@ -704,6 +707,9 @@ const de: DetectorStrings = {
   lowConfLabel: "Warnung bei niedriger Sicherheit unter",
   lowConfHelp: "Ergebnisse unter dieser Sicherheit zeigen eine Warnung.",
   autoAnalyseLabel: "Neue Uploads automatisch analysieren",
+  saveThumbnailsLabel: "Miniaturbilder mit gespeicherten Läufen speichern",
+  saveThumbnailsHelp:
+    "Ein kleines Miniaturbild wird mit jedem gespeicherten Lauf auf diesem Gerät gespeichert. Schalten Sie dies aus, um Ergebnisse ohne Bilder zu speichern.",
   howItWorks: "So funktioniert es und technische Details",
   pipelineHeading: "Ablauf",
   pipelineAlt:
@@ -799,15 +805,15 @@ const de: DetectorStrings = {
   emailWrongResult: "Falsches Ergebnis per E-Mail melden",
   wrongReportNote:
     "Hängen Sie bei Meldungen zu falschen Ergebnissen keine Fotos mit Personen oder Standortdaten an.",
-  viewingRun: (createdAt: string, modelVersion: string) =>
-    `Sie sehen einen gespeicherten Lauf vom ${createdAt} (Modell ${modelVersion}). Verwenden Sie „Zurück zu den aktuellen Ergebnissen“, um zurückzukehren.`,
+  viewingRun: (createdAt: string) =>
+    `Sie sehen einen gespeicherten Lauf vom ${createdAt} \u00b7`,
   historyImages: (count: number) => countedImages("de", count),
   modelWord: "Modell",
   view: "Ansehen",
   deleteWord: "Löschen",
   deleteRunConfirm: "Diesen gespeicherten Lauf löschen? Dies kann nicht rückgängig gemacht werden.",
   deleteAllRunsConfirm:
-    "Alle gespeicherten Läufe von diesem Gerät löschen? Dies kann nicht rückgängig gemacht werden.",
+    "Alle gespeicherten Daten (gespeicherte Läufe und ihre Miniaturbilder) von diesem Gerät löschen? Dies kann nicht rückgängig gemacht werden.",
   modelNotReady:
     "Das Modell ist noch nicht bereit. Warten Sie, bis das Laden abgeschlossen ist, und versuchen Sie es dann erneut.",
   nothingToAnalyse:
@@ -1105,7 +1111,7 @@ const ur: DetectorStrings = {
   limit3:
     "مرحلہ 1 چھتے، لاروا یا مائٹس کی ایسی قریبی تصاویر مسترد کر سکتا ہے جن میں مکھیاں نظر نہ آئیں۔",
   limit4:
-    "نتائج صرف فیصلے میں مدد کے لیے ہیں، تشخیص نہیں۔ کسی مستند شہد کی مکھیوں کے معائنہ کار یا لیب سے تصدیق کریں۔",
+    "نتائج صرف فیصلے میں مدد کے لیے ہیں، تشخیص نہیں۔ ApisSight ماہر معائنے کی مدد کے لیے ماڈل کی پیش گوئیاں دیتا ہے، اس کی جگہ لینے کے لیے نہیں۔ کچھ شہد کی مکھیوں کی بیماریوں کی اطلاع حکام کو دینا ضروری ہے۔",
   wrongResultPrefix: "غلط نتیجہ؟",
   reportOnGithub: "GitHub پر رپورٹ کریں",
   orWord: "یا",
@@ -1229,7 +1235,7 @@ const ur: DetectorStrings = {
   historyHeading: "ہسٹری",
   historyNote: "محفوظ شدہ رن اسی آلے پر، اسی براؤزر میں رہتے ہیں۔",
   saveRun: "یہ رن محفوظ کریں",
-  deleteSavedRuns: "محفوظ شدہ رن حذف کریں",
+  deleteSavedRuns: "محفوظ شدہ معلومات حذف کریں",
   savedRunsHeading: "محفوظ شدہ رن",
   historyEmpty: "ابھی کوئی محفوظ شدہ رن نہیں ہے۔",
   settingsHeading: "ترتیبات",
@@ -1239,6 +1245,9 @@ const ur: DetectorStrings = {
   lowConfLabel: "اس سے کم اعتماد پر انتباہ",
   lowConfHelp: "اس اعتماد سے کم نتائج پر انتباہ نظر آتا ہے۔",
   autoAnalyseLabel: "نئی اپ لوڈز کا خودکار تجزیہ کریں",
+  saveThumbnailsLabel: "محفوظ شدہ رن کے ساتھ چھوٹی تصاویر محفوظ کریں",
+  saveThumbnailsHelp:
+    "ہر محفوظ شدہ رن کے ساتھ ایک چھوٹی تصویر اسی آلے پر محفوظ ہوتی ہے۔ تصاویر کے بغیر نتائج محفوظ کرنے کے لیے اسے بند کر دیں۔",
   howItWorks: "یہ کیسے کام کرتا ہے اور تکنیکی تفصیلات",
   pipelineHeading: "طریقہ کار",
   pipelineAlt:
@@ -1334,15 +1343,15 @@ const ur: DetectorStrings = {
   emailWrongResult: "غلط نتیجہ ای میل کریں",
   wrongReportNote:
     "غلط نتیجے کی رپورٹوں کے ساتھ ایسی تصاویر منسلک نہ کریں جن میں لوگ یا مقام کی معلومات ہوں۔",
-  viewingRun: (createdAt: string, modelVersion: string) =>
-    `آپ ${createdAt} کا محفوظ شدہ رن دیکھ رہے ہیں (ماڈل ${modelVersion})۔ واپسی کے لیے ”موجودہ نتائج پر واپس جائیں“ استعمال کریں۔`,
+  viewingRun: (createdAt: string) =>
+    `آپ ${createdAt} کا محفوظ شدہ رن دیکھ رہے ہیں \u00b7`,
   historyImages: (count: number) => countedImages("ur", count),
   modelWord: "ماڈل",
   view: "دیکھیں",
   deleteWord: "حذف کریں",
   deleteRunConfirm: "یہ محفوظ شدہ رن حذف کریں؟ یہ واپس نہیں ہو سکتا۔",
   deleteAllRunsConfirm:
-    "اس آلے سے تمام محفوظ شدہ رن حذف کریں؟ یہ واپس نہیں ہو سکتا۔",
+    "اس آلے سے تمام محفوظ شدہ معلومات (محفوظ شدہ رن اور ان کی چھوٹی تصاویر) حذف کریں؟ یہ واپس نہیں ہو سکتا۔",
   modelNotReady:
     "ماڈل ابھی تیار نہیں ہے۔ لوڈنگ مکمل ہونے کا انتظار کریں، پھر دوبارہ کوشش کریں۔",
   nothingToAnalyse: "تجزیے کے لیے کچھ نہیں ہے۔ پہلے قطار میں تصاویر شامل کریں۔",

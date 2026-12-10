@@ -1,0 +1,40 @@
+# Real dictionary spelling check (EN + DE) for visible text sources.
+# Run via `npm run check:spelling`, which also runs the reviewed-wordlist
+# checker for Urdu only (no cspell Urdu dictionary is used).
+# EN: cspell's bundled English dictionary + reviewed project words.
+# DE: @cspell/dict-de-de + reviewed project words.
+# The project dictionaries are the same reviewed lists the Urdu checker
+# uses (scripts/spelling/{en,de}.txt): add a word there only after
+# checking its spelling, never just to silence the check.
+version: "0.2"
+language: en,de
+import:
+  - "@cspell/dict-de-de/cspell-ext.json"
+dictionaries:
+  - en
+  - de-de
+  - project-en
+  - project-de
+dictionaryDefinitions:
+  - name: project-en
+    path: ./scripts/spelling/en.txt
+    addWords: true
+  - name: project-de
+    path: ./scripts/spelling/de.txt
+    addWords: true
+# Visible text sources: page copy (EN/DE/UR in one file per page),
+# i18n dictionaries, data files, detector strings, site config, README.
+# Urdu (Arabic script) is ignored here and checked by the reviewed
+# wordlist in scripts/check-spelling.mjs instead.
+files:
+  - "apps/web/src/components/**/*.astro"
+  - "apps/web/src/i18n/*.ts"
+  - "apps/web/src/data/*.ts"
+  - "apps/web/src/lib/detector/strings.ts"
+  - "apps/web/src/site.config.ts"
+  - "README.md"
+ignoreRegExpList:
+  - "/[\\u0600-\\u06FF\\u0750-\\u077F\\uFB50-\\uFDFF\\uFE70-\\uFEFF]+/g"
+ignorePaths:
+  - "node_modules/**"
+  - "apps/web/dist/**"

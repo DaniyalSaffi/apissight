@@ -923,6 +923,7 @@ feste
 festgelegt
 festgestellt
 festlegt
+festzustellen
 filtern
 firefox
 fit
@@ -1770,6 +1771,7 @@ modellrechten
 modells
 modellversion
 modellvorhersage
+modellvorhersagen
 modellwert
 modellwerts
 monatige

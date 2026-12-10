@@ -1,38 +1,32 @@
 #!/usr/bin/env node
 /**
- * Spelling check for all visible text (EN / DE / UR), no network, no deps.
+ * Spelling check for all visible text (EN / DE / UR).
  *
- * Approach and honest limits:
- * - There is no system dictionary, aspell/hunspell/cspell binary or bundled
- *   wordlist available to CI, and adding a heavy dictionary dependency was
- *   rejected. Instead this checker validates every visible word against a
- *   committed, curated wordlist per language (scripts/spelling/{en,de,ur}.txt)
- *   that was derived from the site's own text and then reviewed word by word
- *   (EN and DE in full; UR read through with doubtful terms listed in the
- *   private glossary for native review).
- * - What it catches: any new word that is not in the reviewed vocabulary —
- *   in practice typos, transposed letters and wrong word forms fail CI,
- *   because a misspelling is almost never an already-reviewed word. A typo
- *   that happens to produce another real, already-listed word (e.g. "form"
- *   for "from") is NOT caught. Neither are capitalisation errors (matching
- *   is case-insensitive, so German noun capitals are not enforced) or
- *   grammar. It is a regression net over reviewed text, not a dictionary.
- * - Adding a genuinely new word: review its spelling, then add it (lowercase,
- *   one per line) to the matching wordlist in the same change. Never add a
- *   word just to make the check pass.
- * - Sources checked: visible text + title/meta/aria-label/alt/placeholder
- *   attributes of every built page in apps/web/dist (EN at the root, DE
- *   under de/, UR under ur/), the i18n dictionaries, and every detector
- *   string (including plural forms, function templates and the localised
- *   Stage 1/2 label tables) so dynamic UI text is covered before it renders.
- *   URLs, emails, DOIs, {placeholders}, numbers and digit-bearing tokens
- *   (versions, hashes, file names like model.h5) are stripped first.
- * - Dictionary strings also get typography checks: double spaces, a space
- *   before punctuation, and immediately repeated words.
+ * - EN + DE: real dictionaries via cspell (bundled English dictionary +
+ *   @cspell/dict-de-de), configured in cspell.config.yaml, which defines
+ *   the visible-text globs (page copy, i18n, data, detector strings,
+ *   site config, README) and adds the reviewed project wordlists
+ *   scripts/spelling/{en,de}.txt as custom dictionaries for proper
+ *   nouns, citation titles and technical terms.
+ * - UR: no cspell Urdu dictionary is used. Urdu text is validated
+ *   against the committed, reviewed wordlist scripts/spelling/ur.txt
+ *   (derived from the site's own text and read through; doubtful terms
+ *   are listed in the private glossary for native review). Any word not
+ *   in the reviewed vocabulary fails: a misspelling is almost never an
+ *   already-reviewed word. A typo that produces another real, listed
+ *   word is NOT caught; neither is grammar. Sources: visible text +
+ *   title/meta/aria-label/alt/placeholder attributes of built UR pages
+ *   in apps/web/dist/ur, the UR i18n dictionary, and every UR detector
+ *   string (including plural forms, function templates and the
+ *   localised Stage 1/2 label tables).
+ * - Adding a genuinely new word: review its spelling, then add it
+ *   (lowercase, one per line) to the matching scripts/spelling/*.txt in
+ *   the same change. Never add a word just to make the check pass.
  *
- * Usage: npm run build && node --experimental-strip-types scripts/check-spelling.mjs
- * (the build must exist; CI runs this after `npm run build`).
+ * Usage: npm run build && npm run check:spelling
+ * (the UR part needs the build; CI runs this after `npm run build`).
  */
+import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -177,10 +171,31 @@ export async function collectSources() {
   return byLang;
 }
 
+/** cspell (EN + DE dictionaries) over the globs in cspell.config.yaml. */
+export function runCspell(cwd = root) {
+  const bin = join(cwd, "node_modules", ".bin", "cspell");
+  const result = spawnSync(bin, ["lint", "--no-progress", "--unique"], {
+    cwd,
+    encoding: "utf8",
+  });
+  if (result.error) throw new Error(`cspell could not run: ${result.error.message}`);
+  return { status: result.status ?? 1, output: `${result.stdout ?? ""}${result.stderr ?? ""}` };
+}
+
 async function main() {
-  const byLang = await collectSources();
   let failures = 0;
-  for (const lang of LANGS) {
+  const cspell = runCspell();
+  process.stdout.write(cspell.output);
+  if (cspell.status !== 0) {
+    failures += 1;
+    console.error("FAIL spelling en/de: cspell reported unknown words (above) — " +
+      "fix the typo, or if it is a correct project word add it to scripts/spelling/en.txt or de.txt");
+  } else {
+    console.log("OK spelling en/de: cspell dictionaries + reviewed project words");
+  }
+  // Urdu only: reviewed-wordlist checker over built pages + dictionaries.
+  const byLang = await collectSources();
+  for (const lang of ["ur"]) {
     const wordlist = loadWordlist(lang);
     const unknown = new Map(); // word -> first source
     let tokens = 0;

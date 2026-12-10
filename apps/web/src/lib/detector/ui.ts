@@ -100,6 +100,7 @@ function loadSettings(): DetectorSettings {
   merged.maxVideoSizeMb = limits.maxVideoSizeMb;
   merged.maxVideoDurationSec = limits.maxVideoDurationSec;
   merged.maxVideoFrames = limits.maxVideoFrames;
+  merged.saveThumbnails = parsed.saveThumbnails !== false;
   return merged;
 }
 
@@ -163,6 +164,10 @@ export function initDetector(urls: DetectorUrls): void {
       client.getPixels(image, options);
   }
   const settings = loadSettings();
+  const exportMenuBtn = document.getElementById("export-menu-btn");
+  if (exportMenuBtn) {
+    exportMenuBtn.title = [s.exportNote, s.pdfEnglishNote].filter(Boolean).join(" ");
+  }
   settings.classThreshold = normalizeThreshold(settings.classThreshold);
   if (settings.chartCountMode !== "above-threshold") settings.chartCountMode = "top";
   if (
@@ -282,8 +287,6 @@ export function initDetector(urls: DetectorUrls): void {
     // carries the hidden state (same for Back to current results).
     const addCurrentWrap = $("btn-add-current-wrap");
     if (addCurrentWrap) addCurrentWrap.hidden = !queue.running;
-    const backWrap = $("btn-back-results-wrap");
-    if (backWrap) backWrap.hidden = viewingRun === null;
     setDisabled("btn-pause", !queue.running || queue.paused);
     setDisabled("btn-resume", !queue.running || !queue.paused);
     setDisabled("btn-stop", !queue.running);
@@ -354,8 +357,18 @@ export function initDetector(urls: DetectorUrls): void {
     const key = decision.kind === "uncertain" ? "unknown" : decision.classKey;
     return `<svg class="decision-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[key] ?? paths.unknown}</svg>`;
   }
-  function decisionTag(decision: Decision, extraClass = ""): string {
-    return `<span class="chip decision-tag ${extraClass}" data-decision="${decision.kind}" data-class-key="${decision.classKey}">${decisionIcon(decision)}<span>${escapeHtml(decision.tag)}</span></span>`;
+  function decisionTag(decision: Decision, extraClass = "", hexIcon = false): string {
+    const icon = hexIcon
+      ? `<span class="card-hex-icon hex-${decision.classKey === "notbee" ? "invalid" : decision.classKey}" aria-hidden="true">${decisionIcon(decision)}</span>`
+      : decisionIcon(decision);
+    return `<span class="chip decision-tag ${extraClass}" data-decision="${decision.kind}" data-class-key="${decision.classKey}">${icon}<span>${escapeHtml(decision.tag)}</span></span>`;
+  }
+  /** Status tag for state/queue cards; hexIcon is the no-thumbnail form. */
+  function statusTag(status: string, extraClass = "", hexIcon = false): string {
+    const icon = hexIcon
+      ? `<span class="card-hex-icon card-hex-status" data-status="${status}" aria-hidden="true"><svg class="decision-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m5 19 5-5 3 3 3-3 3 3"/></svg></span>`
+      : "";
+    return `<span class="chip chip-${status} ${extraClass}">${icon}<span>${escapeHtml(queueStatusLabel(status))}</span></span>`;
   }
   /** Confidence ring: SVG track + class-colour arc, % tabular in the
    * middle, localised "score" under it. Fill animates 450ms (CSS),
@@ -432,12 +445,10 @@ export function initDetector(urls: DetectorUrls): void {
         const skeleton = item.status === "pending" || item.status === "processing"
           ? `<span class="card-skeleton" aria-hidden="true"><span class="skeleton skeleton-text"></span><span class="skeleton skeleton-text skeleton-short"></span></span>` : "";
         const card = `
-        <li class="queue-item queue-card result-state-card${stateClass}${justAdded ? " queue-just-added" : ""}" data-id="${escapeHtml(item.id)}" data-status="${item.status}">
-          <span class="card-media">
-            ${item.thumbnail ? `<img src="${item.thumbnail}" alt="" class="queue-thumb" />` : `<span class="queue-thumb queue-thumb-empty" aria-hidden="true"></span>`}
-            <span class="chip chip-${item.status} card-media-tag">${escapeHtml(queueStatusLabel(item.status))}</span>
-          </span>
+        <li class="queue-item queue-card result-state-card${stateClass}${item.thumbnail ? "" : " card-no-thumb"}${justAdded ? " queue-just-added" : ""}" data-id="${escapeHtml(item.id)}" data-status="${item.status}" data-has-thumbnail="${String(Boolean(item.thumbnail))}">
+          ${item.thumbnail ? `<span class="card-media"><img src="${item.thumbnail}" alt="" class="queue-thumb" />${statusTag(item.status, "card-media-tag")}</span>` : ""}
           <span class="card-body">
+          ${item.thumbnail ? "" : statusTag(item.status, "card-tag-first", true)}
           <label class="queue-select">
             <input type="checkbox" data-select="${escapeHtml(item.id)}" ${item.selected ? "checked" : ""} aria-label="${escapeHtml(s.selectImageAria(item.fileName))}" />
             <span class="queue-name" title="${escapeHtml(item.fileName)}">${bidi(item.fileName)}</span>
@@ -729,12 +740,11 @@ export function initDetector(urls: DetectorUrls): void {
     if (resultsEmpty) resultsEmpty.hidden = items.length > 0 || stateItems.length > 0;
     const backButton = $("btn-back-results");
     if (backButton) backButton.hidden = viewingRun === null;
-    const backWrap = $("btn-back-results-wrap");
-    if (backWrap) backWrap.hidden = viewingRun === null;
     if (resultsNote) {
       resultsNote.hidden = viewingRun === null;
-      if (viewingRun) {
-        resultsNote.innerHTML = bidiText(s.viewingRun(viewingRun.createdAt, viewingRun.modelVersion === "unknown" ? s.unknownWord : viewingRun.modelVersion));
+      const noteText = $("results-note-text");
+      if (viewingRun && noteText) {
+        noteText.innerHTML = bidiText(s.viewingRun(viewingRun.createdAt));
       }
     }
     // Summary strip + decision filter chips (same buckets as cards).
@@ -744,7 +754,7 @@ export function initDetector(urls: DetectorUrls): void {
       const tile = (bucket: string, label: string, value: number, sub = "") =>
         `<div class="summary-tile" data-summary-bucket="${bucket}"><span class="summary-tile-value">${bidi(formatCount(lang, value))}</span><span class="summary-tile-label">${escapeHtml(label)}${sub ? ` <span class="muted">(${escapeHtml(sub)})</span>` : ""}</span></div>`;
       summaryEl.innerHTML = items.length === 0 ? "" :
-        tile("analysed", s.summaryAnalysed, counts.analysed, s.countedImagesText(counts.analysed)) +
+        tile("analysed", s.summaryAnalysed, counts.analysed) +
         tile("healthy", s.summaryHealthy, counts.healthy) +
         tile("possible-disease", s.summaryPossibleDisease, counts.possibleDisease) +
         tile("uncertain", s.summaryUncertain, counts.uncertain) +
@@ -827,17 +837,15 @@ export function initDetector(urls: DetectorUrls): void {
       const queueItem = item.queueId ? queue.items.find((entry) => entry.id === item.queueId) : undefined;
       const canReanalyse = Boolean(queueItem && queue.hasBlob(queueItem.id));
       const flow = item.valid
-        ? `<span class="flow-step">${escapeHtml(s.stage1Word)} <span aria-hidden="true">✓</span> ${escapeHtml(s.honeybeeWord)} ${bidi(percent(item.stage1Confidence))}</span><span class="flow-arrow" aria-hidden="true">→</span><span class="flow-step">${escapeHtml(s.stage2Word)}: ${escapeHtml(decision.shortLabel)} ${bidi(percent(decision.score))}</span>`
-        : `<span class="flow-step">${escapeHtml(s.stage1Word)} <span aria-hidden="true">✕</span> ${escapeHtml(s.decisionNotBee)} ${bidi(percent(item.stage1Confidence))}</span><span class="flow-arrow" aria-hidden="true">→</span><span class="flow-step flow-skipped">${escapeHtml(s.stage2Word)}: ${escapeHtml(s.stageFlowSkipped)}</span>`;
+        ? `<span class="flow-step stage-pill" data-stage-pill="1">${escapeHtml(s.stage1Word)} · ${escapeHtml(s.honeybeeWord)} · ${bidi(percent(item.stage1Confidence))}</span><span class="flow-step stage-pill" data-stage-pill="2">${escapeHtml(s.stage2Word)} · ${escapeHtml(decision.shortLabel)} · ${bidi(percent(decision.score))}</span>`
+        : `<span class="flow-step stage-pill" data-stage-pill="1">${escapeHtml(s.stage1Word)} · ${escapeHtml(s.decisionNotBee)} · ${bidi(percent(item.stage1Confidence))}</span><span class="flow-step stage-pill flow-skipped" data-stage-pill="2" data-skipped="true">${escapeHtml(s.stage2Word)} · ${escapeHtml(s.stageFlowSkipped)}</span>`;
       return `
-      <article class="card result-card" data-result-for="${index}" data-queue-id="${escapeHtml(item.queueId ?? "")}" data-decision="${decision.kind}" data-class-key="${decision.classKey}" tabindex="-1">
-        <span class="card-media">
-          ${item.thumbnail ? `<img src="${item.thumbnail}" alt="" class="result-thumb" />` : `<span class="result-thumb result-thumb-empty" aria-hidden="true"></span>`}
-          ${decisionTag(decision, "card-media-tag")}
-        </span>
+      <article class="card result-card${item.thumbnail ? "" : " card-no-thumb"}" data-result-for="${index}" data-queue-id="${escapeHtml(item.queueId ?? "")}" data-decision="${decision.kind}" data-class-key="${decision.classKey}" data-has-thumbnail="${String(Boolean(item.thumbnail))}" tabindex="-1" aria-label="${escapeHtml(decision.tag)}: ${escapeHtml(item.file)}">
+        ${item.thumbnail ? `<span class="card-media"><img src="${item.thumbnail}" alt="" class="result-thumb" />${decisionTag(decision, "card-media-tag")}</span>` : ""}
         <span class="card-body">
+          ${item.thumbnail ? "" : decisionTag(decision, "card-tag-first", true)}
           <span class="result-head">
-            <h3 class="result-title">${escapeHtml(decision.tag)}</h3>
+            <h3 class="result-verdict">${bidiText(decision.verdict)}</h3>
             <span class="result-menu-wrap">
               <button type="button" class="result-menu-btn" data-result-menu-btn="${index}" aria-haspopup="menu" aria-expanded="false" aria-label="${escapeHtml(s.resultActions)}: ${escapeHtml(item.file)}"><span aria-hidden="true">⋯</span></button>
               <span class="result-menu" role="menu" data-result-menu="${index}" hidden>
@@ -850,15 +858,14 @@ export function initDetector(urls: DetectorUrls): void {
           </span>
           <p class="result-file muted small" title="${escapeHtml(item.file)}">${bidi(item.file)}</p>
           ${item.videoTimestampSec !== undefined ? `<p class="result-video-line"><span class="chip chip-video-time">${bidiText(s.videoAtTime(formatTimestamp(item.videoTimestampSec)))}</span>${item.videoGroupName ? `<span class="muted small">${bidi(item.videoGroupName)}</span>` : ""}</p>` : ""}
-          <p class="result-verdict">${bidiText(decision.verdict)}</p>
           <span class="result-score-row">
             ${scoreRing(decision)}
             <span class="result-score-side">
               ${decision.strength ? `<span class="chip chip-strength" data-strength="${decision.strength}">${escapeHtml(strengthLabel(decision.score))}</span>` : ""}
               ${lowConf ? `<button type="button" class="chip low-confidence-tag" title="${escapeHtml(s.lowConfidenceTooltip(`${Math.round(settings.lowConfidenceThreshold * 100)}%`))}" aria-label="${escapeHtml(s.lowConfidence)}: ${escapeHtml(s.lowConfidenceTooltip(`${Math.round(settings.lowConfidenceThreshold * 100)}%`))}">${escapeHtml(s.lowConfidence)}</button>` : ""}
-              <span class="mini-flow">${flow}</span>
             </span>
           </span>
+          <span class="mini-flow stage-pills">${flow}</span>
           ${otherPossibilities}
           <div class="prediction-note">
             <p class="small muted">${escapeHtml(s.predictionNotDiagnosis)}</p>
@@ -887,14 +894,11 @@ export function initDetector(urls: DetectorUrls): void {
       </article>`;
     };
     const stateCard = (item: QueueItem): string => `
-      <article class="card result-state-card" data-state-for="${escapeHtml(item.id)}" data-status="${item.status}" tabindex="-1">
-        <span class="card-media">
-          ${item.thumbnail ? `<img src="${item.thumbnail}" alt="" class="result-thumb" />` : `<span class="result-thumb result-thumb-empty" aria-hidden="true"></span>`}
-          <span class="chip chip-${item.status} card-media-tag">${escapeHtml(queueStatusLabel(item.status))}</span>
-        </span>
+      <article class="card result-state-card${item.thumbnail ? "" : " card-no-thumb"}" data-state-for="${escapeHtml(item.id)}" data-status="${item.status}" data-has-thumbnail="${String(Boolean(item.thumbnail))}" tabindex="-1" aria-label="${escapeHtml(queueStatusLabel(item.status))}: ${escapeHtml(item.fileName)}">
+        ${item.thumbnail ? `<span class="card-media"><img src="${item.thumbnail}" alt="" class="result-thumb" />${statusTag(item.status, "card-media-tag")}</span>` : ""}
         <span class="card-body">
-          <h3 class="result-title">${escapeHtml(queueStatusLabel(item.status))}</h3>
-          <p class="result-file muted small" title="${escapeHtml(item.fileName)}">${bidi(item.fileName)}</p>
+          ${item.thumbnail ? "" : statusTag(item.status, "card-tag-first", true)}
+          <h3 class="result-file muted small" title="${escapeHtml(item.fileName)}">${bidi(item.fileName)}</h3>
           ${item.status === "pending" || item.status === "processing" ? `<span class="card-skeleton" aria-hidden="true"><span class="skeleton skeleton-text"></span><span class="skeleton skeleton-text skeleton-short"></span></span>` : ""}
           ${item.error ? `<p class="queue-error small">${bidiText(localizeErrorMessage(item.error, lang))}</p>` : ""}
           <span class="queue-actions">
@@ -1118,8 +1122,13 @@ export function initDetector(urls: DetectorUrls): void {
           <span class="chip decision-tag" data-decision="uncertain" data-class-key="unknown">${escapeHtml(s.summaryUncertain)}: ${bidi(formatCount(lang, counts.uncertain))}</span>
           <span class="chip decision-tag" data-decision="not-bee" data-class-key="notbee">${escapeHtml(s.summaryNotBee)}: ${bidi(formatCount(lang, counts.notBee))}</span>
         </span>`;
+        const thumbs = run.items.filter((item) => item.thumbnail);
+        const thumbStrip = thumbs.length
+          ? `<span class="history-thumbs">${thumbs.slice(0, 8).map((item) => `<img src="${item.thumbnail}" alt="" class="history-thumb" title="${escapeHtml(item.file)}" />`).join("")}${thumbs.length > 8 ? `<span class="chip history-thumb-more">+${bidi(formatCount(lang, thumbs.length - 8))}</span>` : ""}</span>`
+          : "";
         return `
         <li class="history-item">
+          ${thumbStrip}
           <span>${bidi(run.createdAt)}</span>
           <span>${escapeHtml(s.historyImages(run.items.length))}</span>
           <span class="muted small">${s.modelWord} ${bidi(run.modelVersion === "unknown" ? s.unknownWord : run.modelVersion)}</span>
@@ -2026,7 +2035,7 @@ export function initDetector(urls: DetectorUrls): void {
       items,
     };
     try {
-      await saveRun(run);
+      await saveRun(run, { saveThumbnails: settings.saveThumbnails });
       toast(s.runSaved);
       await refreshHistory();
     } catch (error) {
@@ -2130,6 +2139,14 @@ export function initDetector(urls: DetectorUrls): void {
     autoInput.checked = settings.autoAnalyse;
     autoInput.addEventListener("change", () => {
       settings.autoAnalyse = autoInput.checked;
+      saveSettings(settings);
+    });
+  }
+  const saveThumbnailsInput = $<HTMLInputElement>("setting-save-thumbnails");
+  if (saveThumbnailsInput) {
+    saveThumbnailsInput.checked = settings.saveThumbnails;
+    saveThumbnailsInput.addEventListener("change", () => {
+      settings.saveThumbnails = saveThumbnailsInput.checked;
       saveSettings(settings);
     });
   }

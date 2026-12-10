@@ -151,6 +151,13 @@ export interface DetectorSettings {
    * "light", the default.
    */
   chartExportBackground?: "light" | "current" | "transparent";
+  /**
+   * Store the 256px JPEG thumbnail with each saved run (IndexedDB).
+   * Default on; when off, saved items carry thumbnail: null and their
+   * cards render compact with no reserved image area. The current
+   * session's cards may still show the in-memory thumbnail.
+   */
+  saveThumbnails: boolean;
 }
 
 export const DEFAULT_SETTINGS: DetectorSettings = {
@@ -163,6 +170,7 @@ export const DEFAULT_SETTINGS: DetectorSettings = {
   maxVideoDurationSec: 180,
   maxVideoFrames: 120,
   chartExportBackground: "light",
+  saveThumbnails: true,
 };
 
 /** Healthy-keyword rule for the decision tag (see detector/decision.ts). */

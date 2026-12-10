@@ -45,7 +45,7 @@ export const en = {
     earlyReleaseNote:
       "Early release: some sections are still being completed. Awards and field-work claims on this site are statements by the project team, not verified facts.",
     disclaimer:
-      "Confirm with a qualified apiary inspector or lab. Some bee diseases must be reported to authorities.",
+      "ApisSight gives model predictions to support expert inspection, not replace it. Some bee diseases must be reported to authorities.",
     exploreHeading: "Explore",
     projectHeading: "Project",
     storyHeading: "Story",
@@ -117,7 +117,7 @@ export const en = {
     label: "Important notice",
     decision: "Decision support only.",
     confirm:
-      "Confirm with a qualified apiary inspector or lab. Some bee diseases must be reported to authorities.",
+      "ApisSight gives model predictions to support expert inspection, not replace it. Some bee diseases must be reported to authorities.",
     support:
       "This tool supports, but does not replace, inspection by a qualified apiary expert.",
   },

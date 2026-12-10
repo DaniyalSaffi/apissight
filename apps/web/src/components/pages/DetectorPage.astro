@@ -31,6 +31,8 @@ const icons = {
   save: icon('<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/>'),
   lock: icon('<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'),
   upload: icon('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>'),
+  viewCards: icon('<rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/>'),
+  viewCompact: icon('<path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/>'),
 };
 ---
   <PageHeader title={s.title} intro={s.intro} />
@@ -231,33 +233,35 @@ const icons = {
             <button type="button" role="menuitem" id="btn-export-pdf" disabled>PDF</button>
           </Dropdown>
         </div>
-        <p class="threshold-control">
-          <label for="threshold-select">{s.thresholdLabel}</label>
-          <select id="threshold-select" dir="ltr">
-            {THRESHOLD_OPTIONS.map((option) => (
-              <option value={String(option)} selected={option === 0.2}>{Math.round(option * 100)}%</option>
-            ))}
-          </select>
-        </p>
         <div id="results-summary" class="results-summary" aria-live="polite"></div>
         <div class="results-toolbar">
-          <div class="filter-bar" id="decision-filters" role="group" aria-label={s.decisionFilterLabel}></div>
-          <label class="results-sort">{s.sortLabel}
-            <select id="results-sort">
-              <option value="newest">{s.sortNewest}</option>
-              <option value="highest">{s.sortHighest}</option>
-              <option value="class">{s.sortClass}</option>
-            </select>
-          </label>
-          <div class="filter-bar results-view-toggle" role="group" aria-label={s.viewToggleLabel}>
-            <button type="button" class="filter-chip" data-results-view="cards" aria-pressed="true">{s.viewCards}</button>
-            <button type="button" class="filter-chip" data-results-view="compact" aria-pressed="false">{s.viewCompact}</button>
+          <div class="filter-bar results-toolbar-filters" id="decision-filters" role="group" aria-label={s.decisionFilterLabel}></div>
+          <div class="results-toolbar-right">
+            <label class="results-sort">{s.sortLabel}
+              <select id="results-sort">
+                <option value="newest">{s.sortNewest}</option>
+                <option value="highest">{s.sortHighest}</option>
+                <option value="class">{s.sortClass}</option>
+              </select>
+            </label>
+            <div class="results-view-toggle" role="group" aria-label={s.viewToggleLabel}>
+              <button type="button" class="view-toggle-btn" data-results-view="cards" aria-pressed="true" aria-label={s.viewCards} title={s.viewCards}><Fragment set:html={icons.viewCards} /></button>
+              <button type="button" class="view-toggle-btn" data-results-view="compact" aria-pressed="false" aria-label={s.viewCompact} title={s.viewCompact}><Fragment set:html={icons.viewCompact} /></button>
+            </div>
+            <p class="threshold-control">
+              <label for="threshold-select">{s.thresholdLabel}</label>
+              <select id="threshold-select" dir="ltr">
+                {THRESHOLD_OPTIONS.map((option) => (
+                  <option value={String(option)} selected={option === 0.2}>{Math.round(option * 100)}%</option>
+                ))}
+              </select>
+            </p>
           </div>
         </div>
-        <p class="small muted">{s.exportNote}</p>
-        {s.pdfEnglishNote && <p class="small muted">{s.pdfEnglishNote}</p>}
-        <p id="results-note" class="notice" hidden></p>
-        <p id="btn-back-results-wrap" hidden><button type="button" id="btn-back-results" class="btn" hidden>{s.backToResults}</button></p>
+        <p id="results-note" class="saved-run-line" hidden>
+          <span id="results-note-text"></span>
+          <button type="button" id="btn-back-results" class="btn-small" hidden>{s.backToResults}</button>
+        </p>
         <p id="results-empty" class="muted">{s.resultsEmpty}</p>
         <div id="video-summaries"></div>
         <div id="results-grid" class="results-grid"></div>
@@ -349,6 +353,13 @@ const icons = {
           <label class="checkbox-label">
             <input id="setting-auto" type="checkbox" />
             {s.autoAnalyseLabel}
+          </label>
+          <label class="checkbox-label checkbox-label-help">
+            <input id="setting-save-thumbnails" type="checkbox" checked />
+            <span>
+              {s.saveThumbnailsLabel}
+              <span class="small muted checkbox-help">{s.saveThumbnailsHelp}</span>
+            </span>
           </label>
         </div>
       </section>
