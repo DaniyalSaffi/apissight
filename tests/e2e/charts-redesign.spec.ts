@@ -372,3 +372,80 @@ test("Urdu chart export: RTL SVG, PDF falls back to English", async ({ page }) =
   // English fallback text, like the results PDF.
   expect(pdfBytes.toString("latin1")).toContain("Results by top prediction");
 });
+
+test("chart axis + footer row at 360/390/768/1280: sparse ticks, no overlap, buttons visible", async ({ page }) => {
+  test.setTimeout(180_000);
+  await page.setViewportSize({ width: 1280, height: 1000 });
+  await seedRun(page, "/detector/");
+  for (const width of WIDTHS) {
+    await page.setViewportSize({ width, height: 1000 });
+    await page.waitForTimeout(250);
+    const problems = await page.evaluate((width) => {
+      const out: string[] = [];
+      const overlaps = (a: DOMRect, b: DOMRect) =>
+        a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+      // Average model score: axis labels 0/50/100 only, none overlapping.
+      const avg = document.querySelector("#chart-confidence")!;
+      const ticks = [...avg.querySelectorAll<HTMLElement>(".chart-bar-tick")];
+      const tickTexts = ticks.map((t) => t.textContent);
+      if (JSON.stringify(tickTexts) !== JSON.stringify(["0%", "50%", "100%"])) {
+        out.push(`average ticks ${tickTexts.join(",")}`);
+      }
+      for (let i = 0; i < ticks.length; i++) {
+        for (let j = i + 1; j < ticks.length; j++) {
+          if (overlaps(ticks[i].getBoundingClientRect(), ticks[j].getBoundingClientRect())) {
+            out.push(`average tick overlap ${tickTexts[i]}/${tickTexts[j]}`);
+          }
+        }
+      }
+      // Histogram canvas actually drew bars on the linear 0-100 axis.
+      const hist = document.querySelector<HTMLCanvasElement>("#chart-histogram");
+      if (!hist) out.push("histogram canvas missing");
+      else {
+        const ctx = hist.getContext("2d")!;
+        const px = ctx.getImageData(0, 0, hist.width, hist.height).data;
+        let painted = 0;
+        for (let i = 3; i < px.length; i += 4) if (px[i] > 0) painted++;
+        if (painted < 500) out.push(`histogram canvas near-blank (${painted}px)`);
+      }
+      // No axis titles anywhere in the cards.
+      if (document.querySelector(".charts-grid .chart-axis-title")) {
+        out.push("axis title present");
+      }
+      // Header = subtitle only; footer row carries both buttons, visible
+      // and inside the card (zero hidden/clipped footer buttons).
+      for (const card of document.querySelectorAll<HTMLElement>(".charts-grid .chart-card")) {
+        const name = card.dataset.chartName ?? "?";
+        const head = card.querySelector(".chart-card-head");
+        if (head?.querySelector("button")) out.push(`${name}: button in header`);
+        const footer = card.querySelector<HTMLElement>(".chart-card-footer");
+        if (!footer) { out.push(`${name}: no footer`); continue; }
+        const cardRect = card.getBoundingClientRect();
+        for (const btn of footer.querySelectorAll<HTMLElement>("button:not(.chart-export-item)")) {
+          const r = btn.getBoundingClientRect();
+          const style = getComputedStyle(btn);
+          if (style.display === "none" || style.visibility === "hidden" || r.width === 0 || r.height === 0) {
+            out.push(`${name}: hidden footer button "${btn.textContent}"`);
+          }
+          if (r.left < cardRect.left - 1 || r.right > cardRect.right + 1) {
+            out.push(`${name}: footer button outside card "${btn.textContent}"`);
+          }
+        }
+        if (!footer.querySelector(".chart-export-btn")) out.push(`${name}: no export in footer`);
+      }
+      // Equal-height cards in the first row, footers bottom-aligned.
+      const cards = [...document.querySelectorAll<HTMLElement>(".charts-grid .chart-card")];
+      if (cards.length >= 2 && width >= 700) {
+        const firstTop = cards[0].getBoundingClientRect().top;
+        const row = cards.filter((c) => Math.abs(c.getBoundingClientRect().top - firstTop) < 2);
+        const heights = row.map((c) => Math.round(c.getBoundingClientRect().height));
+        if (new Set(heights).size !== 1) out.push(`card heights differ ${heights.join(",")}`);
+        const footerBottoms = row.map((c) =>
+          Math.round(c.querySelector(".chart-card-footer")!.getBoundingClientRect().bottom));
+        if (new Set(footerBottoms).size !== 1) out.push(`footer bottoms differ ${footerBottoms.join(",")}`);
+      }
+      return out;
+    }, width);
+    expect(problems, `@${width}`).toEqual([]);
+  }
+});

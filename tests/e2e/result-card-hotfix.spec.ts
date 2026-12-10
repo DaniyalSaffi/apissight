@@ -74,12 +74,12 @@ test("DOM: top class once outside Details, other excludes top, raw prefix only i
   for (const text of outside) {
     expect(text.split("Healthy Honey Bee or Healthy Beehive").length - 1).toBe(0);
   }
-  await expect(healthy.locator(".result-title")).toHaveText("Healthy");
+  await expect(healthy.locator(".decision-tag")).toHaveText("Healthy");
   await expect(healthy.locator(".decision-tag").first()).toContainText("Healthy");
   await expect(healthy.locator(".result-verdict")).toHaveText(
     "The model found no sign of the three diseases in this photo.",
   );
-  await expect(varroa.locator(".result-title")).toHaveText("Possible disease");
+  await expect(varroa.locator(".decision-tag")).toHaveText("Possible disease");
   await expect(varroa.locator(".result-verdict")).toHaveText(
     "Possible sign of Varroa Mite Infestation.",
   );

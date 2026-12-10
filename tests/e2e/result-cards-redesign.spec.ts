@@ -84,21 +84,21 @@ test("decision tags, verdicts, ring, summary, filters, sort, toggle", async ({ p
 
   const cards = page.locator(".result-card");
   const byFile = (name: string) => cards.filter({ hasText: name }).first();
-  await expect(byFile("healthy-strong.jpg").locator(".result-title")).toHaveText("Healthy");
+  await expect(byFile("healthy-strong.jpg").locator(".decision-tag")).toHaveText("Healthy");
   await expect(byFile("healthy-strong.jpg").locator(".result-verdict"))
     .toHaveText("The model found no sign of the three diseases in this photo.");
-  await expect(byFile("healthy-possible.jpg").locator(".result-title")).toHaveText("Possibly healthy");
-  await expect(byFile("varroa-strong.jpg").locator(".result-title"))
+  await expect(byFile("healthy-possible.jpg").locator(".decision-tag")).toHaveText("Possibly healthy");
+  await expect(byFile("varroa-strong.jpg").locator(".decision-tag"))
     .toHaveText("Signs of Varroa Mite Infestation");
   await expect(byFile("varroa-strong.jpg").locator(".result-verdict"))
     .toHaveText("Strong signal for Varroa Mite Infestation.");
-  await expect(byFile("dwv-possible.jpg").locator(".result-title")).toHaveText("Possible disease");
+  await expect(byFile("dwv-possible.jpg").locator(".decision-tag")).toHaveText("Possible disease");
   await expect(byFile("dwv-possible.jpg").locator(".result-verdict"))
     .toHaveText("Possible sign of Deformed Wing Virus (DWV).");
-  await expect(byFile("varroa-uncertain.jpg").locator(".result-title")).toHaveText("Uncertain");
+  await expect(byFile("varroa-uncertain.jpg").locator(".decision-tag")).toHaveText("Uncertain");
   await expect(byFile("varroa-uncertain.jpg").locator(".result-verdict"))
     .toHaveText("The model is not sure. Closest: Varroa Mite Infestation (41.0%).");
-  await expect(byFile("flower.jpg").locator(".result-title")).toHaveText("Not a honeybee");
+  await expect(byFile("flower.jpg").locator(".decision-tag")).toHaveText("Not a honeybee");
   await expect(byFile("flower.jpg").locator(".result-verdict"))
     .toHaveText("Stage 1 did not recognise a honeybee or beehive, so Stage 2 was skipped.");
   await expect(byFile("flower.jpg").locator(".flow-skipped")).toBeVisible();
@@ -116,7 +116,7 @@ test("decision tags, verdicts, ring, summary, filters, sort, toggle", async ({ p
 
   // Summary strip + plural counts.
   await expect(page.locator('[data-summary-bucket="analysed"]')).toContainText("8");
-  await expect(page.locator('[data-summary-bucket="analysed"]')).toContainText("8 images");
+  await expect(page.locator('[data-summary-bucket="analysed"]')).not.toContainText("images");
   await expect(page.locator('[data-summary-bucket="healthy"]')).toContainText("3");
   await expect(page.locator('[data-summary-bucket="possible-disease"]')).toContainText("3");
   await expect(page.locator('[data-summary-bucket="uncertain"]')).toContainText("1");
@@ -141,7 +141,7 @@ test("decision tags, verdicts, ring, summary, filters, sort, toggle", async ({ p
   await page.locator("#results-sort").selectOption("highest");
   await expect(cards.first()).toContainText("healthy-strong.jpg");
   await page.locator("#results-sort").selectOption("class");
-  await expect(cards.first().locator(".result-title")).toHaveText(/Healthy|Possibly healthy/);
+  await expect(cards.first().locator(".decision-tag")).toContainText(/Healthy|Possibly healthy/);
   await page.locator("#results-sort").selectOption("newest");
 
   // Compact toggle persists across reload.
@@ -232,15 +232,15 @@ test("Details under 600px: model label column dropped, inline second line", asyn
 test("DE and UR decision wording", async ({ page }) => {
   await seed(page, "/de/detector/");
   await viewRun(page);
-  await expect(page.locator(".result-title", { hasText: "Gesund" }).first()).toBeVisible();
-  await expect(page.locator(".result-title", { hasText: "Anzeichen von" }).first()).toBeVisible();
-  await expect(page.locator(".result-title", { hasText: "Unsicher" }).first()).toBeVisible();
+  await expect(page.locator(".decision-tag", { hasText: "Gesund" }).first()).toBeVisible();
+  await expect(page.locator(".decision-tag", { hasText: "Anzeichen von" }).first()).toBeVisible();
+  await expect(page.locator(".decision-tag", { hasText: "Unsicher" }).first()).toBeVisible();
   await expect(page.locator(".chip-privacy")).toHaveCount(1);
   await page.goto("/ur/detector/");
   await viewRun(page);
-  await expect(page.locator(".result-title", { hasText: "صحت مند" }).first()).toBeVisible();
-  await expect(page.locator(".result-title", { hasText: "ممکنہ بیماری" }).first()).toBeVisible();
-  await expect(page.locator(".result-title", { hasText: "غیر یقینی" }).first()).toBeVisible();
+  await expect(page.locator(".decision-tag", { hasText: "صحت مند" }).first()).toBeVisible();
+  await expect(page.locator(".decision-tag", { hasText: "ممکنہ بیماری" }).first()).toBeVisible();
+  await expect(page.locator(".decision-tag", { hasText: "غیر یقینی" }).first()).toBeVisible();
   await expect(page.locator(".chip-privacy")).toHaveCount(1);
 });
 
@@ -255,5 +255,6 @@ test("new queue item shows a state card in Results", async ({ page }) => {
   await page.locator("#detector-tabs-tab-results").click();
   const state = page.locator(".result-state-card").first();
   await expect(state).toBeVisible();
-  await expect(state.locator(".card-media-tag")).toContainText(/New|Ready/);
+  await expect(state.locator(".card-media-tag, .card-tag-first").first()).toContainText(/New|Ready/);
+  await expect(state.locator(".result-title")).toHaveCount(0);
 });
