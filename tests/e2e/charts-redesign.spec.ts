@@ -168,14 +168,26 @@ for (const lang of LANGS) {
     await expect(outcomes.locator(".chart-table")).toContainText(
       lang.route === "/en" ? "Healthy Honey Bee" : /Healthy|Gesund|صحت مند/,
     );
-    // Hover emphasis dims the other rows.
+    // Hover emphasis dims the other rows, and leaving restores them.
+    // Opacity transitions over --d-fast, so poll for the settled value
+    // instead of sampling one frame (headless CI may not have painted
+    // the transition yet when hover() resolves).
     await page.setViewportSize({ width: 1280, height: 1000 });
+    await firstRow.scrollIntoViewIfNeeded();
     await firstRow.hover();
-    const dimmed = await outcomes.evaluate((root) => {
-      const rows = [...root.querySelectorAll<HTMLElement>(".chart-bar-row")];
-      return rows.slice(1).map((row) => getComputedStyle(row).opacity);
-    });
-    expect(dimmed.every((opacity) => Number(opacity) < 0.6)).toBe(true);
+    const otherOpacities = () =>
+      outcomes.evaluate((root) =>
+        [...root.querySelectorAll<HTMLElement>(".chart-bar-row")]
+          .slice(1)
+          .map((row) => Number(getComputedStyle(row).opacity)),
+      );
+    await expect
+      .poll(async () => (await otherOpacities()).every((o) => o < 0.6), { timeout: 10_000 })
+      .toBe(true);
+    await page.mouse.move(0, 0);
+    await expect
+      .poll(async () => (await otherOpacities()).every((o) => o === 1), { timeout: 10_000 })
+      .toBe(true);
   });
 }
 
