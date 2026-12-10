@@ -47,7 +47,7 @@ export const de: Dictionary = {
     earlyReleaseNote:
       "Frühe Version: Einige Abschnitte werden noch fertiggestellt. Auszeichnungen und Feldarbeitsangaben auf dieser Website sind Aussagen des Projektteams, keine geprüften Fakten.",
     disclaimer:
-      "Lassen Sie das Ergebnis von einer qualifizierten Imkerei-Inspektorin, einem Inspektor oder einem Labor bestätigen. Einige Bienenkrankheiten sind meldepflichtig.",
+      "ApisSight gibt Modellvorhersagen, um die fachliche Inspektion zu unterstützen, nicht um sie zu ersetzen. Einige Bienenkrankheiten müssen den Behörden gemeldet werden.",
     exploreHeading: "Entdecken",
     projectHeading: "Projekt",
     storyHeading: "Geschichte",
@@ -120,7 +120,7 @@ export const de: Dictionary = {
     label: "Wichtiger Hinweis",
     decision: "Nur Entscheidungshilfe.",
     confirm:
-      "Lassen Sie das Ergebnis von einer qualifizierten Imkerei-Inspektorin, einem Inspektor oder einem Labor bestätigen. Einige Bienenkrankheiten sind meldepflichtig.",
+      "ApisSight gibt Modellvorhersagen, um die fachliche Inspektion zu unterstützen, nicht um sie zu ersetzen. Einige Bienenkrankheiten müssen den Behörden gemeldet werden.",
     support:
       "Dieses Werkzeug unterstützt die Inspektion durch eine qualifizierte Imkerei-Fachperson, ersetzt sie aber nicht.",
   },
