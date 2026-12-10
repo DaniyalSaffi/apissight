@@ -410,6 +410,7 @@ const languages: Array<{ code: LangCode; label: string; short: string }> = [
     <div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
 
     <script>
+      import { cancelExit, holdOpenExit } from "../lib/motion.ts";
       // ---- Theme: system -> light -> dark, persisted, no flash (head script) ----
       const rootEl = document.documentElement;
       const media = window.matchMedia("(prefers-color-scheme: dark)");
@@ -462,7 +463,9 @@ const languages: Array<{ code: LangCode; label: string; short: string }> = [
         const btn = dd.querySelector("button[aria-expanded]");
         const menu = dd.querySelector('[role="menu"]');
         if (btn) btn.setAttribute("aria-expanded", "false");
-        if (menu) menu.hidden = true;
+        if (menu && !menu.hidden) {
+          holdOpenExit(menu, "menu").then((done) => { if (done) menu.hidden = true; });
+        }
         if (focusBtn && btn) btn.focus();
       }
       function openDropdown(dd) {
@@ -471,6 +474,7 @@ const languages: Array<{ code: LangCode; label: string; short: string }> = [
         const menu = dd.querySelector('[role="menu"]');
         if (btn) btn.setAttribute("aria-expanded", "true");
         if (menu) {
+          cancelExit(menu);
           menu.hidden = false;
           // Keep the menu inside the viewport.
           const rect = menu.getBoundingClientRect();
@@ -518,18 +522,22 @@ const languages: Array<{ code: LangCode; label: string; short: string }> = [
       const drawerOpenBtn = document.getElementById("drawer-open");
       function setDrawer(open) {
         if (!drawer || !overlay || !drawerOpenBtn) return;
-        drawer.hidden = !open;
-        overlay.hidden = !open;
         drawerOpenBtn.setAttribute("aria-expanded", open ? "true" : "false");
         document.body.classList.toggle("drawer-open", open);
         if (open) {
+          cancelExit(drawer);
+          cancelExit(overlay);
+          drawer.hidden = false;
+          overlay.hidden = false;
           const first = drawer.querySelector("input, a, button");
           if (first) first.focus();
         } else {
+          holdOpenExit(drawer, "drawer").then((done) => { if (done) drawer.hidden = true; });
+          holdOpenExit(overlay, "menu").then((done) => { if (done) overlay.hidden = true; });
           drawerOpenBtn.focus();
         }
       }
-      if (drawerOpenBtn) drawerOpenBtn.addEventListener("click", () => setDrawer(drawer.hidden));
+      if (drawerOpenBtn) drawerOpenBtn.addEventListener("click", () => setDrawer(drawerOpenBtn.getAttribute("aria-expanded") !== "true"));
       if (overlay) overlay.addEventListener("click", () => setDrawer(false));
       document.addEventListener("keydown", (event) => {
         if (event.key === "Escape" && drawer && !drawer.hidden) setDrawer(false);
@@ -627,7 +635,9 @@ const languages: Array<{ code: LangCode; label: string; short: string }> = [
         toast.className = "toast";
         toast.textContent = message;
         region.appendChild(toast);
-        setTimeout(() => toast.remove(), 5000);
+        setTimeout(() => {
+          holdOpenExit(toast, "toast").then((done) => { if (done) toast.remove(); });
+        }, 5000);
       };
 
       // ---- Gentle reveal on scroll (transform only; content never hidden) ----
