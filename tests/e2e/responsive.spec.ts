@@ -36,6 +36,14 @@ test("touch targets for controls are at least 44px tall at 360px", async ({ page
   await page.setViewportSize({ width: 360, height: 800 });
   for (const route of ["/", "/detector/", "/contact/", "/ur/", "/de/project/"]) {
     await page.goto(route);
+    // Measure settled geometry: entrance animations scale from 0.98, which
+    // would report a 44px target as ~43px mid-animation under load.
+    await page.evaluate(async () => {
+      const finite = document.getAnimations().filter(
+        (a) => a.effect?.getTiming().iterations !== Infinity,
+      );
+      await Promise.all(finite.map((a) => a.finished.catch(() => {})));
+    });
     const small = await page.evaluate(() => {
       const els = [...document.querySelectorAll<HTMLElement>(
         "button, summary, .btn, .nav-link, .drawer-direct, input:not([type='checkbox']):not([type='hidden']), select, textarea",

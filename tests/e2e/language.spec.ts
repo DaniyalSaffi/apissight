@@ -48,7 +48,7 @@ for (const [lang, dir] of [["de", "ltr"], ["ur", "rtl"]] as const) {
     await page.locator("[data-sample-url]").first().click();
     const card = page.locator(".result-card").first();
     await expect(card).toBeVisible({ timeout: 120_000 });
-    await expect(card.locator(".chip-status")).toBeVisible();
+    await expect(card.locator(".decision-tag")).toBeVisible();
     // Raw model label preserved in small print under the localised name.
     await card.locator("details.result-details > summary").click();
     await expect(card).toContainText("Honey Bee or Beehive");
