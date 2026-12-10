@@ -106,7 +106,7 @@ export const SITE = {
     boehmlerTitle: "CEO and Managing Director",
   },
   disclaimer:
-    "Confirm with a qualified apiary inspector or lab. Some bee diseases must be reported to authorities.",
+    "ApisSight gives model predictions to support expert inspection, not replace it. Some bee diseases must be reported to authorities.",
   privacyNote:
     "Your images are analysed on your device and are not uploaded.",
 } as const;
