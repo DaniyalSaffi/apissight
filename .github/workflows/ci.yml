@@ -19,6 +19,7 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm run check:links
+      - run: npm run check:spelling
       - run: npm run gate
         # Report mode: lists launch blockers without failing the build.
 
