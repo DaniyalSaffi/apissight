@@ -9,15 +9,16 @@
   "scripts": {
     "build": "npm run build --workspace=apps/web",
     "check:contrast": "node scripts/check-contrast.mjs",
+    "check:i18n": "node --experimental-strip-types scripts/check-i18n.mjs",
     "check:links": "node scripts/check-links.mjs",
+    "check:spelling": "node --experimental-strip-types scripts/check-spelling.mjs",
     "dev": "npm run dev --workspace=apps/web",
     "gate": "node scripts/check-launch-gate.mjs",
     "gate:strict": "node scripts/check-launch-gate.mjs --strict",
     "pretest:e2e": "node tests/fixtures/generate-stub-models.mjs",
     "preview": "npm run preview --workspace=apps/web",
     "test": "node --experimental-strip-types --test tests/unit/*.test.mjs",
-    "test:e2e": "playwright test",
-    "check:i18n": "node --experimental-strip-types scripts/check-i18n.mjs"
+    "test:e2e": "playwright test"
   },
   "version": "0.1.0",
   "workspaces": [

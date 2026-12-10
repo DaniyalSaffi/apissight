@@ -58,6 +58,7 @@ Checks:
 
 ```bash
 npm run check:links   # internal-link check over the built site (needs build first)
+npm run check:spelling # EN/DE/UR visible-text spelling vs reviewed wordlists (needs build first)
 npm run gate          # launch-gate report (lists blockers, exits 0)
 npm run gate:strict   # launch-gate strict (exits 1 while any blocker remains)
 npm test              # stub-model unit tests (tests/ only, never bundled)
