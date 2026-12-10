@@ -932,7 +932,7 @@ export function initDetector(urls: DetectorUrls): void {
         document.body.appendChild(anchor);
         anchor.click();
         anchor.remove();
-        URL.revokeObjectURL(url);
+        window.setTimeout(() => URL.revokeObjectURL(url), 4000);
       });
     });
     resultsGrid.querySelectorAll<HTMLButtonElement>("[data-reanalyse-result]").forEach((button) => {
@@ -968,7 +968,7 @@ export function initDetector(urls: DetectorUrls): void {
       if (!menu) return;
       const menuItems = () => [...menu.querySelectorAll<HTMLElement>("[role='menuitem']")];
       btn.addEventListener("click", () => {
-        const opening = menu.hidden;
+        const opening = btn.getAttribute("aria-expanded") !== "true";
         resultsGrid.querySelectorAll<HTMLElement>("[data-result-menu]").forEach((other) => {
           if (other !== menu && !other.hidden) {
             const otherBtn = other.parentElement?.querySelector<HTMLButtonElement>("[data-result-menu-btn]");
@@ -1920,7 +1920,7 @@ export function initDetector(urls: DetectorUrls): void {
   };
   analyseMenuBtn?.addEventListener("click", () => {
     if (!analyseMenu) return;
-    const opening = analyseMenu.hidden;
+    const opening = analyseMenuBtn.getAttribute("aria-expanded") !== "true";
     if (opening) {
       cancelExit(analyseMenu);
       analyseMenu.hidden = false;

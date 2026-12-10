@@ -920,7 +920,7 @@ function exportDropdown(spec: ChartSpec, labels: ChartLabels): HTMLElement {
     }
   };
   button.addEventListener("click", () => {
-    const open = menu.hidden;
+    const open = button.getAttribute("aria-expanded") !== "true";
     document
       .querySelectorAll<HTMLElement>(".chart-export-menu")
       .forEach((other) => { if (other !== menu) other.hidden = true; });
