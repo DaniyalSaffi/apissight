@@ -145,6 +145,12 @@ export interface DetectorSettings {
   maxVideoSizeMb: number;
   maxVideoDurationSec: number;
   maxVideoFrames: number;
+  /**
+   * Background for exported charts (PNG/SVG/ZIP/PDF). Optional so
+   * settings stored before chart exports still load; absent means
+   * "light", the default.
+   */
+  chartExportBackground?: "light" | "current" | "transparent";
 }
 
 export const DEFAULT_SETTINGS: DetectorSettings = {
@@ -156,9 +162,10 @@ export const DEFAULT_SETTINGS: DetectorSettings = {
   maxVideoSizeMb: 300,
   maxVideoDurationSec: 180,
   maxVideoFrames: 120,
+  chartExportBackground: "light",
 };
 
-/** Healthy vs diseased badge rule, from the dashboard reference code. */
+/** Healthy-keyword rule for the decision tag (see detector/decision.ts). */
 export function isHealthyLabel(raw: RawLabel, healthyKeyword: string): boolean {
   return raw.toLowerCase().includes(healthyKeyword.toLowerCase());
 }
