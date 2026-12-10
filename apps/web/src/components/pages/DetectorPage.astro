@@ -68,9 +68,8 @@ const icons = {
         <p class="small muted" set:html={bidiHtml(s.dropzoneHelp, lang)} />
       </div>
       <input id="file-input" type="file" accept="image/*,video/*" multiple hidden />
-    <p class="detector-chips">
+    <p class="detector-chips privacy-banner">
       <span class="chip chip-privacy"><Fragment set:html={icons.lock} /> {s.runsOnDevice}</span>
-      <span class="chip">{s.photosNotUploaded}</span>
     </p>
 
       <section id="video-panel" class="video-panel" hidden aria-label={s.videoPanelTitle}>
@@ -240,6 +239,21 @@ const icons = {
             ))}
           </select>
         </p>
+        <div id="results-summary" class="results-summary" aria-live="polite"></div>
+        <div class="results-toolbar">
+          <div class="filter-bar" id="decision-filters" role="group" aria-label={s.decisionFilterLabel}></div>
+          <label class="results-sort">{s.sortLabel}
+            <select id="results-sort">
+              <option value="newest">{s.sortNewest}</option>
+              <option value="highest">{s.sortHighest}</option>
+              <option value="class">{s.sortClass}</option>
+            </select>
+          </label>
+          <div class="filter-bar results-view-toggle" role="group" aria-label={s.viewToggleLabel}>
+            <button type="button" class="filter-chip" data-results-view="cards" aria-pressed="true">{s.viewCards}</button>
+            <button type="button" class="filter-chip" data-results-view="compact" aria-pressed="false">{s.viewCompact}</button>
+          </div>
+        </div>
         <p class="small muted">{s.exportNote}</p>
         {s.pdfEnglishNote && <p class="small muted">{s.pdfEnglishNote}</p>}
         <p id="results-note" class="notice" hidden></p>
@@ -250,20 +264,26 @@ const icons = {
       </section>
 
       <section data-tab-panel="charts" role="tabpanel" id="detector-tabs-panel-charts" aria-labelledby="detector-tabs-tab-charts" class="tab-panel">
-        <h2>{s.chartsHeading}</h2>
+        <div class="panel-head">
+          <h2>{s.chartsHeading}</h2>
+          <div class="chart-export-all" role="group" aria-label={s.chartExportAll}>
+            <button type="button" id="btn-charts-export-zip" class="btn-small" disabled title={s.chartExportNoData}>{s.chartExportZip}</button>
+            <button type="button" id="btn-charts-export-pdf" class="btn-small" disabled title={s.chartExportNoData}>{s.chartExportPdfReport}</button>
+          </div>
+        </div>
         <p id="charts-empty" class="muted">{s.chartsEmpty}</p>
-        <div class="charts-grid">
-          <figure>
-            <figcaption>{s.chartOutcomesCaption}</figcaption>
-            <canvas id="chart-outcomes" width="300" height="220" aria-label={s.chartOutcomesAria} role="img"></canvas>
+        <div class="charts-grid" id="charts-grid" hidden>
+          <figure class="chart-card" data-chart-name="top-prediction">
+            <figcaption class="chart-card-title">{s.chartOutcomesCaption}</figcaption>
+            <div id="chart-outcomes" class="chart-body" aria-label={s.chartOutcomesAria}></div>
           </figure>
-          <figure>
-            <figcaption>{s.chartDiseaseCaption}</figcaption>
-            <canvas id="chart-disease" width="300" height="220" aria-label={s.chartDiseaseAria} role="img"></canvas>
+          <figure class="chart-card" data-chart-name="above-threshold">
+            <figcaption class="chart-card-title">{s.chartDiseaseCaption}</figcaption>
+            <div id="chart-disease" class="chart-body" aria-label={s.chartDiseaseAria}></div>
           </figure>
-          <figure>
-            <figcaption>{s.chartConfidenceCaption}</figcaption>
-            <canvas id="chart-confidence" width="300" height="220" aria-label={s.chartConfidenceAria} role="img"></canvas>
+          <figure class="chart-card" data-chart-name="average-model-score">
+            <figcaption class="chart-card-title">{s.chartConfidenceCaption}</figcaption>
+            <div id="chart-confidence" class="chart-body" aria-label={s.chartConfidenceAria}></div>
           </figure>
         </div>
       </section>
@@ -275,7 +295,7 @@ const icons = {
           <button type="button" id="btn-save-run" class="btn" disabled><Fragment set:html={icons.save} /> {s.saveRun}</button>
           <button type="button" id="btn-clear-history" class="btn btn-secondary" disabled><Fragment set:html={icons.clear} /> {s.deleteSavedRuns}</button>
         </div>
-        <h3>{s.savedRunsHeading}</h3>
+        <h3>{s.savedRunsHeading} <span class="muted small" id="history-runs-count"></span></h3>
         <p id="history-empty" class="muted">{s.historyEmpty}</p>
         <ul id="history-list" class="history-list"></ul>
       </section>
@@ -316,6 +336,15 @@ const icons = {
             <span set:html={bidiHtml(s.videoSettingsFrames, lang)} />
             <input id="setting-video-frames" type="number" min="1" max="120" step="1" />
             <span class="small muted" set:html={bidiHtml(s.videoSettingsFramesHelp, lang)} />
+          </label>
+          <label>
+            {s.chartExportBackgroundLabel}
+            <select id="setting-chart-export-background">
+              <option value="light" selected>{s.chartExportBackgroundLight}</option>
+              <option value="current">{s.chartExportBackgroundCurrent}</option>
+              <option value="transparent">{s.chartExportBackgroundTransparent}</option>
+            </select>
+            <span class="small muted">{s.chartExportBackgroundHelp}</span>
           </label>
           <label class="checkbox-label">
             <input id="setting-auto" type="checkbox" />
@@ -367,7 +396,6 @@ const icons = {
         </table>
       </div>
       <p class="small muted">{s.beehiveNote}</p>
-      <p>{s.privacyNote}</p>
 
       <h3>{s.parityHeading}</h3>
       <p>{s.parityText}</p>
