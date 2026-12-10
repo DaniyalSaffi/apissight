@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FIXTURE — ApisSight states sheet (test only)</title>
+<!--
+  FIXTURE — test only. Not part of the production build (lives in
+  tests/fixtures/, never copied to dist; verify with
+  `find apps/web/dist -name '*sheet*'`).
+  Serve from the repo root, e.g. `npx serve .` then open
+  /tests/fixtures/states-sheet.html — the stylesheet link below then
+  resolves to the real global.css. The inline vars are a fallback so
+  the sheet still renders if opened without a server; when global.css
+  loads it wins (it comes after the fallback block).
+  Simulated states use .is-hover / .is-active / .is-focus classes so a
+  screenshot shows every state at once; real :hover etc. also work.
+-->
+<style>
+  /* Fallback tokens (spec values) — overridden by global.css if loaded. */
+  :root{--page:#fffdf8;--surface:#fff;--surface-2:#fff6e0;--surface-muted:#fff6e0;--text:#2a1d12;--muted:#6b5a47;--text-muted:#6b5a47;--border:#eadfc8;--strong-border:#8a7a66;--honey:#f5a524;--honey-hover:#ffb63d;--honey-active:#e8960f;--on-honey:#2a1d12;--link:#8a5200;--link-hover:#6b3f00;--focus:#8a5200;--nav-hover-bg:#fdf1dc;--nav-hover-text:#6b3f00;--menu-hover-bg:#fdedd3;--menu-hover-text:#2a1d12;--chip-healthy-bg:#ddf3ea;--chip-healthy-text:#0b5d43;--chip-disease-bg:#fbe3d3;--chip-disease-text:#8a3b00;--chip-info-bg:#dcebf8;--chip-info-text:#0b4f82;--chip-chalkbrood-bg:#f6e0ec;--chip-chalkbrood-text:#7a2e5a;--chip-neutral-bg:#e9ebee;--chip-neutral-text:#3f454d;--chart-healthy:#009e73;--chart-dwv:#d55e00;--chart-varroa:#0072b2;--chart-chalkbrood:#cc79a7;--chart-not-bee:#4a5058;--chart-fill:#b26a00;--chart-track:#efe3cc;--chart-grid:#d9ccb2;--chart-axis:#6b5a47;--radius-sm:12px;--radius-md:14px}
+  [data-theme="dark"]{--page:#14100b;--surface:#1d1710;--surface-2:#2a2015;--surface-muted:#2a2015;--text:#f3e9d7;--muted:#b9a98f;--text-muted:#b9a98f;--border:#3a2e1d;--strong-border:#8a7a66;--honey:#ffb93b;--honey-hover:#ffc95e;--honey-active:#f0a524;--on-honey:#1a1208;--link:#ffc35a;--link-hover:#ffd98f;--focus:#ffc35a;--nav-hover-bg:#413117;--nav-hover-text:#ffd98f;--menu-hover-bg:#463418;--menu-hover-text:#f3e9d7;--chip-healthy-bg:#12392b;--chip-healthy-text:#9cf0cc;--chip-disease-bg:#4a2410;--chip-disease-text:#ffc49a;--chip-info-bg:#13304f;--chip-info-text:#a9d4fa;--chip-chalkbrood-bg:#4a2238;--chip-chalkbrood-text:#f7cfe5;--chip-neutral-bg:#2e3238;--chip-neutral-text:#d0d4da;--chart-healthy:#3ddc97;--chart-dwv:#ff8a3d;--chart-varroa:#4fa3f7;--chart-chalkbrood:#f0b4da;--chart-not-bee:#8a8f98;--chart-fill:#ffb93b;--chart-track:#3a2e1d;--chart-grid:#4a3c28;--chart-axis:#b9a98f}
+</style>
+<link rel="stylesheet" href="../../apps/web/src/styles/global.css">
+<style>
+  body{margin:0;font-family:system-ui,sans-serif;background:#888}
+  .fixture-banner{background:#b3261e;color:#fff;font-weight:700;padding:.6rem 1rem}
+  .sheet{background:var(--page);color:var(--text);padding:1.5rem;margin:0 auto 2rem;max-width:1200px}
+  .sheet h2{border-bottom:3px solid var(--honey);padding-bottom:.3rem}
+  .row{display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-start;margin:.8rem 0 1.4rem}
+  .cell{display:flex;flex-direction:column;gap:.35rem;min-width:9rem}
+  .cell>span{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+  /* Simulated states (screenshot-only mirrors of the spec states). */
+  .is-hover.btn:not(.btn-secondary){background:var(--honey-hover)}
+  .is-active.btn:not(.btn-secondary){background:var(--honey-active);transform:scale(.98)}
+  .is-hover.btn-secondary,.is-hover.btn-small{background:var(--menu-hover-bg);color:var(--menu-hover-text)}
+  .is-active.btn-secondary,.is-active.filter-chip{background:var(--menu-hover-bg);color:var(--menu-hover-text);transform:scale(.98)}
+  .is-hover.nav-link,.is-hover.nav-btn{background:var(--nav-hover-bg);color:var(--nav-hover-text)}
+  .is-active.nav-link,.is-active.nav-btn{background:var(--menu-hover-bg);color:var(--menu-hover-text)}
+  .menu-sample{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:.4rem;min-width:13rem;box-shadow:0 8px 30px rgb(0 0 0/.12)}
+  .menu-sample a{display:flex;padding:.6rem .8rem;border-radius:var(--radius-sm);color:var(--text);text-decoration:none}
+  .menu-sample a.is-hover{background:var(--menu-hover-bg);color:var(--menu-hover-text)}
+  .menu-sample a.is-active{background:color-mix(in srgb,var(--menu-hover-bg) 68%,var(--honey));color:var(--menu-hover-text)}
+  .menu-sample a[aria-current]{background:var(--menu-hover-bg);font-weight:700}
+  .is-focus{outline:2px solid var(--focus)!important;outline-offset:2px;box-shadow:0 0 0 4px var(--surface)}
+  .is-hover.filter-chip{background:var(--menu-hover-bg)}
+  .tab-sample{display:flex;gap:.35rem;border-bottom:1px solid var(--border)}
+  .tab-sample button{background:transparent;border:1px solid transparent;border-bottom:none;color:var(--text);font:inherit;font-weight:600;padding:.65rem 1rem;min-height:44px;cursor:pointer;border-radius:var(--radius-sm) var(--radius-sm) 0 0}
+  .tab-sample button[aria-selected="true"]{background:var(--surface);border-color:var(--border);color:var(--link)}
+  .tab-sample button.is-hover{background:var(--menu-hover-bg)}
+  .tab-sample button.is-active{background:var(--menu-hover-bg);color:var(--menu-hover-text)}
+  .acc-sample{border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface);min-width:16rem}
+  .acc-sample summary{cursor:pointer;font-weight:650;padding:1rem;list-style:none}
+  .acc-sample summary.is-hover,.acc-sample summary.is-active{background:var(--menu-hover-bg);color:var(--menu-hover-text)}
+  .acc-sample .acc-body{padding:0 1rem 1rem;color:var(--muted)}
+  .is-hover input,.is-hover select{border-color:var(--strong-border)}
+  .drop-sample{border:2px dashed var(--strong-border);border-radius:var(--radius-md);background:var(--surface);padding:1.4rem;text-align:center;min-width:14rem}
+  .drop-sample.is-hover{border-color:var(--honey);background:var(--menu-hover-bg)}
+  .drop-sample.drag-over{border-color:var(--honey);background:var(--menu-hover-bg);border-style:solid}
+  .card-sample{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:1.2rem;max-width:17rem;box-shadow:0 8px 30px rgb(60 40 5/.08)}
+  .card-sample.is-hover{border-color:var(--strong-border)}
+  .thumb{width:7rem;height:5rem;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:.8rem}
+  .hexrow{display:flex;gap:.5rem;flex-wrap:wrap}
+  .hexcell{min-width:64px;min-height:44px;border:0;cursor:pointer;font-weight:700;font-size:.75rem;color:#fff;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);padding:0 .6rem}
+  .footer-sample{background:var(--surface);border-top:1px solid var(--border);padding:1rem;display:flex;gap:1.5rem}
+  .footer-sample a{color:var(--muted);text-decoration:none}
+  .footer-sample a.is-hover{color:var(--link-hover);text-decoration:underline}
+  a.is-hover{color:var(--link-hover)}
+  .chiprow{display:flex;gap:.5rem;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<p class="fixture-banner">FIXTURE — test only. ApisSight states sheet. Not shipped, not in dist. Fake labels/data.</p>
+
+<section class="sheet" id="sheet-light">
+  <h2>Light theme</h2>
+  <div id="sheet-body">
+    <h3>Buttons</h3>
+    <div class="row">
+      <div class="cell"><span>primary default</span><a class="btn" href="#">Try the detector</a></div>
+      <div class="cell"><span>primary hover</span><a class="btn is-hover" href="#">Try the detector</a></div>
+      <div class="cell"><span>primary active</span><a class="btn is-active" href="#">Try the detector</a></div>
+      <div class="cell"><span>primary focus</span><a class="btn is-focus" href="#">Try the detector</a></div>
+      <div class="cell"><span>primary disabled</span><button class="btn" disabled>Analyse (0)</button></div>
+      <div class="cell"><span>secondary default</span><a class="btn btn-secondary" href="#">How it works</a></div>
+      <div class="cell"><span>secondary hover</span><a class="btn btn-secondary is-hover" href="#">How it works</a></div>
+      <div class="cell"><span>secondary active</span><a class="btn btn-secondary is-active" href="#">How it works</a></div>
+      <div class="cell"><span>secondary focus</span><a class="btn btn-secondary is-focus" href="#">How it works</a></div>
+      <div class="cell"><span>small default / hover / disabled</span><span><button class="btn-small">Select all</button> <button class="btn-small is-hover">Select none</button> <button class="btn-small" disabled>Invert</button></span></div>
+    </div>
+
+    <h3>Nav + menu</h3>
+    <div class="row">
+      <div class="cell"><span>nav default / hover / active / current</span>
+        <nav><a class="nav-link" href="#">Project</a> <a class="nav-link is-hover" href="#">Research</a> <a class="nav-link is-active" href="#">Learn</a> <a class="nav-link" href="#" aria-current="page">Contact</a></nav></div>
+      <div class="cell"><span>menu default / hover / active / current</span>
+        <div class="menu-sample"><a href="#">Overview</a><a class="is-hover" href="#">Models &amp; data</a><a class="is-active" href="#">Roadmap</a><a href="#" aria-current="page">Team</a></div></div>
+      <div class="cell"><span>inline link default / hover / focus</span>
+        <p>See the <a href="#">project page</a>, <a class="is-hover" href="#">research</a>, <a class="is-focus" href="#">models</a>.</p></div>
+    </div>
+
+    <h3>Tabs + accordion</h3>
+    <div class="row">
+      <div class="cell"><span>tab selected / default / hover / active</span>
+        <div class="tab-sample" role="tablist"><button role="tab" aria-selected="true">Results</button><button role="tab" aria-selected="false">Charts</button><button role="tab" aria-selected="false" class="is-hover">History</button><button role="tab" aria-selected="false" class="is-active">Settings</button></div></div>
+      <div class="cell"><span>accordion closed / hover / open</span>
+        <details class="acc-sample"><summary>Try a sample image</summary><div class="acc-body">Sample body.</div></details>
+        <details class="acc-sample"><summary class="is-hover">Threshold help</summary><div class="acc-body">Hover state.</div></details>
+        <details class="acc-sample" open><summary>Open accordion</summary><div class="acc-body">Visible body text in muted colour.</div></details></div>
+    </div>
+
+    <h3>Chips (5 tones) + filter chips</h3>
+    <div class="row">
+      <div class="cell"><span>status chips</span>
+        <div class="chiprow">
+          <span class="chip chip-healthy">Healthy</span>
+          <span class="chip chip-diseased">Diseased</span>
+          <span class="chip chip-processing">Processing</span>
+          <span class="chip" style="background:var(--chip-chalkbrood-bg);color:var(--chip-chalkbrood-text)">Chalkbrood</span>
+          <span class="chip chip-invalid">Invalid</span>
+        </div></div>
+      <div class="cell"><span>filter default / hover / active / selected / focus</span>
+        <div class="chiprow">
+          <button class="filter-chip" aria-pressed="false">New</button>
+          <button class="filter-chip is-hover" aria-pressed="false">Pending</button>
+          <button class="filter-chip is-active" aria-pressed="false">Processing</button>
+          <button class="filter-chip" aria-pressed="true">All</button>
+          <button class="filter-chip is-focus" aria-pressed="false">Failed</button>
+        </div></div>
+    </div>
+
+    <h3>Inputs + dropzone</h3>
+    <div class="row">
+      <div class="cell"><span>text default / hover / focus / disabled</span>
+        <input type="text" value="Healthy" aria-label="Healthy keyword">
+        <span class="is-hover"><input type="text" value="hover border" aria-label="Hover sample"></span>
+        <input class="is-focus" type="text" value="focus ring" aria-label="Focus sample">
+        <input type="text" value="disabled" disabled aria-label="Disabled sample"></div>
+      <div class="cell"><span>select + checkbox</span>
+        <select aria-label="Threshold"><option>20%</option><option>30%</option></select>
+        <label><input type="checkbox" checked style="width:auto;min-height:0"> Queue select</label></div>
+      <div class="cell"><span>dropzone default / hover / drag-over / focus</span>
+        <div class="drop-sample">Drop images or video</div>
+        <div class="drop-sample is-hover">Drop images or video</div>
+        <div class="drop-sample drag-over">Release to add</div>
+        <div class="drop-sample is-focus" tabindex="0">Drop images or video</div></div>
+    </div>
+
+    <h3>Cards + thumbs + class hex cells</h3>
+    <div class="row">
+      <div class="cell"><span>card default</span>
+        <article class="card-sample"><h4>Value card</h4><p>Body text with a <a href="#">card link</a>.</p></article></div>
+      <div class="cell"><span>card hover</span>
+        <article class="card-sample is-hover"><h4>Value card</h4><p>Body text with a <a class="is-hover" href="#">card link</a>.</p></article></div>
+      <div class="cell"><span>thumbs (class colours)</span>
+        <div class="row" style="margin:0">
+          <div class="thumb" style="background:var(--chart-healthy)">healthy</div>
+          <div class="thumb" style="background:var(--chart-dwv)">DWV</div>
+          <div class="thumb" style="background:var(--chart-varroa)">varroa</div>
+          <div class="thumb" style="background:var(--chart-chalkbrood)">chalkbrood</div>
+          <div class="thumb" style="background:var(--chart-not-bee)">not bee</div>
+        </div></div>
+      <div class="cell"><span>video hex cells</span>
+        <div class="hexrow">
+          <button class="hexcell" style="background:var(--chart-healthy)">0:00</button>
+          <button class="hexcell" style="background:var(--chart-dwv)">0:02</button>
+          <button class="hexcell" style="background:var(--chart-varroa)">0:04</button>
+          <button class="hexcell" style="background:var(--chart-chalkbrood)">0:06</button>
+          <button class="hexcell" style="background:var(--chart-not-bee)">0:08</button>
+        </div></div>
+    </div>
+
+    <h3>Footer links</h3>
+    <div class="footer-sample">
+      <a href="#">Project</a><a class="is-hover" href="#">Research</a><a class="is-focus" href="#">Contact</a><a href="#">Accessibility</a>
+    </div>
+  </div>
+</section>
+
+<section class="sheet" id="sheet-dark" data-theme="dark">
+  <h2>Dark theme</h2>
+  <div id="sheet-body-dark"></div>
+</section>
+
+<script>
+  // Clone the light sheet into the dark section so both themes show
+  // identical markup; [data-theme="dark"] vars do the rest.
+  document.getElementById("sheet-body-dark").innerHTML =
+    document.getElementById("sheet-body").innerHTML;
+</script>
+</body>
+</html>
