@@ -52,12 +52,12 @@ async function seedAndView(page: Page, path: string) {
 test("DOM: top class once outside Details, other excludes top, raw prefix only in Details", async ({ page }) => {
   await seedAndView(page, "/detector/");
   const cards = page.locator(".result-card");
-  const healthy = cards.nth(0);
+  const healthy = cards.filter({ hasText: "a-very-long-file-name" }).first();
   await expect(healthy.locator(".other-possibilities")).toHaveCount(0);
   await expect(healthy).toContainText("No other class above 20%.");
   await expect(healthy).toContainText("99.4%");
   await expect(healthy).toContainText("Strong signal");
-  const varroa = cards.nth(1);
+  const varroa = cards.filter({ hasText: "varroa-example.jpg" }).first();
   await expect(varroa.locator(".other-possibilities li")).toHaveCount(1);
   await expect(varroa.locator(".other-possibilities")).toContainText("Deformed Wing Virus (DWV)");
   await expect(varroa.locator(".other-possibilities")).toContainText("36.0%");
@@ -69,7 +69,20 @@ test("DOM: top class once outside Details, other excludes top, raw prefix only i
       return clone.textContent ?? "";
     }),
   );
-  expect(outside[0].split("Healthy Honey Bee or Healthy Beehive").length - 1).toBe(1);
+  // Decision title/tag/flow use the short label; the long model label
+  // appears only inside Details.
+  for (const text of outside) {
+    expect(text.split("Healthy Honey Bee or Healthy Beehive").length - 1).toBe(0);
+  }
+  await expect(healthy.locator(".result-title")).toHaveText("Healthy");
+  await expect(healthy.locator(".decision-tag").first()).toContainText("Healthy");
+  await expect(healthy.locator(".result-verdict")).toHaveText(
+    "The model found no sign of the three diseases in this photo.",
+  );
+  await expect(varroa.locator(".result-title")).toHaveText("Possible disease");
+  await expect(varroa.locator(".result-verdict")).toHaveText(
+    "Possible sign of Varroa Mite Infestation.",
+  );
   for (const text of outside) {
     expect(text).not.toMatch(/\b[0-3] (Healthy|Deformed|Varroa|Chalkbrood|Honey Bee|Not Honey)/);
   }

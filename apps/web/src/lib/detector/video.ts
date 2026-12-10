@@ -336,9 +336,10 @@ export interface VideoFrameOutcome {
   /** Stage 2 top label (display), or null when invalid/not analysed. */
   stage2Label?: string | null;
   stage2?: string | null;
+  stage2Confidence?: number | null;
   result?: {
     valid: boolean;
-    stage2: { label: string } | null;
+    stage2: { label: string; confidence?: number } | null;
   } | null;
   id?: string;
   queueId?: string;
@@ -360,10 +361,12 @@ export interface VideoSummary {
   /** Alias of analysed, matching the partial attempt's field name. */
   framesAnalysed: number;
   notHoneybee: number;
-  /** Valid frames whose top Stage 2 label contains the healthy keyword. */
+  /** Decision bucket: healthy top at 50% or above. */
   healthy: number;
-  /** Valid frames whose top Stage 2 label is any other class. */
-  diseased: number;
+  /** Decision bucket: disease top at 50% or above ("Possible disease"). */
+  possibleDisease: number;
+  /** Decision bucket: top score under 50%. */
+  uncertain: number;
   /** Count per Stage 2 top label, in chronological first-seen order. */
   topClassCounts: Array<{ label: string; count: number }>;
   /** One cell per analysed frame, chronological, for the summary strip. */
@@ -390,7 +393,8 @@ export function summariseVideo(
   const cells: VideoSummaryCell[] = [];
   let notHoneybee = 0;
   let healthy = 0;
-  let diseased = 0;
+  let possibleDisease = 0;
+  let uncertain = 0;
   const keyword = healthyKeyword.toLowerCase();
   for (const item of ordered) {
     const valid = item.result ? item.result.valid : (item.valid as boolean);
@@ -401,8 +405,10 @@ export function summariseVideo(
       notHoneybee += 1;
     } else if (label) {
       counts.set(label, (counts.get(label) ?? 0) + 1);
-      if (keyword && label.toLowerCase().includes(keyword)) healthy += 1;
-      else diseased += 1;
+      const score = item.result?.stage2?.confidence ?? item.stage2Confidence ?? null;
+      if (score !== null && score < 0.5) uncertain += 1;
+      else if (keyword && label.toLowerCase().includes(keyword)) healthy += 1;
+      else possibleDisease += 1;
     }
     cells.push({
       timestampSec: item.videoTimestampSec ?? item.timestampSec ?? 0,
@@ -416,7 +422,8 @@ export function summariseVideo(
     framesAnalysed: ordered.length,
     notHoneybee,
     healthy,
-    diseased,
+    possibleDisease,
+    uncertain,
     topClassCounts: [...counts.entries()].map(([label, count]) => ({ label, count })),
     cells,
   };

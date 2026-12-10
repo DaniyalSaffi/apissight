@@ -29,7 +29,7 @@ test("upload arrives as New, selection/filter/scopes work, threshold re-renders,
   await ready(page);
   await page.setInputFiles("#file-input", [BEE, VARROA, CHALK]);
   await expect(page.locator(".queue-item")).toHaveCount(3);
-  await expect(page.locator(".chip-new")).toHaveCount(3);
+  await expect(page.locator(".queue-item .chip-new")).toHaveCount(3);
   await expect(page.locator(".chip-just-added")).toHaveCount(3);
   // No auto-analysis on upload.
   await page.waitForTimeout(1500);
@@ -61,7 +61,7 @@ test("upload arrives as New, selection/filter/scopes work, threshold re-renders,
   await page.locator('[data-scope="selected"]').click();
   await expect(page.locator(".result-card")).toHaveCount(1, { timeout: 120_000 });
   await expect(page.locator(".chip-completed")).toHaveCount(1);
-  await expect(page.locator(".chip-new")).toHaveCount(2);
+  await expect(page.locator(".queue-item .chip-new")).toHaveCount(2);
 
   // Threshold card: other possibilities, prediction note, tooltip.
   const card = page.locator(".result-card").first();
@@ -126,7 +126,7 @@ test("stop returns pending to New; upload during run + add to current run", asyn
   // Stop: everything not processed goes back to New.
   await page.locator("#btn-stop").click();
   await expect(page.locator("#btn-analyse")).toBeEnabled({ timeout: 120_000 });
-  const newCount = await page.locator(".chip-new").count();
+  const newCount = await page.locator(".queue-item .chip-new").count();
   expect(newCount).toBeGreaterThan(0);
   await expect(page.locator(".chip-pending")).toHaveCount(0);
   // Finish the rest with Analyse new.
@@ -188,9 +188,10 @@ test("auto-analyse setting analyses only the new batch, never the existing colle
   await expect(page.locator(".chip-completed")).toHaveCount(1, { timeout: 120_000 });
   // Turn auto off, add one (stays New), turn auto on via settings is not
   // needed: a second upload with auto on must not re-analyse the first.
-  const firstCard = await page.locator(".result-card").first().textContent();
+  const beeCard = page.locator(".result-card").filter({ hasText: "bee_closeup.jpg" }).first();
+  const firstCard = await beeCard.textContent();
   await page.setInputFiles("#file-input", [VARROA]);
   await expect(page.locator(".chip-completed")).toHaveCount(2, { timeout: 120_000 });
   await expect(page.locator(".result-card")).toHaveCount(2);
-  expect(await page.locator(".result-card").first().textContent()).toBe(firstCard);
+  expect(await beeCard.textContent()).toBe(firstCard);
 });

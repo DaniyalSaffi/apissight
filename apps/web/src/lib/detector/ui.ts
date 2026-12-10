@@ -28,7 +28,17 @@ import {
   strengthFor,
 } from "./threshold.ts";
 import { clearRuns, deleteRun, historyItemFromQueueItem, listRuns, saveRun } from "./history";
-import { clearCharts, renderCharts } from "./charts";
+import {
+  clearCharts,
+  exportAllCharts,
+  hasChartExportData,
+  renderCharts,
+  renderVideoStage2Chart,
+  setChartExportContext,
+} from "./charts";
+import { decisionCounts, decisionFor, type Decision, type DecisionBucket } from "./decision.ts";
+import { formatCount } from "./plurals.ts";
+import { cancelExit, holdOpenExit } from "../motion.ts";
 import { exportCsv, exportJson, exportPdf, exportXlsx } from "./exports";
 import {
   clampVideoSettings,
@@ -51,6 +61,7 @@ import {
   localizeErrorMessage,
   localizeStageLabel,
   normalizeDetectorLang,
+  shortStage2Label,
 } from "./strings.ts";
 
 const SETTINGS_KEY = "apissight-detector-settings";
@@ -154,9 +165,20 @@ export function initDetector(urls: DetectorUrls): void {
   const settings = loadSettings();
   settings.classThreshold = normalizeThreshold(settings.classThreshold);
   if (settings.chartCountMode !== "above-threshold") settings.chartCountMode = "top";
+  if (
+    settings.chartExportBackground !== "current" &&
+    settings.chartExportBackground !== "transparent"
+  ) {
+    settings.chartExportBackground = "light";
+  }
   const collapsedVideoGroups = new Set<string>();
   const queue = new QueueController(lang);
   let statusFilter: string = "all";
+  let decisionFilter: DecisionBucket | "all" = "all";
+  let resultsSort: "newest" | "highest" | "class" = "newest";
+  let resultsView: "cards" | "compact" =
+    (() => { try { return localStorage.getItem("apissight-result-view") === "compact" ? "compact" : "cards"; } catch { return "cards"; } })();
+  let videoChartToken = 0;
   let viewingRun: HistoryRun | null = null;
   let tooltipOutsideWired = false;
 
@@ -199,12 +221,14 @@ export function initDetector(urls: DetectorUrls): void {
       button.textContent = action.label;
       button.addEventListener("click", () => {
         action.onClick();
-        element.remove();
+        void holdOpenExit(element, "toast").then((done) => { if (done) element.remove(); });
       });
       element.appendChild(button);
     }
     toasts.appendChild(element);
-    window.setTimeout(() => element.remove(), action ? 6000 : 5000);
+    const dismiss = () => { void holdOpenExit(element, "toast").then((done) => { if (done) element.remove(); }); };
+    element.addEventListener("mouseenter", () => cancelExit(element));
+    window.setTimeout(dismiss, action ? 6000 : 5000);
   }
 
   function displayedItems(): HistoryItem[] {
@@ -316,6 +340,48 @@ export function initDetector(urls: DetectorUrls): void {
     }
   }
 
+  /** Class icon (top class colour + icon on the decision tag). Not-bee is
+   * a hatched circle with a slash; uncertain a question mark. */
+  function decisionIcon(decision: Decision): string {
+    const paths: Record<string, string> = {
+      healthy: '<circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/>',
+      dwv: '<path d="M4 20c6-1 13-7 15-15-7 1-13 6-15 15Z"/><path d="M4 20c3-5 7-9 12-12"/>',
+      varroa: '<ellipse cx="12" cy="13" rx="5" ry="6"/><path d="M7 9 4 6M17 9l3-3M7 14H3M17 14h4M8 18l-2 3M16 18l2 3"/>',
+      chalkbrood: '<path d="M12 3l7 4v10l-7 4-7-4V7Z"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="14" cy="14" r="1" fill="currentColor"/>',
+      notbee: '<circle cx="12" cy="12" r="9"/><path d="M6.5 9.5l8-4M5.5 13l11-5.5M7 17l10.5-5M6 6l12 12"/>',
+      unknown: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5A2.5 2.5 0 1 1 12 12v1.5"/><circle cx="12" cy="17" r="0.8" fill="currentColor"/>',
+    };
+    const key = decision.kind === "uncertain" ? "unknown" : decision.classKey;
+    return `<svg class="decision-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[key] ?? paths.unknown}</svg>`;
+  }
+  function decisionTag(decision: Decision, extraClass = ""): string {
+    return `<span class="chip decision-tag ${extraClass}" data-decision="${decision.kind}" data-class-key="${decision.classKey}">${decisionIcon(decision)}<span>${escapeHtml(decision.tag)}</span></span>`;
+  }
+  /** Confidence ring: SVG track + class-colour arc, % tabular in the
+   * middle, localised "score" under it. Fill animates 450ms (CSS),
+   * instant under reduced motion. */
+  function scoreRing(decision: Decision): string {
+    const r = 30; const c = 2 * Math.PI * r;
+    const filled = Math.max(0, Math.min(1, decision.score)) * c;
+    return `<span class="score-ring" data-ring-percent="${(decision.score * 100).toFixed(1)}" data-class-key="${decision.classKey}" role="img" aria-label="${escapeHtml(s.confidenceAria(percent(decision.score)))}">
+      <svg viewBox="0 0 72 72" width="72" height="72" aria-hidden="true">
+        <circle class="ring-track" cx="36" cy="36" r="${r}"/>
+        <circle class="ring-arc" cx="36" cy="36" r="${r}" stroke-dasharray="${filled.toFixed(1)} ${c.toFixed(1)}" data-ring-percent="${(decision.score * 100).toFixed(1)}"/>
+      </svg>
+      <span class="ring-centre"><strong class="score-value ring-percent">${bidi(percent(decision.score))}</strong><span class="ring-score-word">${escapeHtml(s.scoreUnderRing)}</span></span>
+    </span>`;
+  }
+
+  /** Open a dropdown upward when it would run past the viewport bottom,
+   * so its items stay visible (and clickable) without scrolling. */
+  function flipMenuIfNeeded(menu: HTMLElement): void {
+    menu.classList.remove("menu-up");
+    const rect = menu.getBoundingClientRect();
+    if (rect.bottom > window.innerHeight && rect.height < rect.top) {
+      menu.classList.add("menu-up");
+    }
+  }
+
   function renderQueue(): void {
     if (!queueList) return;
     if (queueEmpty) {
@@ -339,7 +405,7 @@ export function initDetector(urls: DetectorUrls): void {
         byStatus.set(entry.status, (byStatus.get(entry.status) ?? 0) + 1);
       }
       const summary = [...byStatus.entries()]
-        .map(([status, count]) => `${count} ${queueStatusLabel(status)}`)
+        .map(([status, count]) => `${formatCount(lang, count)} ${queueStatusLabel(status)}`)
         .join(" \u00b7 ");
       return `<li class="queue-group-header" data-video-group="${escapeHtml(item.videoGroupId)}">
         <button type="button" class="btn-small" data-group-toggle="${escapeHtml(item.videoGroupId)}" aria-expanded="${String(!collapsed)}" aria-label="${escapeHtml(s.videoGroupToggle(item.videoGroupName ?? ""))}">${collapsed ? "\u25b8" : "\u25be"} <span class="queue-group-name">${bidi(item.videoGroupName ?? "")}</span></button>
@@ -362,15 +428,22 @@ export function initDetector(urls: DetectorUrls): void {
         const canAnalyse =
           (item.status === "new" || item.status === "failed" || item.status === "completed") &&
           queue.hasBlob(item.id);
+        const stateClass = item.status === "completed" ? "" : ` queue-state-${item.status}`;
+        const skeleton = item.status === "pending" || item.status === "processing"
+          ? `<span class="card-skeleton" aria-hidden="true"><span class="skeleton skeleton-text"></span><span class="skeleton skeleton-text skeleton-short"></span></span>` : "";
         const card = `
-        <li class="queue-item queue-card${justAdded ? " queue-just-added" : ""}" data-id="${escapeHtml(item.id)}">
-          ${item.thumbnail ? `<img src="${item.thumbnail}" alt="" class="queue-thumb" />` : `<span class="queue-thumb queue-thumb-empty" aria-hidden="true"></span>`}
+        <li class="queue-item queue-card result-state-card${stateClass}${justAdded ? " queue-just-added" : ""}" data-id="${escapeHtml(item.id)}" data-status="${item.status}">
+          <span class="card-media">
+            ${item.thumbnail ? `<img src="${item.thumbnail}" alt="" class="queue-thumb" />` : `<span class="queue-thumb queue-thumb-empty" aria-hidden="true"></span>`}
+            <span class="chip chip-${item.status} card-media-tag">${escapeHtml(queueStatusLabel(item.status))}</span>
+          </span>
+          <span class="card-body">
           <label class="queue-select">
             <input type="checkbox" data-select="${escapeHtml(item.id)}" ${item.selected ? "checked" : ""} aria-label="${escapeHtml(s.selectImageAria(item.fileName))}" />
             <span class="queue-name" title="${escapeHtml(item.fileName)}">${bidi(item.fileName)}</span>
           </label>
           <span class="muted small">${bidi(formatBytes(item.fileSize))}</span>
-          <span class="chip chip-${item.status}">${escapeHtml(queueStatusLabel(item.status))}</span>
+          ${skeleton}
           ${item.videoTimestampSec !== undefined ? `<span class="chip chip-video-time">${bidiText(s.videoAtTime(formatTimestamp(item.videoTimestampSec)))}</span>` : ""}
           ${item.videoGroupId && item.status === "completed" && !queue.hasBlob(item.id) ? `<span class="muted small">${escapeHtml(s.videoReleasedNote)}</span>` : ""}
           ${justAdded ? `<span class="chip chip-just-added">${escapeHtml(s.justAdded)}</span>` : ""}
@@ -378,12 +451,13 @@ export function initDetector(urls: DetectorUrls): void {
           <span class="queue-actions">
             ${item.status === "failed" ? `<button type="button" class="btn-small" data-retry="${escapeHtml(item.id)}">${s.retry}</button>` : ""}
             <details class="item-menu">
-              <summary aria-label="${escapeHtml(s.itemMenu)}: ${escapeHtml(item.fileName)}">${escapeHtml(s.itemMenu)}</summary>
-              <span class="item-menu-list">
+              <summary aria-label="${escapeHtml(s.itemMenu)}: ${escapeHtml(item.fileName)}"><span aria-hidden="true">\u22ef</span></summary>
+              <span class="item-menu-list" role="menu">
                 ${canAnalyse ? `<button type="button" class="btn-small" data-analyse-single="${escapeHtml(item.id)}">${item.status === "completed" ? s.reanalyse : s.analyseThisImage}</button>` : ""}
                 <button type="button" class="btn-small" data-remove="${escapeHtml(item.id)}">${s.remove}</button>
               </span>
             </details>
+          </span>
           </span>
         </li>`;
         return header + card;
@@ -399,6 +473,13 @@ export function initDetector(urls: DetectorUrls): void {
       button.addEventListener("click", () => {
         const id = button.getAttribute("data-analyse-single") ?? button.getAttribute("data-retry");
         if (id) void analyseSingle(id);
+      });
+    });
+    queueList.querySelectorAll<HTMLDetailsElement>(".item-menu").forEach((details) => {
+      details.addEventListener("toggle", () => {
+        if (!details.open) return;
+        const list = details.querySelector<HTMLElement>(".item-menu-list");
+        if (list) flipMenuIfNeeded(list);
       });
     });
     queueList.querySelectorAll<HTMLButtonElement>("[data-remove]").forEach((button) => {
@@ -508,7 +589,7 @@ export function initDetector(urls: DetectorUrls): void {
     const rows = sortedProbabilities(probabilities)
       .map(
         (entry) => `<tr>
-          <td class="details-class">${escapeHtml(localizeStageLabel(stage, entry.label, lang))}</td>
+          <td class="details-class"><span class="details-class-name">${escapeHtml(localizeStageLabel(stage, entry.label, lang))}</span><small class="details-model-label-inline">${bidi(entry.rawLabel)}</small></td>
           <td class="details-model-label"><small>${bidi(entry.rawLabel)}</small></td>
           <td class="details-score"><span class="score-value">${bidi(percent(entry.probability))}</span><span class="conf-bar conf-bar-row" aria-hidden="true"><span style="width:${Math.round(entry.probability * 100)}%"></span></span></td>
         </tr>`,
@@ -521,21 +602,20 @@ export function initDetector(urls: DetectorUrls): void {
 
 
 
-  /** Colour class for a summary cell/swatch, by top Stage 2 label. */
+  /** Colour class for a summary cell/swatch, by top Stage 2 class. */
   function hexClassFor(item: HistoryItem): string {
-    if (!item.valid || !item.stage2) return "hex-invalid";
-    if (isHealthyLabel(item.stage2, settings.healthyKeyword)) return "hex-healthy";
-    if (item.stage2.includes("Deformed Wing")) return "hex-dwv";
-    if (item.stage2.includes("Varroa")) return "hex-varroa";
-    if (item.stage2.includes("Chalkbrood")) return "hex-chalkbrood";
-    return "hex-invalid";
+    const decision = decisionFor(item, lang, settings.healthyKeyword);
+    return decision.classKey === "notbee" || decision.classKey === "unknown"
+      ? "hex-invalid"
+      : `hex-${decision.classKey}`;
   }
 
   /**
-   * Non-diagnostic per-video summary (D2b): counts of snapshot results
-   * only, one hex cell per analysed snapshot in video order. Clicking a
-   * cell scrolls to and highlights that snapshot's result card. There is
-   * deliberately no overall video diagnosis.
+   * Non-diagnostic per-video summary: decision counts, one hex cell per
+   * analysed snapshot in video order, plus the Stage 2 scores-over-time
+   * line chart (real snapshots, markers + direct labels from charts.ts)
+   * wired into the group summary. Clicking a cell scrolls to that
+   * snapshot's result card. No overall video diagnosis.
    */
   function renderVideoSummaries(items: HistoryItem[]): void {
     const wrap = $("video-summaries");
@@ -551,6 +631,7 @@ export function initDetector(urls: DetectorUrls): void {
       wrap.innerHTML = "";
       return;
     }
+    const token = ++videoChartToken;
     wrap.innerHTML = [...groups.entries()]
       .map(([groupId, groupItems]) => {
         const sorted = [...groupItems].sort(
@@ -558,21 +639,26 @@ export function initDetector(urls: DetectorUrls): void {
         );
         const name = sorted[0].videoGroupName ?? "";
         const summary = summariseVideo(sorted, settings.healthyKeyword);
+        const counts = decisionCounts(sorted, settings.healthyKeyword);
         const cellLabel = (item: HistoryItem): string =>
-          !item.valid || !item.stage2
-            ? s.chipInvalid
-            : localizeStageLabel(2, item.stage2, lang);
+          decisionFor(item, lang, settings.healthyKeyword).tag;
         const legendEntries = new Map<string, string>();
         for (const item of sorted) legendEntries.set(hexClassFor(item), cellLabel(item));
+        const chartId = `video-stage2-${groupId.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
+        const stage2Ran = sorted.filter((item) => item.valid).length;
         return `<section class="card video-summary" data-video-summary="${escapeHtml(groupId)}" aria-label="${escapeHtml(s.videoSummaryTitle(name))}">
           <h3>${bidiText(s.videoSummaryTitle(name))}</h3>
           <ul class="video-summary-counts">
             <li>${escapeHtml(s.videoSummaryFrames(summary.analysed))}</li>
+            <li>${escapeHtml(s.stage2CountText(stage2Ran))}</li>
+            <li>${escapeHtml(s.summaryHealthy)}: ${bidi(formatCount(lang, counts.healthy))}</li>
+            <li>${escapeHtml(s.summaryPossibleDisease)}: ${bidi(formatCount(lang, counts.possibleDisease))}</li>
+            <li>${escapeHtml(s.summaryUncertain)}: ${bidi(formatCount(lang, counts.uncertain))}</li>
             <li>${escapeHtml(s.videoSummaryNotHoneybee(summary.notHoneybee))}</li>
             ${summary.topClassCounts
               .map(
                 (entry) =>
-                  `<li>${bidiText(s.videoSummaryClassCount(localizeStageLabel(2, entry.label, lang), entry.count))}</li>`,
+                  `<li>${bidiText(s.videoSummaryClassCount(shortStage2Label(entry.label, lang), entry.count))}</li>`,
               )
               .join("")}
           </ul>
@@ -594,6 +680,7 @@ export function initDetector(urls: DetectorUrls): void {
               })
               .join("")}
           </div>
+          ${sorted.length >= 2 ? `<figure class="chart-card video-summary-chart" data-video-stage2-chart="${escapeHtml(groupId)}"><figcaption class="chart-card-title">${escapeHtml(s.chartVideoScoresTitle)}</figcaption><div class="chart-body" id="${chartId}"></div></figure>` : ""}
           <p class="small muted">${escapeHtml(s.videoSummaryNote)} ${escapeHtml(s.predictionNotDiagnosis)}.</p>
         </section>`;
       })
@@ -612,13 +699,34 @@ export function initDetector(urls: DetectorUrls): void {
         target.focus({ preventScroll: true });
       });
     });
+    // Wire the Stage 2 over-time line into each group summary (debounced
+    // so queue churn does not thrash Chart.js; stale renders dropped).
+    window.setTimeout(() => {
+      if (token !== videoChartToken) return;
+      for (const [groupId, groupItems] of groups.entries()) {
+        if (groupItems.length < 2) continue;
+        const chartId = `video-stage2-${groupId.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
+        const container = document.getElementById(chartId);
+        if (!container) continue;
+        void renderVideoStage2Chart(container, groupItems, {
+          lang,
+          healthyKeyword: settings.healthyKeyword,
+          exportBackground: settings.chartExportBackground,
+          modelVersion: client.modelVersion || "unknown",
+          onToast: toast,
+        }).catch((error: unknown) => console.error("Video chart failed:", error));
+      }
+    }, 120);
   }
 
   function renderResults(): void {
     if (!resultsGrid) return;
     const items = displayedItems();
     renderVideoSummaries(items);
-    if (resultsEmpty) resultsEmpty.hidden = items.length > 0;
+    const stateItems = viewingRun
+      ? []
+      : queue.items.filter((item) => item.status !== "completed");
+    if (resultsEmpty) resultsEmpty.hidden = items.length > 0 || stateItems.length > 0;
     const backButton = $("btn-back-results");
     if (backButton) backButton.hidden = viewingRun === null;
     const backWrap = $("btn-back-results-wrap");
@@ -629,77 +737,128 @@ export function initDetector(urls: DetectorUrls): void {
         resultsNote.innerHTML = bidiText(s.viewingRun(viewingRun.createdAt, viewingRun.modelVersion === "unknown" ? s.unknownWord : viewingRun.modelVersion));
       }
     }
-    resultsGrid.innerHTML = items
-      .map((item, index) => {
-        const healthy =
-          item.stage2 !== null && isHealthyLabel(item.stage2, settings.healthyKeyword);
-        const lowConf =
-          item.stage1Confidence < settings.lowConfidenceThreshold ||
-          (item.stage2Confidence !== null && item.stage2Confidence < settings.lowConfidenceThreshold);
-        const status = !item.valid ? s.chipInvalid : healthy ? s.chipHealthy : s.chipDiseased;
-        const statusClass = !item.valid ? "chip-invalid" : healthy ? "chip-healthy" : "chip-diseased";
-        const topLabel = item.valid && item.stage2
-          ? localizeStageLabel(2, item.stage2, lang)
-          : localizeStageLabel(1, item.stage1, lang);
-        const verdict = !item.valid
-          ? `${topLabel}. ${s.verdictInvalid}`
-          : healthy
-            ? `${topLabel}. ${s.verdictHealthy}`
-            : s.verdictDiseased(item.stage2 ? topLabel : s.diseaseFallback);
-        const mainConfidence = item.valid && item.stage2Confidence !== null ? item.stage2Confidence : item.stage1Confidence;
-        const threshold = settings.classThreshold;
-        const above = item.valid ? classesAboveThreshold(item.stage2Probabilities, threshold) : [];
-        const closest = item.valid ? closestClass(item.stage2Probabilities) : null;
-        const strengthLabel = (probability: number): string => {
-          const strength = strengthFor(probability, threshold);
-          return strength === "strong"
-            ? s.strengthStrong
-            : strength === "possible"
-              ? s.strengthPossible
-              : s.strengthWeak;
-        };
-        const others = item.valid
-          ? otherClasses(item.stage2Probabilities, item.stage2, threshold)
-          : [];
-        const otherPossibilities = !item.valid
-          ? ""
-          : others.length > 0
-            ? `<div class="other-possibilities">
-                <h4>${escapeHtml(s.otherPossibilities)}</h4>
-                <ul class="prob-list">${others
-                  .map((entry) =>
-                    scoreRow(
-                      localizeStageLabel(2, entry.label, lang),
-                      entry.probability,
-                      strengthLabel(entry.probability),
-                      strengthFor(entry.probability, threshold),
-                    ),
-                  )
-                  .join("")}</ul>
-              </div>`
-            : above.length > 0
-              ? `<p class="small muted">${bidiText(s.noOtherClassAbove(String(Math.round(threshold * 100))))}</p>`
-              : closest
-                ? `<p class="small muted">${bidiText(
-                    s.noClassAbove(
-                      String(Math.round(threshold * 100)),
-                      localizeStageLabel(2, closest.label, lang),
-                      (closest.probability * 100).toFixed(1),
-                    ),
-                  )}</p>`
-                : "";
-        return `
-        <article class="card result-card" data-result-for="${index}" data-queue-id="${escapeHtml(item.queueId ?? "")}" tabindex="-1">
-          ${item.thumbnail ? `<img src="${item.thumbnail}" alt="" class="result-thumb" />` : ""}
-          <p class="result-status"><span class="chip chip-status ${statusClass}">${status}</span></p>
-          <h3 class="result-file" title="${escapeHtml(item.file)}">${bidi(item.file)}</h3>
+    // Summary strip + decision filter chips (same buckets as cards).
+    const counts = decisionCounts(items, settings.healthyKeyword);
+    const summaryEl = $("results-summary");
+    if (summaryEl) {
+      const tile = (bucket: string, label: string, value: number, sub = "") =>
+        `<div class="summary-tile" data-summary-bucket="${bucket}"><span class="summary-tile-value">${bidi(formatCount(lang, value))}</span><span class="summary-tile-label">${escapeHtml(label)}${sub ? ` <span class="muted">(${escapeHtml(sub)})</span>` : ""}</span></div>`;
+      summaryEl.innerHTML = items.length === 0 ? "" :
+        tile("analysed", s.summaryAnalysed, counts.analysed, s.countedImagesText(counts.analysed)) +
+        tile("healthy", s.summaryHealthy, counts.healthy) +
+        tile("possible-disease", s.summaryPossibleDisease, counts.possibleDisease) +
+        tile("uncertain", s.summaryUncertain, counts.uncertain) +
+        tile("not-bee", s.summaryNotBee, counts.notBee);
+    }
+    const filtersEl = $("decision-filters");
+    if (filtersEl) {
+      const chip = (value: DecisionBucket | "all", label: string, count: number) =>
+        `<button type="button" class="filter-chip" data-decision-filter="${value}" aria-pressed="${String(decisionFilter === value)}">${escapeHtml(label)} (${bidi(formatCount(lang, count))})</button>`;
+      filtersEl.innerHTML = items.length === 0 ? "" :
+        chip("all", s.filterAll, counts.analysed) +
+        chip("healthy", s.summaryHealthy, counts.healthy) +
+        chip("possible-disease", s.summaryPossibleDisease, counts.possibleDisease) +
+        chip("uncertain", s.summaryUncertain, counts.uncertain) +
+        chip("not-bee", s.summaryNotBee, counts.notBee);
+      filtersEl.querySelectorAll<HTMLButtonElement>("[data-decision-filter]").forEach((button) => {
+        button.addEventListener("click", () => {
+          decisionFilter = (button.getAttribute("data-decision-filter") ?? "all") as DecisionBucket | "all";
+          renderResults();
+        });
+      });
+    }
+    document.querySelectorAll<HTMLButtonElement>("[data-results-view]").forEach((button) => {
+      button.setAttribute("aria-pressed", String(button.getAttribute("data-results-view") === resultsView));
+    });
+    const sortSelect = $<HTMLSelectElement>("results-sort");
+    if (sortSelect) sortSelect.value = resultsSort;
+    resultsGrid.dataset.view = resultsView;
+    resultsGrid.classList.toggle("results-compact", resultsView === "compact");
+
+    const indexed = items.map((item, index) => ({
+      item, index, decision: decisionFor(item, lang, settings.healthyKeyword),
+    }));
+    const visible = indexed.filter(
+      (entry) => decisionFilter === "all" || entry.decision.bucket === decisionFilter,
+    );
+    const bucketOrder: Record<DecisionBucket, number> = {
+      healthy: 0, "possible-disease": 1, uncertain: 2, "not-bee": 3,
+    };
+    visible.sort((a, b) => {
+      if (resultsSort === "highest") return b.decision.score - a.decision.score || a.index - b.index;
+      if (resultsSort === "class") {
+        return bucketOrder[a.decision.bucket] - bucketOrder[b.decision.bucket] ||
+          a.decision.shortLabel.localeCompare(b.decision.shortLabel, lang) || a.index - b.index;
+      }
+      const at = Date.parse(a.item.analysedAt) || 0;
+      const bt = Date.parse(b.item.analysedAt) || 0;
+      return bt - at || a.index - b.index;
+    });
+
+    const resultCard = ({ item, index, decision }: (typeof indexed)[number]): string => {
+      const lowConf = decision.score < settings.lowConfidenceThreshold;
+      const threshold = settings.classThreshold;
+      const above = item.valid ? classesAboveThreshold(item.stage2Probabilities, threshold) : [];
+      const closest = item.valid ? closestClass(item.stage2Probabilities) : null;
+      const strengthLabel = (probability: number): string => {
+        const strength = strengthFor(probability, threshold);
+        return strength === "strong" ? s.strengthStrong
+          : strength === "possible" ? s.strengthPossible : s.strengthWeak;
+      };
+      const others = item.valid ? otherClasses(item.stage2Probabilities, item.stage2, threshold) : [];
+      const otherPossibilities = !item.valid ? ""
+        : others.length > 0
+          ? `<div class="other-possibilities">
+              <h4>${escapeHtml(s.otherPossibilities)} <span class="muted small">(${escapeHtml(s.countedClassesText(others.length))})</span></h4>
+              <ul class="prob-list">${others.map((entry) => scoreRow(
+                shortStage2Label(entry.label, lang), entry.probability,
+                strengthLabel(entry.probability), strengthFor(entry.probability, threshold) ?? "weak",
+              )).join("")}</ul>
+            </div>`
+          : above.length > 0
+            ? `<p class="small muted">${bidiText(s.noOtherClassAbove(String(Math.round(threshold * 100))))}</p>`
+            : closest
+              ? `<p class="small muted">${bidiText(s.noClassAbove(
+                  String(Math.round(threshold * 100)),
+                  shortStage2Label(closest.label, lang),
+                  (closest.probability * 100).toFixed(1),
+                ))}</p>`
+              : "";
+      const queueItem = item.queueId ? queue.items.find((entry) => entry.id === item.queueId) : undefined;
+      const canReanalyse = Boolean(queueItem && queue.hasBlob(queueItem.id));
+      const flow = item.valid
+        ? `<span class="flow-step">${escapeHtml(s.stage1Word)} <span aria-hidden="true">✓</span> ${escapeHtml(s.honeybeeWord)} ${bidi(percent(item.stage1Confidence))}</span><span class="flow-arrow" aria-hidden="true">→</span><span class="flow-step">${escapeHtml(s.stage2Word)}: ${escapeHtml(decision.shortLabel)} ${bidi(percent(decision.score))}</span>`
+        : `<span class="flow-step">${escapeHtml(s.stage1Word)} <span aria-hidden="true">✕</span> ${escapeHtml(s.decisionNotBee)} ${bidi(percent(item.stage1Confidence))}</span><span class="flow-arrow" aria-hidden="true">→</span><span class="flow-step flow-skipped">${escapeHtml(s.stage2Word)}: ${escapeHtml(s.stageFlowSkipped)}</span>`;
+      return `
+      <article class="card result-card" data-result-for="${index}" data-queue-id="${escapeHtml(item.queueId ?? "")}" data-decision="${decision.kind}" data-class-key="${decision.classKey}" tabindex="-1">
+        <span class="card-media">
+          ${item.thumbnail ? `<img src="${item.thumbnail}" alt="" class="result-thumb" />` : `<span class="result-thumb result-thumb-empty" aria-hidden="true"></span>`}
+          ${decisionTag(decision, "card-media-tag")}
+        </span>
+        <span class="card-body">
+          <span class="result-head">
+            <h3 class="result-title">${escapeHtml(decision.tag)}</h3>
+            <span class="result-menu-wrap">
+              <button type="button" class="result-menu-btn" data-result-menu-btn="${index}" aria-haspopup="menu" aria-expanded="false" aria-label="${escapeHtml(s.resultActions)}: ${escapeHtml(item.file)}"><span aria-hidden="true">⋯</span></button>
+              <span class="result-menu" role="menu" data-result-menu="${index}" hidden>
+                <button type="button" role="menuitem" data-download-json="${index}">${escapeHtml(s.downloadResultJson)}</button>
+                ${canReanalyse ? `<button type="button" role="menuitem" data-reanalyse-result="${escapeHtml(item.queueId ?? "")}">${escapeHtml(s.reanalyse)}</button>` : ""}
+                ${urls.wrongResultUrl ? `<a role="menuitem" href="${escapeHtml(urls.wrongResultUrl)}" rel="noopener">${escapeHtml(s.reportWrongResult)}</a>` : ""}
+                ${queueItem ? `<button type="button" role="menuitem" data-remove-result="${escapeHtml(item.queueId ?? "")}">${escapeHtml(s.remove)}</button>` : ""}
+              </span>
+            </span>
+          </span>
+          <p class="result-file muted small" title="${escapeHtml(item.file)}">${bidi(item.file)}</p>
           ${item.videoTimestampSec !== undefined ? `<p class="result-video-line"><span class="chip chip-video-time">${bidiText(s.videoAtTime(formatTimestamp(item.videoTimestampSec)))}</span>${item.videoGroupName ? `<span class="muted small">${bidi(item.videoGroupName)}</span>` : ""}</p>` : ""}
-          <p class="result-verdict">${escapeHtml(verdict)}</p>
-          <p class="result-confidence">
-            <span class="score-meta"><strong class="score-value">${bidi(percent(mainConfidence))}</strong> <span class="muted small">${s.confidenceWord}</span>${item.valid ? `<span class="chip chip-strength" data-strength="${strengthFor(mainConfidence, threshold)}">${escapeHtml(strengthLabel(mainConfidence))}</span>` : ""}</span>
-            <span class="conf-bar conf-bar-main" role="img" aria-label="${escapeHtml(s.confidenceAria(percent(mainConfidence)))}"><span style="width:${Math.round(mainConfidence * 100)}%"></span></span>
-          </p>
-          ${lowConf ? `<p class="notice notice-warn small">${s.lowConfidenceWarning}</p>` : ""}
+          <p class="result-verdict">${bidiText(decision.verdict)}</p>
+          <span class="result-score-row">
+            ${scoreRing(decision)}
+            <span class="result-score-side">
+              ${decision.strength ? `<span class="chip chip-strength" data-strength="${decision.strength}">${escapeHtml(strengthLabel(decision.score))}</span>` : ""}
+              ${lowConf ? `<button type="button" class="chip low-confidence-tag" title="${escapeHtml(s.lowConfidenceTooltip(`${Math.round(settings.lowConfidenceThreshold * 100)}%`))}" aria-label="${escapeHtml(s.lowConfidence)}: ${escapeHtml(s.lowConfidenceTooltip(`${Math.round(settings.lowConfidenceThreshold * 100)}%`))}">${escapeHtml(s.lowConfidence)}</button>` : ""}
+              <span class="mini-flow">${flow}</span>
+            </span>
+          </span>
           ${otherPossibilities}
           <div class="prediction-note">
             <p class="small muted">${escapeHtml(s.predictionNotDiagnosis)}</p>
@@ -713,9 +872,9 @@ export function initDetector(urls: DetectorUrls): void {
             <summary>${s.details}</summary>
             <p class="small muted">${bidiText(s.analysedAt(item.analysedAt))}</p>
             <h4>${s.allProbabilities}</h4>
-            <h5>${s.stage1Word}</h5>
+            <h5>${s.stage1Word} <span class="muted small">(${escapeHtml(s.countedClassesText(item.stage1Probabilities.length))})</span></h5>
             ${probabilityTable(item.stage1Probabilities, 1)}
-            ${item.valid && item.stage2Probabilities ? `<h5>${s.stage2Word}</h5>${probabilityTable(item.stage2Probabilities, 2)}` : `<p><span class="chip chip-invalid">${s.invalidStage2Skipped}</span></p>`}
+            ${item.valid && item.stage2Probabilities ? `<h5>${s.stage2Word} <span class="muted small">(${escapeHtml(s.countedClassesText(item.stage2Probabilities.length))})</span></h5>${probabilityTable(item.stage2Probabilities, 2)}` : `<p><span class="chip chip-invalid">${s.invalidStage2Skipped}</span></p>`}
             <p class="small muted">${s.resultLimits}</p>
             <p>
               <button type="button" class="btn-small" data-download-json="${index}">${s.downloadResultJson}</button>
@@ -724,14 +883,48 @@ export function initDetector(urls: DetectorUrls): void {
             </p>
             <p class="small muted">${s.wrongReportNote}</p>
           </details>
-        </article>`;
-      })
-      .join("");
+        </span>
+      </article>`;
+    };
+    const stateCard = (item: QueueItem): string => `
+      <article class="card result-state-card" data-state-for="${escapeHtml(item.id)}" data-status="${item.status}" tabindex="-1">
+        <span class="card-media">
+          ${item.thumbnail ? `<img src="${item.thumbnail}" alt="" class="result-thumb" />` : `<span class="result-thumb result-thumb-empty" aria-hidden="true"></span>`}
+          <span class="chip chip-${item.status} card-media-tag">${escapeHtml(queueStatusLabel(item.status))}</span>
+        </span>
+        <span class="card-body">
+          <h3 class="result-title">${escapeHtml(queueStatusLabel(item.status))}</h3>
+          <p class="result-file muted small" title="${escapeHtml(item.fileName)}">${bidi(item.fileName)}</p>
+          ${item.status === "pending" || item.status === "processing" ? `<span class="card-skeleton" aria-hidden="true"><span class="skeleton skeleton-text"></span><span class="skeleton skeleton-text skeleton-short"></span></span>` : ""}
+          ${item.error ? `<p class="queue-error small">${bidiText(localizeErrorMessage(item.error, lang))}</p>` : ""}
+          <span class="queue-actions">
+            ${item.status === "failed" && queue.hasBlob(item.id) ? `<button type="button" class="btn-small" data-state-retry="${escapeHtml(item.id)}">${s.retry}</button>` : ""}
+            ${item.status === "new" && queue.hasBlob(item.id) ? `<button type="button" class="btn-small" data-state-analyse="${escapeHtml(item.id)}">${s.analyseThisImage}</button>` : ""}
+            <button type="button" class="btn-small" data-state-remove="${escapeHtml(item.id)}">${s.remove}</button>
+          </span>
+        </span>
+      </article>`;
+    resultsGrid.innerHTML =
+      visible.map(resultCard).join("") +
+      (decisionFilter === "all" ? stateItems.map(stateCard).join("") : "");
+    // Ring fill: arcs start empty, then transition to their score
+    // (450ms in CSS; reduced-motion removes the transition).
+    resultsGrid.querySelectorAll<SVGCircleElement>(".ring-arc").forEach((arc) => {
+      const final = arc.getAttribute("stroke-dasharray");
+      if (!final) return;
+      const circumference = final.split(" ")[1];
+      arc.setAttribute("stroke-dasharray", `0 ${circumference}`);
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => arc.setAttribute("stroke-dasharray", final));
+      });
+    });
     resultsGrid.querySelectorAll<HTMLButtonElement>("[data-download-json]").forEach((button) => {
       button.addEventListener("click", () => {
         const item = items[Number(button.getAttribute("data-download-json"))];
         if (!item) return;
-        const blob = new Blob([JSON.stringify(item, null, 2)], { type: "application/json" });
+        const decision = decisionFor(item, lang, settings.healthyKeyword);
+        const payload = { ...item, decision: decision.tag, verdict: decision.verdict, notice: s.exportNotice };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
         const url = URL.createObjectURL(blob);
         const anchor = document.createElement("a");
         anchor.href = url;
@@ -739,8 +932,77 @@ export function initDetector(urls: DetectorUrls): void {
         document.body.appendChild(anchor);
         anchor.click();
         anchor.remove();
-        URL.revokeObjectURL(url);
+        window.setTimeout(() => URL.revokeObjectURL(url), 4000);
       });
+    });
+    resultsGrid.querySelectorAll<HTMLButtonElement>("[data-reanalyse-result]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const id = button.getAttribute("data-reanalyse-result");
+        if (id) void analyseSingle(id);
+      });
+    });
+    resultsGrid.querySelectorAll<HTMLButtonElement>("[data-remove-result], [data-state-remove]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const id = button.getAttribute("data-remove-result") ?? button.getAttribute("data-state-remove");
+        if (!id) return;
+        queue.remove(id);
+        renderResults();
+        void refreshCharts();
+        syncControls();
+      });
+    });
+    resultsGrid.querySelectorAll<HTMLButtonElement>("[data-state-retry], [data-state-analyse]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const id = button.getAttribute("data-state-retry") ?? button.getAttribute("data-state-analyse");
+        if (id) void analyseSingle(id);
+      });
+    });
+    // ⋯ menus: Esc/arrows/Home/End, focus return, exit animation.
+    const closeMenu = (btn: HTMLButtonElement, menu: HTMLElement, focus = false) => {
+      btn.setAttribute("aria-expanded", "false");
+      void holdOpenExit(menu, "menu").then((done) => { if (done) menu.hidden = true; });
+      if (focus) btn.focus();
+    };
+    resultsGrid.querySelectorAll<HTMLButtonElement>("[data-result-menu-btn]").forEach((btn) => {
+      const menu = btn.parentElement?.querySelector<HTMLElement>("[data-result-menu]");
+      if (!menu) return;
+      const menuItems = () => [...menu.querySelectorAll<HTMLElement>("[role='menuitem']")];
+      btn.addEventListener("click", () => {
+        const opening = btn.getAttribute("aria-expanded") !== "true";
+        resultsGrid.querySelectorAll<HTMLElement>("[data-result-menu]").forEach((other) => {
+          if (other !== menu && !other.hidden) {
+            const otherBtn = other.parentElement?.querySelector<HTMLButtonElement>("[data-result-menu-btn]");
+            if (otherBtn) closeMenu(otherBtn, other);
+          }
+        });
+        if (opening) {
+          cancelExit(menu);
+          menu.hidden = false;
+          flipMenuIfNeeded(menu);
+          btn.setAttribute("aria-expanded", "true");
+        } else closeMenu(btn, menu);
+      });
+      btn.addEventListener("keydown", (event) => {
+        if (event.key === "ArrowDown") {
+          event.preventDefault();
+          cancelExit(menu);
+          menu.hidden = false;
+          flipMenuIfNeeded(menu);
+          btn.setAttribute("aria-expanded", "true");
+          menuItems()[0]?.focus();
+        } else if (event.key === "Escape" && !menu.hidden) closeMenu(btn, menu, true);
+      });
+      menu.addEventListener("keydown", (event) => {
+        const list = menuItems();
+        const at = list.indexOf(document.activeElement as HTMLElement);
+        if (event.key === "Escape") { event.preventDefault(); closeMenu(btn, menu, true); }
+        else if (event.key === "ArrowDown") { event.preventDefault(); list[(at + 1) % list.length]?.focus(); }
+        else if (event.key === "ArrowUp") { event.preventDefault(); list[(at - 1 + list.length) % list.length]?.focus(); }
+        else if (event.key === "Home") { event.preventDefault(); list[0]?.focus(); }
+        else if (event.key === "End") { event.preventDefault(); list[list.length - 1]?.focus(); }
+        else if (event.key === "Tab") closeMenu(btn, menu);
+      });
+      menu.addEventListener("click", () => closeMenu(btn, menu, true));
     });
     resultsGrid.querySelectorAll<HTMLButtonElement>(".tooltip-btn").forEach((button) => {
       const pop = button.parentElement?.querySelector<HTMLElement>(".tooltip-pop");
@@ -748,8 +1010,6 @@ export function initDetector(urls: DetectorUrls): void {
       const show = () => { pop.hidden = false; button.setAttribute("aria-expanded", "true"); };
       const hide = () => { pop.hidden = true; button.setAttribute("aria-expanded", "false"); };
       button.addEventListener("click", (event) => {
-        // Tap opens (hover/focus may already have opened it); Esc or an
-        // outside tap closes.
         event.stopPropagation();
         show();
       });
@@ -763,9 +1023,17 @@ export function initDetector(urls: DetectorUrls): void {
     });
     if (!tooltipOutsideWired) {
       tooltipOutsideWired = true;
-      document.addEventListener("click", () => {
+      document.addEventListener("click", (event) => {
         document.querySelectorAll<HTMLElement>(".tooltip-pop").forEach((pop) => { pop.hidden = true; });
         document.querySelectorAll(".tooltip-btn").forEach((b) => b.setAttribute("aria-expanded", "false"));
+        if (!(event.target as HTMLElement).closest(".result-menu-wrap")) {
+          document.querySelectorAll<HTMLElement>("[data-result-menu]").forEach((menu) => {
+            if (menu.hidden) return;
+            const btn = menu.parentElement?.querySelector<HTMLButtonElement>("[data-result-menu-btn]");
+            btn?.setAttribute("aria-expanded", "false");
+            void holdOpenExit(menu, "menu").then((done) => { if (done) menu.hidden = true; });
+          });
+        }
       });
       document.addEventListener("keydown", (event) => {
         if (event.key !== "Escape") return;
@@ -775,18 +1043,39 @@ export function initDetector(urls: DetectorUrls): void {
     }
   }
 
+  function syncChartExportButtons(): void {
+    const hasData = hasChartExportData();
+    for (const id of ["btn-charts-export-zip", "btn-charts-export-pdf"]) {
+      const button = $<HTMLButtonElement>(id);
+      if (!button) continue;
+      button.disabled = !hasData;
+      if (hasData) button.removeAttribute("title");
+      else button.title = s.chartExportNoData;
+    }
+  }
+
   async function refreshCharts(): Promise<void> {
     const items = displayedItems();
     if (chartsEmpty) chartsEmpty.hidden = items.length > 0;
+    const chartsGrid = $("charts-grid");
+    if (chartsGrid) chartsGrid.hidden = items.length === 0;
     if (items.length === 0) {
       clearCharts();
+      syncChartExportButtons();
       return;
     }
     try {
-      await renderCharts(items, settings.healthyKeyword, lang, { threshold: settings.classThreshold, countMode: settings.chartCountMode });
+      await renderCharts(items, settings.healthyKeyword, lang, {
+        threshold: settings.classThreshold,
+        countMode: settings.chartCountMode,
+        exportBackground: settings.chartExportBackground,
+        modelVersion: client.modelVersion || "unknown",
+        onToast: toast,
+      });
     } catch (error) {
       console.error("Charts failed to render:", error);
     }
+    syncChartExportButtons();
   }
 
   async function refreshHistory(): Promise<void> {
@@ -798,6 +1087,8 @@ export function initDetector(urls: DetectorUrls): void {
       console.error("History failed to load:", error);
     }
     if (historyEmpty) historyEmpty.hidden = runs.length > 0;
+    const runsCount = $("history-runs-count");
+    if (runsCount) runsCount.textContent = runs.length ? `(${s.savedRunsCount(runs.length)})` : "";
     const clearHistoryBtn = $("btn-clear-history") as HTMLButtonElement | null;
     if (clearHistoryBtn) clearHistoryBtn.disabled = runs.length === 0;
     historyList.innerHTML = runs
@@ -820,6 +1111,13 @@ export function initDetector(urls: DetectorUrls): void {
             return `<span class="history-video-line"><span class="chip chip-video-time">${bidiText(s.videoHistoryGroup(sorted[0].videoGroupName ?? "", sorted.length, times))}</span></span>`;
           })
           .join("");
+        const counts = decisionCounts(run.items, settings.healthyKeyword);
+        const decisionLine = `<span class="history-decisions">
+          <span class="chip decision-tag" data-decision="healthy" data-class-key="healthy">${escapeHtml(s.summaryHealthy)}: ${bidi(formatCount(lang, counts.healthy))}</span>
+          <span class="chip decision-tag" data-decision="possible-disease" data-class-key="dwv">${escapeHtml(s.summaryPossibleDisease)}: ${bidi(formatCount(lang, counts.possibleDisease))}</span>
+          <span class="chip decision-tag" data-decision="uncertain" data-class-key="unknown">${escapeHtml(s.summaryUncertain)}: ${bidi(formatCount(lang, counts.uncertain))}</span>
+          <span class="chip decision-tag" data-decision="not-bee" data-class-key="notbee">${escapeHtml(s.summaryNotBee)}: ${bidi(formatCount(lang, counts.notBee))}</span>
+        </span>`;
         return `
         <li class="history-item">
           <span>${bidi(run.createdAt)}</span>
@@ -827,6 +1125,7 @@ export function initDetector(urls: DetectorUrls): void {
           <span class="muted small">${s.modelWord} ${bidi(run.modelVersion === "unknown" ? s.unknownWord : run.modelVersion)}</span>
           <button type="button" class="btn-small" data-view-run="${escapeHtml(run.id)}">${s.view}</button>
           <button type="button" class="btn-small" data-delete-run="${escapeHtml(run.id)}">${s.deleteWord}</button>
+          ${decisionLine}
           ${videoLines}
         </li>`;
       })
@@ -967,7 +1266,7 @@ export function initDetector(urls: DetectorUrls): void {
       statusEl.innerHTML = `<strong>${bidiText(s.loadingModels(progress))}</strong> ${escapeHtml(detail?.message ?? s.preparingDetector)}<progress class="model-progress" value="${progress}" max="100" aria-label="${escapeHtml(s.modelLoadingAria)}"></progress>`;
     } else if (status === "ready") {
       statusEl.className = "notice notice-ok";
-      statusEl.innerHTML = `<strong>${s.modelReady}</strong> ${s.versionWord} ${bidi(modelVersion ?? client.modelVersion ?? s.unknownWord)}${detail?.backend || client.backend ? ` · ${s.backendWord} ${bidi(detail?.backend ?? client.backend)}` : ""}. ${s.analysedOnDevice}`;
+      statusEl.innerHTML = `<strong>${s.modelReady}</strong> ${s.versionWord} ${bidi(modelVersion ?? client.modelVersion ?? s.unknownWord)}${detail?.backend || client.backend ? ` · ${s.backendWord} ${bidi(detail?.backend ?? client.backend)}` : ""}.`;
     } else {
       statusEl.className = "notice notice-warn";
       statusEl.innerHTML = `<strong>${s.modelUnavailable}</strong> ${s.modelUnavailableText}`;
@@ -1614,14 +1913,19 @@ export function initDetector(urls: DetectorUrls): void {
   const analyseMenu = $("analyse-menu");
   const analyseMenuBtn = $("btn-analyse-menu");
   const closeAnalyseMenu = () => {
-    if (analyseMenu) analyseMenu.hidden = true;
     analyseMenuBtn?.setAttribute("aria-expanded", "false");
+    if (analyseMenu && !analyseMenu.hidden) {
+      void holdOpenExit(analyseMenu, "menu").then((done) => { if (done) analyseMenu.hidden = true; });
+    }
   };
   analyseMenuBtn?.addEventListener("click", () => {
     if (!analyseMenu) return;
-    const opening = analyseMenu.hidden;
-    analyseMenu.hidden = !opening;
-    analyseMenuBtn.setAttribute("aria-expanded", String(opening));
+    const opening = analyseMenuBtn.getAttribute("aria-expanded") !== "true";
+    if (opening) {
+      cancelExit(analyseMenu);
+      analyseMenu.hidden = false;
+      analyseMenuBtn.setAttribute("aria-expanded", "true");
+    } else closeAnalyseMenu();
   });
   document.addEventListener("click", (event) => {
     if (analyseMenu && !analyseMenu.hidden && !(event.target as HTMLElement).closest(".split-btn")) {
@@ -1912,6 +2216,42 @@ export function initDetector(urls: DetectorUrls): void {
     });
   });
 
+  // Results sort + cards/compact toggle (toggle persisted).
+  $<HTMLSelectElement>("results-sort")?.addEventListener("change", (event) => {
+    const value = (event.target as HTMLSelectElement).value;
+    resultsSort = value === "highest" || value === "class" ? value : "newest";
+    renderResults();
+  });
+  document.querySelectorAll<HTMLButtonElement>("[data-results-view]").forEach((button) => {
+    button.addEventListener("click", () => {
+      resultsView = button.getAttribute("data-results-view") === "compact" ? "compact" : "cards";
+      try { localStorage.setItem("apissight-result-view", resultsView); } catch { /* session only */ }
+      renderResults();
+    });
+  });
+
+  // Charts tab: export all charts as ZIP / PDF report.
+  onClick("btn-charts-export-zip", () => void exportAllCharts("zip"));
+  onClick("btn-charts-export-pdf", () => void exportAllCharts("pdf"));
+  const chartBackgroundSelect = $<HTMLSelectElement>(
+    "setting-chart-export-background",
+  );
+  if (chartBackgroundSelect) {
+    chartBackgroundSelect.value = settings.chartExportBackground ?? "light";
+    chartBackgroundSelect.addEventListener("change", () => {
+      const value = chartBackgroundSelect.value;
+      settings.chartExportBackground =
+        value === "current" || value === "transparent" ? value : "light";
+      chartBackgroundSelect.value = settings.chartExportBackground;
+      saveSettings(settings);
+      setChartExportContext({
+        background: settings.chartExportBackground,
+        modelVersion: client.modelVersion || "unknown",
+        onToast: toast,
+      });
+    });
+  }
+
   // Charts render correctly when their tab becomes visible.
   document.getElementById("detector-tabs-tab-charts")?.addEventListener("click", () => {
     void refreshCharts();
@@ -1922,8 +2262,10 @@ export function initDetector(urls: DetectorUrls): void {
     button.addEventListener("click", () => {
       const menu = document.getElementById("export-menu-menu");
       const btn = document.getElementById("export-menu-btn");
-      if (menu) menu.hidden = true;
       if (btn) btn.setAttribute("aria-expanded", "false");
+      if (menu && !menu.hidden) {
+        void holdOpenExit(menu, "menu").then((done) => { if (done) menu.hidden = true; });
+      }
     });
   });
 
@@ -1935,7 +2277,12 @@ export function initDetector(urls: DetectorUrls): void {
   window.addEventListener("offline", updateOnline);
   updateOnline();
 
-  client.onStatus((status, reason, modelVersion, detail) => setStatusBanner(status, reason, modelVersion, detail));
+  client.onStatus((status, reason, modelVersion, detail) => {
+    setStatusBanner(status, reason, modelVersion, detail);
+    if (modelVersion) {
+      setChartExportContext({ modelVersion, onToast: toast });
+    }
+  });
   queue.onChange = () => {
     // Release full snapshot PNGs once analysed (see decision note in the
     // video section); failed snapshots keep theirs for Retry.

@@ -25,6 +25,7 @@ import {
   type DetectorLang,
 } from "./strings.ts";
 import { classesAboveThreshold, normalizeThreshold } from "./threshold.ts";
+import { decisionFor } from "./decision.ts";
 import { formatTimestamp, snapshotFileName } from "./video.ts";
 
 /** Snapshot queue/export file name ("clip @ 0:12.png"); see video.ts. */
@@ -110,6 +111,8 @@ export function rowsFromItems(
         .map((entry) => `${entry.rawLabel} ${(entry.probability * 100).toFixed(1)}%`)
         .join("; "),
       [s.exportThresholdUsed]: `${Math.round(t * 100)}%`,
+      [s.exportDecision]: decisionFor(item, lang).tag,
+      [s.exportVerdict]: decisionFor(item, lang).verdict,
       // D2b: video group + actual snapshot timestamp. Columns are always
       // present (stable spreadsheet schema) and empty for photos.
       [video.exportVideo]: item.videoGroupName ?? "",
@@ -134,7 +137,7 @@ function downloadBlob(filename: string, blob: Blob): void {
   document.body.appendChild(anchor);
   anchor.click();
   anchor.remove();
-  URL.revokeObjectURL(url);
+  window.setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
 
 function stamp(modelVersion: string): string {
@@ -211,6 +214,8 @@ export function buildJsonText(
             videoTimestamp: formatTimestamp(item.videoTimestampSec),
           }
         : {}),
+      decision: decisionFor(item, lang).tag,
+      verdict: decisionFor(item, lang).verdict,
       above_threshold: classesAboveThreshold(item.stage2Probabilities, t).map(
         (entry) => ({ label: entry.rawLabel, probability: entry.probability }),
       ),
@@ -366,6 +371,13 @@ export async function buildPdfBytes(
     const stage2Lines = doc.splitTextToSize(stage2Line, pageWidth - textX - margin);
     doc.text(stage2Lines, textX, stage2Y);
     let cursorY = stage2Y + 6 + (stage2Lines.length - 1) * 4.5;
+    const decision = decisionFor(item, pdfLang);
+    const decisionLines = doc.splitTextToSize(
+      `${s.exportDecision}: ${decision.tag}. ${decision.verdict}`,
+      pageWidth - textX - margin,
+    );
+    doc.text(decisionLines, textX, cursorY);
+    cursorY += 6 + (decisionLines.length - 1) * 4.5;
     const above = classesAboveThreshold(item.stage2Probabilities, threshold);
     if (above.length > 0) {
       const list = above

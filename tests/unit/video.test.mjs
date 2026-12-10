@@ -147,7 +147,7 @@ test("summary counts only, chronological cells, no diagnosis", () => {
   assert.equal(summary.framesAnalysed, 4);
   assert.equal(summary.notHoneybee, 1);
   assert.equal(summary.healthy, 1);
-  assert.equal(summary.diseased, 2);
+  assert.equal(summary.possibleDisease, 2);
   assert.deepEqual(summary.topClassCounts, [
     { label: "Healthy Honey Bee or Healthy Beehive", count: 1 },
     { label: "Varroa Mite Infestation", count: 2 },
@@ -167,7 +167,7 @@ test("summary counts only, chronological cells, no diagnosis", () => {
     { id: "q3", videoTimestampSec: 4, result: null },
   ]);
   assert.equal(fromQueue.analysed, 2);
-  assert.equal(fromQueue.diseased, 1);
+  assert.equal(fromQueue.possibleDisease, 1);
   assert.equal(fromQueue.cells[0].queueId, "q1");
 });
 

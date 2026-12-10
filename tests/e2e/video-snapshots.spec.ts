@@ -155,18 +155,20 @@ test("remove snapshot, analyse selected only, timestamps + summary, then images 
     "at 0:05",
   ]);
   await expect(page.locator(".result-card")).toHaveCount(4, { timeout: 240_000 });
+  // Results default to newest first, so snapshots show in reverse
+  // analysis order; the queue above stays chronological.
   await expect(page.locator(".result-card .chip-video-time")).toHaveText([
-    "at 0:02",
-    "at 0:03",
-    "at 0:04",
     "at 0:05",
+    "at 0:04",
+    "at 0:03",
+    "at 0:02",
   ]);
   // Per-snapshot results: every card has its own Stage 1 outcome.
   await expect(page.locator(".result-card .score-row").first()).toBeVisible();
 
   // Non-diagnostic summary card with one hex cell per analysed frame.
   await expect(page.locator("#video-summaries .video-summary")).toHaveCount(1);
-  await expect(page.locator(".video-summary")).toContainText("4 frame(s) analysed");
+  await expect(page.locator(".video-summary")).toContainText("4 frames analysed");
   await expect(page.locator(".video-summary")).toContainText("not a diagnosis for the video");
   await expect(page.locator(".hex-cell")).toHaveCount(4);
   await expect(page.locator(".hex-cell")).toHaveText(["0:02", "0:03", "0:04", "0:05"]);

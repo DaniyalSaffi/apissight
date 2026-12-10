@@ -68,8 +68,17 @@ test("outcome tiles: healthy / possible disease / not a honeybee", () => {
   assert.deepEqual(tiles, {
     healthy: 1,
     possibleDisease: 2,
+    uncertain: 0,
     notHoneybee: 1,
     total: 4,
+  });
+  // Top score under 50% is Uncertain, whatever the top class.
+  const weak = outcomeTiles([
+    item({ stage2Confidence: 0.41 }),
+    item({ stage2: LABELS[2], stage2Confidence: 0.49 }),
+  ]);
+  assert.deepEqual(weak, {
+    healthy: 0, possibleDisease: 0, uncertain: 2, notHoneybee: 0, total: 2,
   });
 });
 

@@ -198,8 +198,16 @@ test("audit detector controls: analyse, pause, resume, stop, restart, remove, cl
   // Every export downloads a non-empty file.
   for (const id of ["#btn-export-csv", "#btn-export-json", "#btn-export-xlsx", "#btn-export-pdf"]) {
     await page.locator("#export-menu-btn").click();
+    // The menu must actually be open before choosing: a click swallowed
+    // by the previous menu's exit animation would otherwise hang here.
+    await expect(page.locator("#export-menu-btn")).toHaveAttribute("aria-expanded", "true");
+    await expect(page.locator("#export-menu-menu")).toBeVisible();
+    await expect(page.locator(id)).toBeVisible();
     await expect(page.locator(id)).toBeEnabled();
-    const [download] = await Promise.all([page.waitForEvent("download"), page.locator(id).click()]);
+    const [download] = await Promise.all([
+      page.waitForEvent("download", { timeout: 60_000 }),
+      page.locator(id).click(),
+    ]);
     const path = await download.path();
     expect(path, `${id} download path`).toBeTruthy();
     expect(statSync(path!).size, `${id} download size`).toBeGreaterThan(0);

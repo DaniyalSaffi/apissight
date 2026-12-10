@@ -9,6 +9,11 @@
  * are mapped here at the client/UI layer.
  */
 
+import {
+  countedClasses, countedFiles, countedFrames, countedImages, countedResults,
+  countedRuns, countedSnapshots, countedVideos, formatCount, formatPlural,
+} from "./plurals.ts";
+
 export type DetectorLang = "en" | "de" | "ur";
 
 export function normalizeDetectorLang(lang: string | null | undefined): DetectorLang {
@@ -50,7 +55,7 @@ const en = {
     "The explanation below still applies, but no analysis can run without JavaScript.",
   dropzoneStrong: "Drop images or a short video here, paste an image, or choose files.",
   dropzoneHelp:
-    "JPEG, PNG, or WebP images up to 20 MB each, or a short video (up to 3 minutes) for snapshots. Larger files are refused with a clear message. On a phone, choosing files offers the camera, including recording a video. Everything is analysed on this device and is not uploaded.",
+    "JPEG, PNG, or WebP images up to 20 MB each, or a short video (up to 3 minutes) for snapshots. Larger files are refused with a clear message. On a phone, choosing files offers the camera, including recording a video.",
   dropzoneRelease: "Release to add",
   trySample: "Try a sample",
   sampleIntro:
@@ -85,7 +90,7 @@ const en = {
   resultsEmpty:
     "No results yet. Add images and analyse them, or view a saved run in History.",
   chartsHeading: "Charts",
-  chartsEmpty: "Charts appear here once images have been analysed.",
+  chartsEmpty: "Analyse an image to see charts",
   chartOutcomesCaption: "Results by top prediction",
   chartDiseaseCaption: "Classes above the threshold",
   chartConfidenceCaption: "Average model score",
@@ -93,22 +98,23 @@ const en = {
   chartDiseaseAria: "Stage 2 labels chart",
   chartConfidenceAria: "Average model score chart",
   chartTopPredictionTitle: "Results by top prediction",
-  chartTopPredictionSubtitle: "{n} images, counted by top prediction",
+  chartTopPredictionSubtitle: "{images}, counted by top prediction",
   chartAboveThresholdTitle: "Classes above the threshold",
-  chartAboveThresholdSubtitle: "{n} images; classes scoring at least {threshold}%; an image can count more than once",
+  chartAboveThresholdSubtitle: "{images}; classes scoring at least {threshold}%; an image can count more than once",
   chartAverageModelScore: "Average model score",
-  chartAverageModelScoreSubtitle: "Mean top score across {n} images (Stage 2: {total} images); not accuracy",
+  chartAverageModelScoreSubtitle: "Mean top score across {images} (Stage 2: {totalImages}); not accuracy",
   chartHistogramTitle: "Top scores",
-  chartHistogramSubtitle: "{n} images by their top model score",
+  chartHistogramSubtitle: "{images} by their top model score",
   chartHistoryTitle: "Analyses over time",
-  chartHistorySubtitle: "{n} analyses by day",
-  chartHistoryTableSubtitle: "{n} analyses; fewer than 7 days, shown as a table",
+  chartHistorySubtitle: "{analyses} by day",
+  chartHistoryTableSubtitle: "{analyses}; fewer than 7 days, shown as a table",
   chartClassScoresTitle: "Class scores for this image",
   chartClassScoresSubtitle: "Model score per class, 0 to 100%",
   chartVideoScoresTitle: "Stage 2 scores over time",
-  chartVideoScoresSubtitle: "{n} snapshots; gaps where Stage 2 did not run",
+  chartVideoScoresSubtitle: "{snapshots}; gaps where Stage 2 did not run",
   chartHealthyTile: "Healthy",
   chartPossibleDisease: "Possible disease",
+  chartUncertain: "Uncertain",
   chartNotHoneybee: "Not a honeybee",
   chartImagesAxis: "Images",
   chartTopScoreAxis: "Top score (%)",
@@ -125,6 +131,32 @@ const en = {
   chartBinColumn: "Top score (%)",
   chartDateColumn: "Day",
   chartNoData: "No data yet.",
+  chartNotHoneybeeImage: "Not a honeybee image",
+  pluralImages: { one: "{n} image", other: "{n} images" },
+  pluralAnalyses: { one: "{n} analysis", other: "{n} analyses" },
+  pluralSnapshots: { one: "{n} snapshot", other: "{n} snapshots" },
+  pluralClasses: { one: "{n} class", other: "{n} classes" },
+  pluralRuns: { one: "{n} run", other: "{n} runs" },
+  pluralFiles: { one: "{n} file", other: "{n} files" },
+  pluralFrames: { one: "{n} frame", other: "{n} frames" },
+  pluralVideos: { one: "{n} video", other: "{n} videos" },
+  pluralResults: { one: "{n} result", other: "{n} results" },
+  chartExport: "Export chart",
+  chartExportAll: "Export all charts",
+  chartExportZip: "ZIP (PNG, SVG and CSV)",
+  chartExportPdfReport: "PDF report",
+  chartExportNoData: "Analyse an image first to export charts",
+  chartExportDone: (file: string) => `Chart exported: ${file}`,
+  chartExportAllDone: (file: string) => `Charts exported: ${file}`,
+  chartExportFailed: (detail: string) => `Chart export failed: ${detail}`,
+  chartExportFooter: (modelVersion: string, date: string) =>
+    `ApisSight \u00b7 Model ${modelVersion} \u00b7 ${date} \u00b7 Model prediction, not a diagnosis`,
+  chartExportBackgroundLabel: "Chart export background",
+  chartExportBackgroundHelp:
+    "Background used when a chart is exported as PNG, SVG, ZIP or PDF.",
+  chartExportBackgroundLight: "Light",
+  chartExportBackgroundCurrent: "Current theme",
+  chartExportBackgroundTransparent: "Transparent",
   historyHeading: "History",
   historyNote: "Saved runs stay on this device, in this browser.",
   saveRun: "Save this run",
@@ -193,21 +225,37 @@ const en = {
   statusSkipped: "Skipped",
   analyseThisImage: "Analyse this image",
   remove: "Remove",
-  chipInvalid: "Invalid",
+  chipInvalid: "Not a honeybee",
   chipHealthy: "Healthy",
-  chipDiseased: "Diseased",
-  verdictInvalid: "Not a honeybee or beehive photo. Stage 2 was skipped.",
-  verdictHealthy: "No visible sign of the three diseases in this photo.",
-  verdictDiseased: (label: string) =>
-    `Possible sign of ${label}. Confirm with an inspector or lab.`,
+  decisionHealthy: "Healthy",
+  decisionPossiblyHealthy: "Possibly healthy",
+  decisionUncertain: "Uncertain",
+  decisionSignsOf: (label: string) => `Signs of ${label}`,
+  decisionPossibleDisease: "Possible disease",
+  decisionNotBee: "Not a honeybee",
+  verdictHealthyStrong:
+    "The model found no sign of the three diseases in this photo.",
+  verdictPossiblyHealthy:
+    "The model leans healthy, but the top score is below 80%.",
+  verdictSignsStrong: (label: string) => `Strong signal for ${label}.`,
+  verdictPossibleDisease: (label: string) => `Possible sign of ${label}.`,
+  verdictUncertain: (label: string, percent: string) =>
+    `The model is not sure. Closest: ${label} (${percent}).`,
+  verdictNotBee:
+    "Stage 1 did not recognise a honeybee or beehive, so Stage 2 was skipped.",
+  verdictInvalid:
+    "Stage 1 did not recognise a honeybee or beehive, so Stage 2 was skipped.",
+  verdictHealthy:
+    "The model found no sign of the three diseases in this photo.",
   diseaseFallback: "disease",
   confidenceWord: "confidence",
   confidenceAria: (percent: string) => `Confidence ${percent}`,
-  lowConfidenceWarning:
-    "Low confidence. Treat this result with extra caution and confirm with an inspector or lab.",
+  lowConfidence: "Low confidence",
+  lowConfidenceTooltip: (percent: string) =>
+    `The model's top score is below ${percent}`,
   details: "Details",
   analysedAt: (when: string) => `Analysed ${when}`,
-  invalidStage2Skipped: "Invalid image — Stage 2 skipped",
+  invalidStage2Skipped: "Not a honeybee — Stage 2 skipped",
   allProbabilities: "All probabilities",
   resultLimits:
     "Limits: Stage 1 can accept some non-honeybee images with high confidence, and Stage 2 always chooses one of its four labels for images that pass. Close-ups of comb, larvae or mites without bees may be rejected. This is not a measured error rate.",
@@ -218,7 +266,7 @@ const en = {
     "For wrong-result reports, do not attach photos containing people or location data.",
   viewingRun: (createdAt: string, modelVersion: string) =>
     `Viewing a saved run from ${createdAt} (model ${modelVersion}). Use "Back to current results" to return.`,
-  historyImages: (count: number) => `${count} image(s)`,
+  historyImages: (count: number) => countedImages("en", count),
   modelWord: "model",
   view: "View",
   deleteWord: "Delete",
@@ -231,7 +279,7 @@ const en = {
   analysisStopped: "Analysis stopped.",
   analysisFinished: "Analysis finished.",
   skippedFile: (name: string, problem: string) => `Skipped ${name}: ${problem}.`,
-  addedImages: (count: number) => `${count} image(s) added to the queue.`,
+  addedImages: (count: number) => `${countedImages("en", count)} added to the queue.`,
   sampleAddedWait: "Sample added. Analysis starts when the model is ready.",
   couldNotLoadSample: (detail: string) => `Could not load the sample: ${detail}`,
   sampleFetchFailed: (status: number) => `sample fetch failed (${status})`,
@@ -255,6 +303,30 @@ const en = {
   // Queue validation and queue errors (queue.ts)
 
   // Flexible analysis + threshold results (D2a)
+  summaryAnalysed: "Analysed",
+  summaryHealthy: "Healthy",
+  summaryPossibleDisease: "Possible disease",
+  summaryUncertain: "Uncertain",
+  summaryNotBee: "Not a honeybee",
+  decisionFilterLabel: "Filter results by decision",
+  sortLabel: "Sort results",
+  sortNewest: "Newest first",
+  sortHighest: "Highest score",
+  sortClass: "Class",
+  viewCards: "Cards",
+  viewCompact: "Compact",
+  viewToggleLabel: "Result layout",
+  resultActions: "Result actions",
+  stageFlowSkipped: "skipped",
+  honeybeeWord: "Honeybee",
+  scoreUnderRing: "score",
+  savedRunsCount: (count: number) => countedRuns("en", count),
+  countedImagesText: (count: number) => countedImages("en", count),
+  countedClassesText: (count: number) => countedClasses("en", count),
+  countedFilesText: (count: number) => countedFiles("en", count),
+  countedFramesText: (count: number) => countedFrames("en", count),
+  countedResultsText: (count: number) => countedResults("en", count),
+  stage2CountText: (count: number) => `Stage 2: ${countedImages("en", count)}`,
   statusNew: "New",
   statusPending: "Pending",
   statusCompleted: "Completed",
@@ -266,25 +338,25 @@ const en = {
   invertSelection: "Invert selection",
   selectNew: "Select new",
   selectImageAria: (name: string) => `Select ${name}`,
-  selectedCount: (count: number) => `${count} selected`,
+  selectedCount: (count: number) => `${formatCount("en", count)} selected`,
   justAdded: "Just added",
   itemMenu: "Image actions",
   reanalyse: "Re-analyse",
   retry: "Retry",
   clearAll: "Clear all",
   clearAllConfirm: "Remove all images and results from this page?",
-  clearedAll: (count: number) => `${count} image(s) removed.`,
+  clearedAll: (count: number) => `${countedImages("en", count)} removed.`,
   undo: "Undo",
   addToCurrentRun: "Add to current run",
-  addedToRun: (count: number) => `${count} image(s) added to the current run.`,
+  addedToRun: (count: number) => `${countedImages("en", count)} added to the current run.`,
   analyseMenuLabel: "Analyse options",
-  analyseNew: (count: number) => `Analyse new (${count})`,
-  analyseSelected: (count: number) => `Analyse selected (${count})`,
-  analyseNotYet: (count: number) => `Analyse not yet analysed (${count})`,
-  analyseAllCount: (count: number) => `Analyse all (${count})`,
-  reanalyseSelected: (count: number) => `Re-analyse selected (${count})`,
-  reanalyseCompleted: (count: number) => `Re-analyse all completed (${count})`,
-  retryFailed: (count: number) => `Retry failed (${count})`,
+  analyseNew: (count: number) => `Analyse new (${formatCount("en", count)})`,
+  analyseSelected: (count: number) => `Analyse selected (${formatCount("en", count)})`,
+  analyseNotYet: (count: number) => `Analyse not yet analysed (${formatCount("en", count)})`,
+  analyseAllCount: (count: number) => `Analyse all (${formatCount("en", count)})`,
+  reanalyseSelected: (count: number) => `Re-analyse selected (${formatCount("en", count)})`,
+  reanalyseCompleted: (count: number) => `Re-analyse all completed (${formatCount("en", count)})`,
+  retryFailed: (count: number) => `Retry failed (${formatCount("en", count)})`,
   thresholdLabel: "Show classes \u2265",
   thresholdSettingLabel: "Show Stage 2 classes at or above",
   thresholdHelp: "Classes at or above this score are listed on each result card. The top prediction stays the official result.",
@@ -346,8 +418,8 @@ const en = {
 
   // Charts (charts.ts)
   chartHealthy: "Healthy",
-  chartDiseased: "Diseased",
-  chartInvalidImage: "Invalid image",
+  chartDecisionDisease: "Possible disease",
+  chartInvalidImage: "Not a honeybee",
   chartImages: "Images",
   chartStage1Avg: "Stage 1 (avg)",
   chartStage2Avg: "Stage 2 (avg)",
@@ -367,7 +439,9 @@ const en = {
   exportTool: "ApisSight detector",
   exportCsvTitle: (modelVersion: string, exportedAt: string) =>
     `# ApisSight detector results — model ${modelVersion} — exported ${exportedAt}`,
-  exportNotice: "Decision support only. Confirm with a qualified inspector or lab.",
+  exportNotice: "Model prediction, not a diagnosis. Decision support only.",
+  exportDecision: "Decision",
+  exportVerdict: "Verdict",
   exportJsonToolKey: "tool",
   exportJsonModelKey: "modelVersion",
   exportJsonExportedKey: "exportedAt",
@@ -381,7 +455,7 @@ const en = {
   exportMetaNotice: "Notice",
   exportPdfTitle: "ApisSight detector results",
   exportPdfModelExported: (modelVersion: string, exportedAt: string) =>
-    `Model: ${modelVersion}  •  Exported: ${exportedAt}`,
+    `Model: ${modelVersion} • Exported: ${exportedAt}`,
   exportPdfStage1: (label: string, percent: string, valid: boolean) =>
     `Stage 1: ${label} (${percent}%) — ${valid ? "valid" : "invalid image"}`,
   exportPdfStage2Skipped: "Stage 2: skipped (invalid image)",
@@ -399,13 +473,12 @@ const en = {
   videoIntervalSec: (sec: string) => `${sec} s`,
   videoCustom: "Custom",
   videoCustomLabel: "Custom interval in seconds (0.5 to 60)",
-  videoEstimate: (count: number) =>
-    count === 1 ? "about 1 snapshot" : `about ${count} snapshots`,
+  videoEstimate: (count: number) => `about ${countedSnapshots("en", count)}`,
   videoOverCap: (count: number, cap: number) =>
-    `${count} snapshots is more than the limit of ${cap} per video. Use a longer interval, or raise the limit in Settings (maximum 120).`,
+    `${countedSnapshots("en", count)} is more than the limit of ${formatCount("en", cap)} per video. Use a longer interval, or raise the limit in Settings (maximum 120).`,
   videoUseInterval: (sec: string) => `Use ${sec} s instead`,
   videoExtract: "Extract snapshots",
-  videoExtracting: (done: number, total: number) => `Extracting ${done} of ${total}`,
+  videoExtracting: (done: number, total: number) => `Extracting ${formatCount("en", done)} of ${formatCount("en", total)}`,
   videoCancel: "Cancel",
   videoExtractionCancelled: "Extraction cancelled. Snapshots taken so far are kept below.",
   videoFrameFailed: "Could not read this frame",
@@ -413,12 +486,9 @@ const en = {
   videoRemoveSnapshot: (time: string) => `Remove snapshot at ${time}`,
   videoPreviewSnapshot: (time: string) => `Larger preview of snapshot at ${time}`,
   videoRemoveSelected: "Remove selected",
-  videoAnalyseSelected: (count: number) => `Analyse selected snapshots (${count})`,
-  videoAnalyseAll: (count: number) => `Analyse all snapshots (${count})`,
-  videoSnapshotsAdded: (count: number) =>
-    count === 1
-      ? "1 snapshot added to the queue below."
-      : `${count} snapshots added to the queue below.`,
+  videoAnalyseSelected: (count: number) => `Analyse selected snapshots (${formatCount("en", count)})`,
+  videoAnalyseAll: (count: number) => `Analyse all snapshots (${formatCount("en", count)})`,
+  videoSnapshotsAdded: (count: number) => `${countedSnapshots("en", count)} added to the queue below.`,
   videoGroupAnalyse: "Analyse group",
   videoReextract: "Re-extract snapshots",
   videoNoLongerAvailable:
@@ -429,8 +499,9 @@ const en = {
   videoSummaryTitle: (name: string) => `Video summary: ${name}`,
   videoSummaryNote:
     "Counts of the snapshot results only. This is not a diagnosis for the video as a whole; each snapshot keeps its own result above.",
-  videoSummaryFrames: (count: number) => `${count} frame(s) analysed`,
-  videoSummaryNotHoneybee: (count: number) => `${count} not a honeybee image`,
+  videoSummaryFrames: (count: number) => `${countedFrames("en", count)} analysed`,
+  videoSummaryNotHoneybee: (count: number) =>
+    formatPlural("en", count, { one: "{n} not a honeybee image", other: "{n} not honeybee images" }),
   videoSummaryCell: (time: string, label: string) => `Snapshot at ${time}: ${label}`,
   videoErrTooLarge: (maxMb: number) =>
     `This video is too large (limit ${maxMb} MB). Please choose a shorter or smaller video, or raise the limit in Settings (maximum 300 MB).`,
@@ -447,7 +518,7 @@ const en = {
   videoErrMemory:
     "Extraction stopped to protect memory: the snapshots taken so far are kept. Analyse or remove some, or use a longer interval.",
   videoErrSeekSome: (count: number) =>
-    `${count} frame(s) could not be read and are marked below. The rest can still be analysed.`,
+    `${countedFrames("en", count)} could not be read and are marked below. The rest can still be analysed.`,
   videoSettingsSize: "Video: maximum file size (MB)",
   videoSettingsSizeHelp: "Hard limit 300 MB. Larger videos are refused with a message.",
   videoSettingsDuration: "Video: maximum length (seconds)",
@@ -461,23 +532,20 @@ const en = {
   exportPdfVideo: (name: string, time: string) => `Video: ${name} at ${time}`,
   videoProbing: "Reading this video\u2026",
   videoLimits: (maxMb: number, maxSec: number, maxFrames: number) =>
-    `Limits for this video: up to ${maxMb} MB, ${maxSec} seconds, and ${maxFrames} snapshots. You can lower or raise them in Settings, up to the hard limits.`,
+    `Limits for this video: up to ${maxMb} MB, ${maxSec} seconds, and ${countedSnapshots("en", maxFrames)}. You can lower or raise them in Settings, up to the hard limits.`,
   videoScrubberLabel: "Video position",
   videoPlay: "Play",
   videoPause: "Pause",
   videoQueued: (count: number) =>
-    `${count} more video(s) waiting. Close this panel to open the next one.`,
+    `${countedVideos("en", count)} more waiting. Close this panel to open the next one.`,
   videoClosePreview: "Close preview",
-  videoGroupCount: (count: number) =>
-    count === 1 ? "1 snapshot" : `${count} snapshots`,
+  videoGroupCount: (count: number) => countedSnapshots("en", count),
   videoReleasedNote:
     "The full snapshot image was released after analysis to save memory, so this snapshot cannot be re-analysed. Use \u201cRe-extract snapshots\u201d on the video group to extract it again.",
   videoSummaryLegend: "One cell per analysed snapshot, in video order:",
-  videoSummaryClassCount: (label: string, count: number) => `${label}: ${count}`,
+  videoSummaryClassCount: (label: string, count: number) => `${label}: ${formatCount("en", count)}`,
   videoHistoryGroup: (name: string, count: number, times: string) =>
-    count === 1
-      ? `Video ${name}: 1 snapshot at ${times}`
-      : `Video ${name}: ${count} snapshots at ${times}`,
+    `Video ${name}: ${countedSnapshots("en", count)} at ${times}`,
   videoErrCorrupted:
     "This video appears to be damaged and could not be read. Please try another copy, for example MP4 (H.264) or WebM.",
   exportPdfAnalysed: (when: string) => `Analysed: ${when}`,
@@ -521,7 +589,7 @@ const de: DetectorStrings = {
   dropzoneStrong:
     "Ziehen Sie Bilder oder ein kurzes Video hierher, fügen Sie ein Bild ein oder wählen Sie Dateien aus.",
   dropzoneHelp:
-    "JPEG-, PNG- oder WebP-Bilder bis zu 20 MB pro Bild, oder ein kurzes Video (bis zu 3 Minuten) für Schnappschüsse. Größere Dateien werden mit einer klaren Meldung abgelehnt. Auf dem Telefon bietet die Dateiauswahl auch die Kamera an, einschließlich Videoaufnahme. Alles wird auf diesem Gerät analysiert und nicht hochgeladen.",
+    "JPEG-, PNG- oder WebP-Bilder bis zu 20 MB pro Bild, oder ein kurzes Video (bis zu 3 Minuten) für Schnappschüsse. Größere Dateien werden mit einer klaren Meldung abgelehnt. Auf dem Telefon bietet die Dateiauswahl auch die Kamera an, einschließlich Videoaufnahme.",
   dropzoneRelease: "Loslassen zum Hinzufügen",
   trySample: "Beispiel ausprobieren",
   sampleIntro:
@@ -556,7 +624,7 @@ const de: DetectorStrings = {
   resultsEmpty:
     "Noch keine Ergebnisse. Fügen Sie Bilder hinzu und analysieren Sie sie, oder sehen Sie sich einen gespeicherten Lauf im Verlauf an.",
   chartsHeading: "Diagramme",
-  chartsEmpty: "Diagramme erscheinen hier, sobald Bilder analysiert wurden.",
+  chartsEmpty: "Analysieren Sie ein Bild, um Diagramme zu sehen",
   chartOutcomesCaption: "Ergebnisse nach höchster Vorhersage",
   chartDiseaseCaption: "Klassen über der Schwelle",
   chartConfidenceCaption: "Durchschnittlicher Modellwert",
@@ -564,22 +632,23 @@ const de: DetectorStrings = {
   chartDiseaseAria: "Diagramm der Bezeichnungen der Stufe 2",
   chartConfidenceAria: "Diagramm des durchschnittlichen Modellwerts",
   chartTopPredictionTitle: "Ergebnisse nach höchster Vorhersage",
-  chartTopPredictionSubtitle: "{n} Bilder, gezählt nach höchster Vorhersage",
+  chartTopPredictionSubtitle: "{images}, gezählt nach höchster Vorhersage",
   chartAboveThresholdTitle: "Klassen über der Schwelle",
-  chartAboveThresholdSubtitle: "{n} Bilder; Klassen mit mindestens {threshold} %; ein Bild kann mehrfach zählen",
+  chartAboveThresholdSubtitle: "{images}; Klassen mit mindestens {threshold} %; ein Bild kann mehrfach zählen",
   chartAverageModelScore: "Durchschnittlicher Modellwert",
-  chartAverageModelScoreSubtitle: "Mittlerer Höchstwert über {n} Bilder (Stufe 2: {total} Bilder); keine Genauigkeit",
+  chartAverageModelScoreSubtitle: "Mittlerer Höchstwert über {images} (Stufe 2: {totalImages}); keine Genauigkeit",
   chartHistogramTitle: "Höchstwerte",
-  chartHistogramSubtitle: "{n} Bilder nach ihrem höchsten Modellwert",
+  chartHistogramSubtitle: "{images} nach ihrem höchsten Modellwert",
   chartHistoryTitle: "Analysen im Zeitverlauf",
-  chartHistorySubtitle: "{n} Analysen pro Tag",
-  chartHistoryTableSubtitle: "{n} Analysen; weniger als 7 Tage, als Tabelle gezeigt",
+  chartHistorySubtitle: "{analyses} pro Tag",
+  chartHistoryTableSubtitle: "{analyses}; weniger als 7 Tage, als Tabelle gezeigt",
   chartClassScoresTitle: "Klassenwerte für dieses Bild",
   chartClassScoresSubtitle: "Modellwert je Klasse, 0 bis 100 %",
   chartVideoScoresTitle: "Werte der Stufe 2 im Zeitverlauf",
-  chartVideoScoresSubtitle: "{n} Schnappschüsse; Lücken, wo Stufe 2 nicht lief",
+  chartVideoScoresSubtitle: "{snapshots}; Lücken, wo Stufe 2 nicht lief",
   chartHealthyTile: "Gesund",
   chartPossibleDisease: "Mögliche Krankheit",
+  chartUncertain: "Unsicher",
   chartNotHoneybee: "Keine Honigbiene",
   chartImagesAxis: "Bilder",
   chartTopScoreAxis: "Höchstwert (%)",
@@ -596,6 +665,32 @@ const de: DetectorStrings = {
   chartBinColumn: "Höchstwert (%)",
   chartDateColumn: "Tag",
   chartNoData: "Noch keine Daten.",
+  chartNotHoneybeeImage: "Kein Honigbienen-Bild",
+  pluralImages: { one: "{n} Bild", other: "{n} Bilder" },
+  pluralAnalyses: { one: "{n} Analyse", other: "{n} Analysen" },
+  pluralSnapshots: { one: "{n} Schnappschuss", other: "{n} Schnappschüsse" },
+  pluralClasses: { one: "{n} Klasse", other: "{n} Klassen" },
+  pluralRuns: { one: "{n} Lauf", other: "{n} Läufe" },
+  pluralFiles: { one: "{n} Datei", other: "{n} Dateien" },
+  pluralFrames: { one: "{n} Einzelbild", other: "{n} Einzelbilder" },
+  pluralVideos: { one: "{n} Video", other: "{n} Videos" },
+  pluralResults: { one: "{n} Ergebnis", other: "{n} Ergebnisse" },
+  chartExport: "Diagramm exportieren",
+  chartExportAll: "Alle Diagramme exportieren",
+  chartExportZip: "ZIP (PNG, SVG und CSV)",
+  chartExportPdfReport: "PDF-Bericht",
+  chartExportNoData: "Analysieren Sie zuerst ein Bild, um Diagramme zu exportieren",
+  chartExportDone: (file: string) => `Diagramm exportiert: ${file}`,
+  chartExportAllDone: (file: string) => `Diagramme exportiert: ${file}`,
+  chartExportFailed: (detail: string) => `Diagramm-Export fehlgeschlagen: ${detail}`,
+  chartExportFooter: (modelVersion: string, date: string) =>
+    `ApisSight \u00b7 Modell ${modelVersion} \u00b7 ${date} \u00b7 Modellvorhersage, keine Diagnose`,
+  chartExportBackgroundLabel: "Hintergrund für Diagramm-Exporte",
+  chartExportBackgroundHelp:
+    "Hintergrund beim Export eines Diagramms als PNG, SVG, ZIP oder PDF.",
+  chartExportBackgroundLight: "Hell",
+  chartExportBackgroundCurrent: "Aktuelles Design",
+  chartExportBackgroundTransparent: "Transparent",
   historyHeading: "Verlauf",
   historyNote: "Gespeicherte Läufe bleiben auf diesem Gerät in diesem Browser.",
   saveRun: "Diesen Lauf speichern",
@@ -665,21 +760,37 @@ const de: DetectorStrings = {
   statusSkipped: "Übersprungen",
   analyseThisImage: "Dieses Bild analysieren",
   remove: "Entfernen",
-  chipInvalid: "Ungültig",
+  chipInvalid: "Keine Honigbiene",
   chipHealthy: "Gesund",
-  chipDiseased: "Erkrankt",
-  verdictInvalid: "Kein Foto einer Honigbiene oder eines Bienenstocks. Stufe 2 wurde übersprungen.",
-  verdictHealthy: "Kein sichtbares Zeichen der drei Krankheiten auf diesem Foto.",
-  verdictDiseased: (label: string) =>
-    `Mögliches Zeichen von ${label}. Lassen Sie dies von einer Inspektorin, einem Inspektor oder einem Labor bestätigen.`,
+  decisionHealthy: "Gesund",
+  decisionPossiblyHealthy: "Möglicherweise gesund",
+  decisionUncertain: "Unsicher",
+  decisionSignsOf: (label: string) => `Anzeichen von ${label}`,
+  decisionPossibleDisease: "Mögliche Krankheit",
+  decisionNotBee: "Keine Honigbiene",
+  verdictHealthyStrong:
+    "Das Modell hat auf diesem Foto kein Anzeichen der drei Krankheiten gefunden.",
+  verdictPossiblyHealthy:
+    "Das Modell tendiert zu gesund, aber der höchste Wert liegt unter 80 %.",
+  verdictSignsStrong: (label: string) => `Starkes Signal für ${label}.`,
+  verdictPossibleDisease: (label: string) => `Mögliches Anzeichen von ${label}.`,
+  verdictUncertain: (label: string, percent: string) =>
+    `Das Modell ist nicht sicher. Am nächsten: ${label} (${percent}).`,
+  verdictNotBee:
+    "Stufe 1 hat keine Honigbiene oder keinen Bienenstock erkannt, daher wurde Stufe 2 übersprungen.",
+  verdictInvalid:
+    "Stufe 1 hat keine Honigbiene oder keinen Bienenstock erkannt, daher wurde Stufe 2 übersprungen.",
+  verdictHealthy:
+    "Das Modell hat auf diesem Foto kein Anzeichen der drei Krankheiten gefunden.",
   diseaseFallback: "Krankheit",
   confidenceWord: "Sicherheit",
   confidenceAria: (percent: string) => `Sicherheit ${percent}`,
-  lowConfidenceWarning:
-    "Niedrige Sicherheit. Behandeln Sie dieses Ergebnis mit besonderer Vorsicht und lassen Sie es von einer Inspektorin, einem Inspektor oder einem Labor bestätigen.",
+  lowConfidence: "Niedrige Sicherheit",
+  lowConfidenceTooltip: (percent: string) =>
+    `Der höchste Wert des Modells liegt unter ${percent}`,
   details: "Details",
   analysedAt: (when: string) => `Analysiert am ${when}`,
-  invalidStage2Skipped: "Ungültiges Bild — Stufe 2 übersprungen",
+  invalidStage2Skipped: "Keine Honigbiene — Stufe 2 übersprungen",
   allProbabilities: "Alle Wahrscheinlichkeiten",
   resultLimits:
     "Grenzen: Stufe 1 kann manche Bilder ohne Honigbienen mit hoher Sicherheit akzeptieren, und Stufe 2 wählt für Bilder, die bestehen, immer eine ihrer vier Bezeichnungen. Nahaufnahmen von Waben, Larven oder Milben ohne Bienen können abgelehnt werden. Dies ist keine gemessene Fehlerrate.",
@@ -690,7 +801,7 @@ const de: DetectorStrings = {
     "Hängen Sie bei Meldungen zu falschen Ergebnissen keine Fotos mit Personen oder Standortdaten an.",
   viewingRun: (createdAt: string, modelVersion: string) =>
     `Sie sehen einen gespeicherten Lauf vom ${createdAt} (Modell ${modelVersion}). Verwenden Sie „Zurück zu den aktuellen Ergebnissen“, um zurückzukehren.`,
-  historyImages: (count: number) => `${count} Bild(er)`,
+  historyImages: (count: number) => countedImages("de", count),
   modelWord: "Modell",
   view: "Ansehen",
   deleteWord: "Löschen",
@@ -704,7 +815,7 @@ const de: DetectorStrings = {
   analysisStopped: "Analyse gestoppt.",
   analysisFinished: "Analyse abgeschlossen.",
   skippedFile: (name: string, problem: string) => `${name} übersprungen: ${problem}.`,
-  addedImages: (count: number) => `${count} Bild(er) zur Warteschlange hinzugefügt.`,
+  addedImages: (count: number) => `${countedImages("de", count)} zur Warteschlange hinzugefügt.`,
   sampleAddedWait:
     "Beispiel hinzugefügt. Die Analyse beginnt, sobald das Modell bereit ist.",
   couldNotLoadSample: (detail: string) =>
@@ -731,6 +842,30 @@ const de: DetectorStrings = {
   genericError: "Fehler",
 
 
+  summaryAnalysed: "Analysiert",
+  summaryHealthy: "Gesund",
+  summaryPossibleDisease: "Mögliche Krankheit",
+  summaryUncertain: "Unsicher",
+  summaryNotBee: "Keine Honigbiene",
+  decisionFilterLabel: "Ergebnisse nach Entscheidung filtern",
+  sortLabel: "Ergebnisse sortieren",
+  sortNewest: "Neueste zuerst",
+  sortHighest: "Höchster Wert",
+  sortClass: "Klasse",
+  viewCards: "Karten",
+  viewCompact: "Kompakt",
+  viewToggleLabel: "Ergebnisansicht",
+  resultActions: "Ergebnisaktionen",
+  stageFlowSkipped: "übersprungen",
+  honeybeeWord: "Honigbiene",
+  scoreUnderRing: "Wert",
+  savedRunsCount: (count: number) => countedRuns("de", count),
+  countedImagesText: (count: number) => countedImages("de", count),
+  countedClassesText: (count: number) => countedClasses("de", count),
+  countedFilesText: (count: number) => countedFiles("de", count),
+  countedFramesText: (count: number) => countedFrames("de", count),
+  countedResultsText: (count: number) => countedResults("de", count),
+  stage2CountText: (count: number) => `Stufe 2: ${countedImages("de", count)}`,
   statusNew: "Neu",
   statusPending: "Ausstehend",
   statusCompleted: "Abgeschlossen",
@@ -742,25 +877,25 @@ const de: DetectorStrings = {
   invertSelection: "Auswahl umkehren",
   selectNew: "Neue auswählen",
   selectImageAria: (name: string) => `${name} auswählen`,
-  selectedCount: (count: number) => `${count} ausgewählt`,
+  selectedCount: (count: number) => `${formatCount("de", count)} ausgewählt`,
   justAdded: "Gerade hinzugefügt",
   itemMenu: "Bildaktionen",
   reanalyse: "Erneut analysieren",
   retry: "Erneut versuchen",
   clearAll: "Alle entfernen",
   clearAllConfirm: "Alle Bilder und Ergebnisse von dieser Seite entfernen?",
-  clearedAll: (count: number) => `${count} Bild(er) entfernt.`,
+  clearedAll: (count: number) => `${countedImages("de", count)} entfernt.`,
   undo: "Rückgängig",
   addToCurrentRun: "Zum aktuellen Lauf hinzufügen",
-  addedToRun: (count: number) => `${count} Bild(er) zum aktuellen Lauf hinzugefügt.`,
+  addedToRun: (count: number) => `${countedImages("de", count)} zum aktuellen Lauf hinzugefügt.`,
   analyseMenuLabel: "Analyseoptionen",
-  analyseNew: (count: number) => `Neue analysieren (${count})`,
-  analyseSelected: (count: number) => `Ausgewählte analysieren (${count})`,
-  analyseNotYet: (count: number) => `Noch nicht analysierte analysieren (${count})`,
-  analyseAllCount: (count: number) => `Alle analysieren (${count})`,
-  reanalyseSelected: (count: number) => `Ausgewählte erneut analysieren (${count})`,
-  reanalyseCompleted: (count: number) => `Alle abgeschlossenen erneut analysieren (${count})`,
-  retryFailed: (count: number) => `Fehlgeschlagene erneut versuchen (${count})`,
+  analyseNew: (count: number) => `Neue analysieren (${formatCount("de", count)})`,
+  analyseSelected: (count: number) => `Ausgewählte analysieren (${formatCount("de", count)})`,
+  analyseNotYet: (count: number) => `Noch nicht analysierte analysieren (${formatCount("de", count)})`,
+  analyseAllCount: (count: number) => `Alle analysieren (${formatCount("de", count)})`,
+  reanalyseSelected: (count: number) => `Ausgewählte erneut analysieren (${formatCount("de", count)})`,
+  reanalyseCompleted: (count: number) => `Alle abgeschlossenen erneut analysieren (${formatCount("de", count)})`,
+  retryFailed: (count: number) => `Fehlgeschlagene erneut versuchen (${formatCount("de", count)})`,
   thresholdLabel: "Klassen anzeigen \u2265",
   thresholdSettingLabel: "Klassen der Stufe 2 anzeigen ab",
   thresholdHelp: "Klassen mit diesem Wert oder darüber werden auf jeder Ergebniskarte aufgeführt. Die Top-Vorhersage bleibt das offizielle Ergebnis.",
@@ -783,7 +918,7 @@ const de: DetectorStrings = {
   chartCountTop: "Top-Vorhersage",
   chartCountAbove: "alle Klassen über der Schwelle",
   exportTopPrediction: "Top-Vorhersage",
-  exportTopScore: "Top-Wert",
+  exportTopScore: "Höchstwert",
   exportClassesAbove: "Klassen über der Schwelle",
   exportThresholdUsed: "Verwendete Schwelle",
   exportPdfClassesAbove: (threshold: string, list: string) =>
@@ -821,8 +956,8 @@ const de: DetectorStrings = {
     `Passthrough benötigt ein Bild mit ${size}x${size}, erhalten wurde ${width}x${height}.`,
 
   chartHealthy: "Gesund",
-  chartDiseased: "Erkrankt",
-  chartInvalidImage: "Ungültiges Bild",
+  chartDecisionDisease: "Mögliche Krankheit",
+  chartInvalidImage: "Keine Honigbiene",
   chartImages: "Bilder",
   chartStage1Avg: "Stufe 1 (Durchschnitt)",
   chartStage2Avg: "Stufe 2 (Durchschnitt)",
@@ -842,7 +977,9 @@ const de: DetectorStrings = {
   exportCsvTitle: (modelVersion: string, exportedAt: string) =>
     `# ApisSight-Detektor-Ergebnisse — Modell ${modelVersion} — exportiert ${exportedAt}`,
   exportNotice:
-    "Nur eine Entscheidungshilfe. Lassen Sie das Ergebnis von einer qualifizierten Inspektorin, einem Inspektor oder einem Labor bestätigen.",
+    "Modellvorhersage, keine Diagnose. Nur eine Entscheidungshilfe.",
+  exportDecision: "Entscheidung",
+  exportVerdict: "Ergebnis",
   exportJsonToolKey: "Werkzeug",
   exportJsonModelKey: "Modellversion",
   exportJsonExportedKey: "Exportiert",
@@ -856,7 +993,7 @@ const de: DetectorStrings = {
   exportMetaNotice: "Hinweis",
   exportPdfTitle: "ApisSight-Detektor-Ergebnisse",
   exportPdfModelExported: (modelVersion: string, exportedAt: string) =>
-    `Modell: ${modelVersion}  •  Exportiert: ${exportedAt}`,
+    `Modell: ${modelVersion} • Exportiert: ${exportedAt}`,
   exportPdfStage1: (label: string, percent: string, valid: boolean) =>
     `Stufe 1: ${label} (${percent}%) — ${valid ? "gültig" : "ungültiges Bild"}`,
   exportPdfStage2Skipped: "Stufe 2: übersprungen (ungültiges Bild)",
@@ -873,13 +1010,12 @@ const de: DetectorStrings = {
   videoIntervalSec: (sec: string) => `${sec} s`,
   videoCustom: "Eigene Wahl",
   videoCustomLabel: "Eigenes Intervall in Sekunden (0,5 bis 60)",
-  videoEstimate: (count: number) =>
-    count === 1 ? "etwa 1 Schnappschuss" : `etwa ${count} Schnappschüsse`,
+  videoEstimate: (count: number) => `etwa ${countedSnapshots("de", count)}`,
   videoOverCap: (count: number, cap: number) =>
-    `${count} Schnappschüsse sind mehr als die Grenze von ${cap} pro Video. Verwenden Sie ein längeres Intervall, oder erhöhen Sie die Grenze in den Einstellungen (höchstens 120).`,
+    `${countedSnapshots("de", count)} sind mehr als die Grenze von ${formatCount("de", cap)} pro Video. Verwenden Sie ein längeres Intervall, oder erhöhen Sie die Grenze in den Einstellungen (höchstens 120).`,
   videoUseInterval: (sec: string) => `Stattdessen ${sec} s verwenden`,
   videoExtract: "Schnappschüsse erstellen",
-  videoExtracting: (done: number, total: number) => `Erstelle ${done} von ${total}`,
+  videoExtracting: (done: number, total: number) => `Erstelle ${formatCount("de", done)} von ${formatCount("de", total)}`,
   videoCancel: "Abbrechen",
   videoExtractionCancelled: "Erstellung abgebrochen. Die bisherigen Schnappschüsse bleiben unten erhalten.",
   videoFrameFailed: "Dieses Bild konnte nicht gelesen werden",
@@ -887,12 +1023,9 @@ const de: DetectorStrings = {
   videoRemoveSnapshot: (time: string) => `Schnappschuss bei ${time} entfernen`,
   videoPreviewSnapshot: (time: string) => `Größere Vorschau des Schnappschusses bei ${time}`,
   videoRemoveSelected: "Ausgewählte entfernen",
-  videoAnalyseSelected: (count: number) => `Ausgewählte Schnappschüsse analysieren (${count})`,
-  videoAnalyseAll: (count: number) => `Alle Schnappschüsse analysieren (${count})`,
-  videoSnapshotsAdded: (count: number) =>
-    count === 1
-      ? "1 Schnappschuss zur Warteschlange unten hinzugefügt."
-      : `${count} Schnappschüsse zur Warteschlange unten hinzugefügt.`,
+  videoAnalyseSelected: (count: number) => `Ausgewählte Schnappschüsse analysieren (${formatCount("de", count)})`,
+  videoAnalyseAll: (count: number) => `Alle Schnappschüsse analysieren (${formatCount("de", count)})`,
+  videoSnapshotsAdded: (count: number) => `${countedSnapshots("de", count)} zur Warteschlange unten hinzugefügt.`,
   videoGroupAnalyse: "Gruppe analysieren",
   videoReextract: "Schnappschüsse erneut erstellen",
   videoNoLongerAvailable:
@@ -903,8 +1036,9 @@ const de: DetectorStrings = {
   videoSummaryTitle: (name: string) => `Video-Zusammenfassung: ${name}`,
   videoSummaryNote:
     "Nur Zählungen der Schnappschuss-Ergebnisse. Dies ist keine Diagnose für das Video als Ganzes; jeder Schnappschuss behält sein eigenes Ergebnis oben.",
-  videoSummaryFrames: (count: number) => `${count} Bild(er) analysiert`,
-  videoSummaryNotHoneybee: (count: number) => `${count} kein Honigbienen-Bild`,
+  videoSummaryFrames: (count: number) => `${countedFrames("de", count)} analysiert`,
+  videoSummaryNotHoneybee: (count: number) =>
+    formatPlural("de", count, { one: "{n} kein Honigbienen-Bild", other: "{n} keine Honigbienen-Bilder" }),
   videoSummaryCell: (time: string, label: string) => `Schnappschuss bei ${time}: ${label}`,
   videoErrTooLarge: (maxMb: number) =>
     `Dieses Video ist zu groß (Grenze ${maxMb} MB). Bitte wählen Sie ein kürzeres oder kleineres Video, oder erhöhen Sie die Grenze in den Einstellungen (höchstens 300 MB).`,
@@ -921,7 +1055,7 @@ const de: DetectorStrings = {
   videoErrMemory:
     "Die Erstellung wurde zum Schutz des Speichers gestoppt: Die bisherigen Schnappschüsse bleiben erhalten. Analysieren oder entfernen Sie einige, oder verwenden Sie ein längeres Intervall.",
   videoErrSeekSome: (count: number) =>
-    `${count} Bild(er) konnten nicht gelesen werden und sind unten markiert. Der Rest kann trotzdem analysiert werden.`,
+    `${countedFrames("de", count)} konnten nicht gelesen werden und sind unten markiert. Der Rest kann trotzdem analysiert werden.`,
   videoSettingsSize: "Video: maximale Dateigröße (MB)",
   videoSettingsSizeHelp: "Harte Grenze 300 MB. Größere Videos werden mit einer Meldung abgelehnt.",
   videoSettingsDuration: "Video: maximale Länge (Sekunden)",
@@ -935,23 +1069,20 @@ const de: DetectorStrings = {
   exportPdfVideo: (name: string, time: string) => `Video: ${name} bei ${time}`,
   videoProbing: "Dieses Video wird gelesen\u2026",
   videoLimits: (maxMb: number, maxSec: number, maxFrames: number) =>
-    `Grenzen für dieses Video: bis zu ${maxMb} MB, ${maxSec} Sekunden und ${maxFrames} Schnappschüsse. Sie können sie in den Einstellungen bis zu den harten Grenzen senken oder erhöhen.`,
+    `Grenzen für dieses Video: bis zu ${maxMb} MB, ${maxSec} Sekunden und ${countedSnapshots("de", maxFrames)}. Sie können sie in den Einstellungen bis zu den harten Grenzen senken oder erhöhen.`,
   videoScrubberLabel: "Position im Video",
   videoPlay: "Abspielen",
   videoPause: "Pausieren",
   videoQueued: (count: number) =>
-    `${count} weitere(s) Video(s) wartet/warten. Schließen Sie diesen Bereich, um das nächste zu öffnen.`,
+    formatPlural("de", count, { one: "{n} weiteres Video wartet. Schließen Sie diesen Bereich, um das nächste zu öffnen.", other: "{n} weitere Videos warten. Schließen Sie diesen Bereich, um das nächste zu öffnen." }),
   videoClosePreview: "Vorschau schließen",
-  videoGroupCount: (count: number) =>
-    count === 1 ? "1 Schnappschuss" : `${count} Schnappschüsse`,
+  videoGroupCount: (count: number) => countedSnapshots("de", count),
   videoReleasedNote:
     "Das vollständige Schnappschuss-Bild wurde nach der Analyse zum Speichersparen freigegeben, daher kann dieser Schnappschuss nicht erneut analysiert werden. Verwenden Sie \u201eSchnappschüsse erneut erstellen\u201c bei der Video-Gruppe, um ihn erneut zu erstellen.",
   videoSummaryLegend: "Eine Zelle pro analysiertem Schnappschuss, in der Reihenfolge des Videos:",
-  videoSummaryClassCount: (label: string, count: number) => `${label}: ${count}`,
+  videoSummaryClassCount: (label: string, count: number) => `${label}: ${formatCount("de", count)}`,
   videoHistoryGroup: (name: string, count: number, times: string) =>
-    count === 1
-      ? `Video ${name}: 1 Schnappschuss bei ${times}`
-      : `Video ${name}: ${count} Schnappschüsse bei ${times}`,
+    `Video ${name}: ${countedSnapshots("de", count)} bei ${times}`,
   videoErrCorrupted:
     "Dieses Video scheint beschädigt zu sein und konnte nicht gelesen werden. Bitte versuchen Sie eine andere Kopie, zum Beispiel MP4 (H.264) oder WebM.",
   exportPdfAnalysed: (when: string) => `Analysiert: ${when}`,
@@ -992,7 +1123,7 @@ const ur: DetectorStrings = {
     "نیچے دی گئی وضاحت پھر بھی لاگو ہوتی ہے، لیکن JavaScript کے بغیر کوئی تجزیہ نہیں چل سکتا۔",
   dropzoneStrong: "تصاویر یا مختصر ویڈیو یہاں چھوڑیں، تصویر پیسٹ کریں، یا فائلیں منتخب کریں۔",
   dropzoneHelp:
-    "JPEG، PNG یا WebP تصاویر، ہر ایک 20 MB تک، یا اسنیپ شاٹس کے لیے مختصر ویڈیو (3 منٹ تک)۔ بڑی فائلیں واضح پیغام کے ساتھ مسترد کر دی جاتی ہیں۔ فون پر فائلیں منتخب کرنے سے کیمرہ بھی ملتا ہے، بشمول ویڈیو ریکارڈ کرنا۔ سب کچھ اسی آلے پر جانچا جاتا ہے اور اپ لوڈ نہیں ہوتا۔",
+    "JPEG، PNG یا WebP تصاویر، ہر ایک 20 MB تک، یا اسنیپ شاٹس کے لیے مختصر ویڈیو (3 منٹ تک)۔ بڑی فائلیں واضح پیغام کے ساتھ مسترد کر دی جاتی ہیں۔ فون پر فائلیں منتخب کرنے سے کیمرہ بھی ملتا ہے، بشمول ویڈیو ریکارڈ کرنا۔",
   dropzoneRelease: "شامل کرنے کے لیے چھوڑیں",
   trySample: "نمونہ آزمائیں",
   sampleIntro:
@@ -1018,7 +1149,7 @@ const ur: DetectorStrings = {
   tabsLabel: "ڈیٹیکٹر کے حصے",
   tabResults: "نتائج",
   tabCharts: "چارٹ",
-  tabHistory: "تاریخ",
+  tabHistory: "ہسٹری",
   tabSettings: "ترتیبات",
   exportLabel: "برآمد کریں",
   exportNote: "برآمدات میں ماڈل ورژن اور برآمد کا وقت شامل ہوتا ہے۔",
@@ -1026,35 +1157,36 @@ const ur: DetectorStrings = {
     "نوٹ: PDF انگریزی میں برآمد ہوتی ہے، کیونکہ موجودہ PDF لائبریری اردو رسم الخط کو درست طور پر نہیں دکھا سکتی۔ CSV، JSON اور Excel اردو میں برآمد ہوتے ہیں۔",
   backToResults: "موجودہ نتائج پر واپس جائیں",
   resultsEmpty:
-    "ابھی کوئی نتیجہ نہیں ہے۔ تصاویر شامل کر کے ان کا تجزیہ کریں، یا تاریخ میں محفوظ شدہ رن دیکھیں۔",
+    "ابھی کوئی نتیجہ نہیں ہے۔ تصاویر شامل کر کے ان کا تجزیہ کریں، یا ہسٹری میں محفوظ شدہ رن دیکھیں۔",
   chartsHeading: "چارٹ",
-  chartsEmpty: "تصاویر کا تجزیہ ہونے کے بعد چارٹ یہاں نظر آئیں گے۔",
-  chartOutcomesCaption: "اعلیٰ پیش گوئی کے مطابق نتائج",
+  chartsEmpty: "چارٹ دیکھنے کے لیے کسی تصویر کا تجزیہ کریں",
+  chartOutcomesCaption: "سرفہرست پیش گوئی کے مطابق نتائج",
   chartDiseaseCaption: "حد سے اوپر کی کلاسز",
   chartConfidenceCaption: "اوسط ماڈل اسکور",
   chartOutcomesAria: "نتائج کا چارٹ",
   chartDiseaseAria: "مرحلہ 2 کے لیبلز کا چارٹ",
   chartConfidenceAria: "اوسط ماڈل اسکور کا چارٹ",
-  chartTopPredictionTitle: "اعلیٰ پیش گوئی کے مطابق نتائج",
-  chartTopPredictionSubtitle: "{n} تصاویر، اعلیٰ پیش گوئی کے مطابق گنی گئیں",
+  chartTopPredictionTitle: "سرفہرست پیش گوئی کے مطابق نتائج",
+  chartTopPredictionSubtitle: "{images}، سرفہرست پیش گوئی کے مطابق گنی گئیں",
   chartAboveThresholdTitle: "حد سے اوپر کی کلاسز",
-  chartAboveThresholdSubtitle: "{n} تصاویر؛ کم از کم {threshold}% والی کلاسز؛ ایک تصویر ایک سے زیادہ بار گنی جا سکتی ہے",
+  chartAboveThresholdSubtitle: "{images}؛ کم از کم {threshold}% والی کلاسز؛ ایک تصویر ایک سے زیادہ بار گنی جا سکتی ہے",
   chartAverageModelScore: "اوسط ماڈل اسکور",
-  chartAverageModelScoreSubtitle: "{n} تصاویر کا اوسط اعلیٰ اسکور (مرحلہ 2: {total} تصاویر)؛ یہ درستگی نہیں ہے",
-  chartHistogramTitle: "اعلیٰ اسکور",
-  chartHistogramSubtitle: "{n} تصاویر ان کے اعلیٰ ماڈل اسکور کے مطابق",
+  chartAverageModelScoreSubtitle: "{images} کا اوسط سرفہرست اسکور (مرحلہ 2: {totalImages})؛ یہ درستگی نہیں ہے",
+  chartHistogramTitle: "سرفہرست اسکور",
+  chartHistogramSubtitle: "{images} ان کے سرفہرست ماڈل اسکور کے مطابق",
   chartHistoryTitle: "وقت کے ساتھ تجزیے",
-  chartHistorySubtitle: "{n} تجزیے فی دن",
-  chartHistoryTableSubtitle: "{n} تجزیے؛ 7 دن سے کم، جدول کے طور پر دکھائے گئے",
+  chartHistorySubtitle: "{analyses} فی دن",
+  chartHistoryTableSubtitle: "{analyses}؛ 7 دن سے کم، جدول کے طور پر دکھائے گئے",
   chartClassScoresTitle: "اس تصویر کے کلاس اسکور",
   chartClassScoresSubtitle: "فی کلاس ماڈل اسکور، 0 سے 100%",
   chartVideoScoresTitle: "وقت کے ساتھ مرحلہ 2 کے اسکور",
-  chartVideoScoresSubtitle: "{n} اسنیپ شاٹس؛ جہاں مرحلہ 2 نہیں چلا وہاں خلا",
+  chartVideoScoresSubtitle: "{snapshots}؛ جہاں مرحلہ 2 نہیں چلا وہاں خلا",
   chartHealthyTile: "صحت مند",
   chartPossibleDisease: "ممکنہ بیماری",
+  chartUncertain: "غیر یقینی",
   chartNotHoneybee: "شہد کی مکھی نہیں",
   chartImagesAxis: "تصاویر",
-  chartTopScoreAxis: "اعلیٰ اسکور (%)",
+  chartTopScoreAxis: "سرفہرست اسکور (%)",
   chartNumberOfImagesAxis: "تصاویر کی تعداد",
   chartScoreAxis: "ماڈل اسکور (%)",
   chartDayAxis: "دن",
@@ -1065,10 +1197,36 @@ const ur: DetectorStrings = {
   chartClassColumn: "کلاس",
   chartCountColumn: "تصاویر",
   chartScoreColumn: "ماڈل اسکور (%)",
-  chartBinColumn: "اعلیٰ اسکور (%)",
+  chartBinColumn: "سرفہرست اسکور (%)",
   chartDateColumn: "دن",
   chartNoData: "ابھی کوئی ڈیٹا نہیں۔",
-  historyHeading: "تاریخ",
+  chartNotHoneybeeImage: "شہد کی مکھی کی تصویر نہیں",
+  pluralImages: { one: "{n} تصویر", other: "{n} تصاویر" },
+  pluralAnalyses: { one: "{n} تجزیہ", other: "{n} تجزیے" },
+  pluralSnapshots: { one: "{n} اسنیپ شاٹ", other: "{n} اسنیپ شاٹس" },
+  pluralClasses: { one: "{n} کلاس", other: "{n} کلاسز" },
+  pluralRuns: { one: "{n} رن", other: "{n} رنز" },
+  pluralFiles: { one: "{n} فائل", other: "{n} فائلیں" },
+  pluralFrames: { one: "{n} فریم", other: "{n} فریمز" },
+  pluralVideos: { one: "{n} ویڈیو", other: "{n} ویڈیوز" },
+  pluralResults: { one: "{n} نتیجہ", other: "{n} نتائج" },
+  chartExport: "چارٹ برآمد کریں",
+  chartExportAll: "تمام چارٹ برآمد کریں",
+  chartExportZip: "ZIP (PNG، SVG اور CSV)",
+  chartExportPdfReport: "PDF رپورٹ",
+  chartExportNoData: "چارٹ برآمد کرنے کے لیے پہلے کسی تصویر کا تجزیہ کریں",
+  chartExportDone: (file: string) => `چارٹ برآمد ہو گیا: ${file}`,
+  chartExportAllDone: (file: string) => `چارٹ برآمد ہو گئے: ${file}`,
+  chartExportFailed: (detail: string) => `چارٹ برآمد ناکام: ${detail}`,
+  chartExportFooter: (modelVersion: string, date: string) =>
+    `ApisSight \u00b7 ماڈل ${modelVersion} \u00b7 ${date} \u00b7 ماڈل کی پیش گوئی، تشخیص نہیں`,
+  chartExportBackgroundLabel: "چارٹ برآمد کا پس منظر",
+  chartExportBackgroundHelp:
+    "PNG، SVG، ZIP یا PDF کے طور پر چارٹ برآمد کرتے وقت استعمال ہونے والا پس منظر۔",
+  chartExportBackgroundLight: "روشن",
+  chartExportBackgroundCurrent: "موجودہ تھیم",
+  chartExportBackgroundTransparent: "شفاف",
+  historyHeading: "ہسٹری",
   historyNote: "محفوظ شدہ رن اسی آلے پر، اسی براؤزر میں رہتے ہیں۔",
   saveRun: "یہ رن محفوظ کریں",
   deleteSavedRuns: "محفوظ شدہ رن حذف کریں",
@@ -1137,21 +1295,37 @@ const ur: DetectorStrings = {
   statusSkipped: "چھوڑا گیا",
   analyseThisImage: "اس تصویر کا تجزیہ کریں",
   remove: "ہٹائیں",
-  chipInvalid: "غلط",
+  chipInvalid: "شہد کی مکھی نہیں",
   chipHealthy: "صحت مند",
-  chipDiseased: "بیمار",
-  verdictInvalid: "یہ شہد کی مکھی یا چھتے کی تصویر نہیں ہے۔ مرحلہ 2 چھوڑ دیا گیا۔",
-  verdictHealthy: "اس تصویر میں تینوں بیماریوں کی کوئی ظاہری علامت نہیں۔",
-  verdictDiseased: (label: string) =>
-    `${label} کی ممکنہ علامت۔ کسی معائنہ کار یا لیب سے تصدیق کریں۔`,
+  decisionHealthy: "صحت مند",
+  decisionPossiblyHealthy: "ممکنہ طور پر صحت مند",
+  decisionUncertain: "غیر یقینی",
+  decisionSignsOf: (label: string) => `${label} کے آثار`,
+  decisionPossibleDisease: "ممکنہ بیماری",
+  decisionNotBee: "شہد کی مکھی نہیں",
+  verdictHealthyStrong:
+    "ماڈل کو اس تصویر میں تینوں بیماریوں کی کوئی علامت نہیں ملی۔",
+  verdictPossiblyHealthy:
+    "ماڈل کا رجحان صحت مند کی طرف ہے، لیکن سب سے زیادہ اسکور 80% سے کم ہے۔",
+  verdictSignsStrong: (label: string) => `${label} کا مضبوط اشارہ۔`,
+  verdictPossibleDisease: (label: string) => `${label} کی ممکنہ علامت۔`,
+  verdictUncertain: (label: string, percent: string) =>
+    `ماڈل کو یقین نہیں ہے۔ قریب ترین: ${label} (${percent})۔`,
+  verdictNotBee:
+    "مرحلہ 1 نے شہد کی مکھی یا چھتے کو نہیں پہچانا، اس لیے مرحلہ 2 چھوڑ دیا گیا۔",
+  verdictInvalid:
+    "مرحلہ 1 نے شہد کی مکھی یا چھتے کو نہیں پہچانا، اس لیے مرحلہ 2 چھوڑ دیا گیا۔",
+  verdictHealthy:
+    "ماڈل کو اس تصویر میں تینوں بیماریوں کی کوئی علامت نہیں ملی۔",
   diseaseFallback: "بیماری",
   confidenceWord: "اعتماد",
   confidenceAria: (percent: string) => `اعتماد ${percent}`,
-  lowConfidenceWarning:
-    "کم اعتماد۔ اس نتیجے کو خاص احتیاط سے لیں اور کسی معائنہ کار یا لیب سے تصدیق کریں۔",
+  lowConfidence: "کم اعتماد",
+  lowConfidenceTooltip: (percent: string) =>
+    `ماڈل کا سب سے زیادہ اسکور ${percent} سے کم ہے`,
   details: "تفصیلات",
   analysedAt: (when: string) => `تجزیہ ${when}`,
-  invalidStage2Skipped: "غلط تصویر — مرحلہ 2 چھوڑ دیا گیا",
+  invalidStage2Skipped: "شہد کی مکھی نہیں — مرحلہ 2 چھوڑ دیا گیا",
   allProbabilities: "تمام امکانات",
   resultLimits:
     "حدود: مرحلہ 1 بعض ایسی تصاویر زیادہ اعتماد کے ساتھ قبول کر سکتا ہے جن میں شہد کی مکھیاں نہ ہوں، اور مرحلہ 2 پاس ہونے والی تصاویر کے لیے ہمیشہ اپنے چار لیبلز میں سے ایک چنتا ہے۔ چھتے، لاروا یا مائٹس کی ایسی قریبی تصاویر مسترد ہو سکتی ہیں جن میں مکھیاں نہ ہوں۔ یہ غلطی کی ناپی ہوئی شرح نہیں ہے۔",
@@ -1162,7 +1336,7 @@ const ur: DetectorStrings = {
     "غلط نتیجے کی رپورٹوں کے ساتھ ایسی تصاویر منسلک نہ کریں جن میں لوگ یا مقام کی معلومات ہوں۔",
   viewingRun: (createdAt: string, modelVersion: string) =>
     `آپ ${createdAt} کا محفوظ شدہ رن دیکھ رہے ہیں (ماڈل ${modelVersion})۔ واپسی کے لیے ”موجودہ نتائج پر واپس جائیں“ استعمال کریں۔`,
-  historyImages: (count: number) => `${count} تصویر(یں)`,
+  historyImages: (count: number) => countedImages("ur", count),
   modelWord: "ماڈل",
   view: "دیکھیں",
   deleteWord: "حذف کریں",
@@ -1175,11 +1349,11 @@ const ur: DetectorStrings = {
   analysisStopped: "تجزیہ روک دیا گیا۔",
   analysisFinished: "تجزیہ مکمل ہو گیا۔",
   skippedFile: (name: string, problem: string) => `${name} چھوڑ دی گئی: ${problem}۔`,
-  addedImages: (count: number) => `${count} تصویر(یں) قطار میں شامل ہو گئیں۔`,
+  addedImages: (count: number) => `${countedImages("ur", count)} قطار میں شامل ہو گئیں۔`,
   sampleAddedWait: "نمونہ شامل ہو گیا۔ ماڈل تیار ہوتے ہی تجزیہ شروع ہو گا۔",
   couldNotLoadSample: (detail: string) => `نمونہ لوڈ نہیں ہو سکا: ${detail}`,
   sampleFetchFailed: (status: number) => `نمونہ حاصل نہیں ہو سکا (${status})`,
-  runSaved: "رن اس آلے کی تاریخ میں محفوظ ہو گیا۔",
+  runSaved: "رن اس آلے کی ہسٹری میں محفوظ ہو گیا۔",
   couldNotSaveRun: (detail: string) => `رن محفوظ نہیں ہو سکا: ${detail}`,
   spreadsheetExportFailed: (detail: string) =>
     `اسپریڈشیٹ برآمد ناکام ہو گئی: ${detail}`,
@@ -1198,6 +1372,30 @@ const ur: DetectorStrings = {
   genericError: "غلطی",
 
 
+  summaryAnalysed: "تجزیہ شدہ",
+  summaryHealthy: "صحت مند",
+  summaryPossibleDisease: "ممکنہ بیماری",
+  summaryUncertain: "غیر یقینی",
+  summaryNotBee: "شہد کی مکھی نہیں",
+  decisionFilterLabel: "فیصلے کے مطابق نتائج چھانٹیں",
+  sortLabel: "نتائج ترتیب دیں",
+  sortNewest: "نئے پہلے",
+  sortHighest: "سب سے زیادہ اسکور",
+  sortClass: "کلاس",
+  viewCards: "کارڈز",
+  viewCompact: "مختصر",
+  viewToggleLabel: "نتائج کی ترتیب",
+  resultActions: "نتیجے کے اعمال",
+  stageFlowSkipped: "چھوڑا گیا",
+  honeybeeWord: "شہد کی مکھی",
+  scoreUnderRing: "اسکور",
+  savedRunsCount: (count: number) => countedRuns("ur", count),
+  countedImagesText: (count: number) => countedImages("ur", count),
+  countedClassesText: (count: number) => countedClasses("ur", count),
+  countedFilesText: (count: number) => countedFiles("ur", count),
+  countedFramesText: (count: number) => countedFrames("ur", count),
+  countedResultsText: (count: number) => countedResults("ur", count),
+  stage2CountText: (count: number) => `مرحلہ 2: ${countedImages("ur", count)}`,
   statusNew: "نئی",
   statusPending: "زیر التوا",
   statusCompleted: "مکمل",
@@ -1209,25 +1407,25 @@ const ur: DetectorStrings = {
   invertSelection: "انتخاب الٹیں",
   selectNew: "نئی منتخب کریں",
   selectImageAria: (name: string) => `${name} منتخب کریں`,
-  selectedCount: (count: number) => `${count} منتخب`,
+  selectedCount: (count: number) => `${formatCount("ur", count)} منتخب`,
   justAdded: "ابھی شامل کی گئی",
   itemMenu: "تصویر کے اقدامات",
   reanalyse: "دوبارہ تجزیہ کریں",
   retry: "دوبارہ کوشش کریں",
   clearAll: "سب صاف کریں",
   clearAllConfirm: "اس صفحے سے تمام تصاویر اور نتائج ہٹا دیں؟",
-  clearedAll: (count: number) => `${count} تصویر(یں) ہٹا دی گئیں۔`,
+  clearedAll: (count: number) => `${countedImages("ur", count)} ہٹا دی گئیں۔`,
   undo: "واپس لیں",
   addToCurrentRun: "موجودہ رن میں شامل کریں",
-  addedToRun: (count: number) => `${count} تصویر(یں) موجودہ رن میں شامل ہو گئیں۔`,
+  addedToRun: (count: number) => `${countedImages("ur", count)} موجودہ رن میں شامل ہو گئیں۔`,
   analyseMenuLabel: "تجزیے کے اختیارات",
-  analyseNew: (count: number) => `نئی کا تجزیہ کریں (${count})`,
-  analyseSelected: (count: number) => `منتخب کا تجزیہ کریں (${count})`,
-  analyseNotYet: (count: number) => `ابھی تک تجزیہ نہ ہونے والی کا تجزیہ کریں (${count})`,
-  analyseAllCount: (count: number) => `سب کا تجزیہ کریں (${count})`,
-  reanalyseSelected: (count: number) => `منتخب کا دوبارہ تجزیہ کریں (${count})`,
-  reanalyseCompleted: (count: number) => `تمام مکمل کا دوبارہ تجزیہ کریں (${count})`,
-  retryFailed: (count: number) => `ناکام کی دوبارہ کوشش کریں (${count})`,
+  analyseNew: (count: number) => `نئی کا تجزیہ کریں (${formatCount("ur", count)})`,
+  analyseSelected: (count: number) => `منتخب کا تجزیہ کریں (${formatCount("ur", count)})`,
+  analyseNotYet: (count: number) => `ابھی تک تجزیہ نہ ہونے والی کا تجزیہ کریں (${formatCount("ur", count)})`,
+  analyseAllCount: (count: number) => `سب کا تجزیہ کریں (${formatCount("ur", count)})`,
+  reanalyseSelected: (count: number) => `منتخب کا دوبارہ تجزیہ کریں (${formatCount("ur", count)})`,
+  reanalyseCompleted: (count: number) => `تمام مکمل کا دوبارہ تجزیہ کریں (${formatCount("ur", count)})`,
+  retryFailed: (count: number) => `ناکام کی دوبارہ کوشش کریں (${formatCount("ur", count)})`,
   thresholdLabel: "کلاسز دکھائیں \u2265",
   thresholdSettingLabel: "مرحلہ 2 کی کلاسز اس حد پر یا اس سے اوپر دکھائیں",
   thresholdHelp: "اس اسکور پر یا اس سے اوپر کی کلاسز ہر نتیجہ کارڈ پر درج ہوتی ہیں۔ سرفہرست پیش گوئی ہی سرکاری نتیجہ رہتی ہے۔",
@@ -1287,8 +1485,8 @@ const ur: DetectorStrings = {
     `Passthrough کے لیے ${size}x${size} تصویر درکار ہے، ${width}x${height} ملی۔`,
 
   chartHealthy: "صحت مند",
-  chartDiseased: "بیمار",
-  chartInvalidImage: "غلط تصویر",
+  chartDecisionDisease: "ممکنہ بیماری",
+  chartInvalidImage: "شہد کی مکھی نہیں",
   chartImages: "تصاویر",
   chartStage1Avg: "مرحلہ 1 (اوسط)",
   chartStage2Avg: "مرحلہ 2 (اوسط)",
@@ -1308,7 +1506,9 @@ const ur: DetectorStrings = {
   exportCsvTitle: (modelVersion: string, exportedAt: string) =>
     `# ApisSight ڈیٹیکٹر کے نتائج — ماڈل ${modelVersion} — برآمد ${exportedAt}`,
   exportNotice:
-    "صرف فیصلے میں مدد کے لیے۔ کسی مستند معائنہ کار یا لیب سے تصدیق کریں۔",
+    "ماڈل کی پیش گوئی، تشخیص نہیں۔ صرف فیصلے میں مدد کے لیے۔",
+  exportDecision: "فیصلہ",
+  exportVerdict: "نتیجہ",
   exportJsonToolKey: "ٹول",
   exportJsonModelKey: "ماڈل ورژن",
   exportJsonExportedKey: "برآمد کا وقت",
@@ -1322,7 +1522,7 @@ const ur: DetectorStrings = {
   exportMetaNotice: "نوٹس",
   exportPdfTitle: "ApisSight detector results",
   exportPdfModelExported: (modelVersion: string, exportedAt: string) =>
-    `Model: ${modelVersion}  •  Exported: ${exportedAt}`,
+    `Model: ${modelVersion} • Exported: ${exportedAt}`,
   exportPdfStage1: (label: string, percent: string, valid: boolean) =>
     `Stage 1: ${label} (${percent}%) — ${valid ? "valid" : "invalid image"}`,
   exportPdfStage2Skipped: "Stage 2: skipped (invalid image)",
@@ -1339,13 +1539,11 @@ const ur: DetectorStrings = {
   videoIntervalSec: (sec: string) => `${sec} سیکنڈ`,
   videoCustom: "اپنی مرضی",
   videoCustomLabel: "اپنی مرضی کا وقفہ سیکنڈ میں (0.5 سے 60)",
-  videoEstimate: (count: number) =>
-    count === 1 ? "تقریباً 1 اسنیپ شاٹ" : `تقریباً ${count} اسنیپ شاٹس`,
-  videoOverCap: (count: number, cap: number) =>
-    `${count} اسنیپ شاٹ فی ویڈیو کی حد ${cap} سے زیادہ ہیں۔ لمبا وقفہ استعمال کریں، یا ترتیبات میں حد بڑھائیں (زیادہ سے زیادہ 120)۔`,
+  videoEstimate: (count: number) => `تقریباً ${countedSnapshots("ur", count)}`,
+  videoOverCap: (count: number, cap: number) => `${countedSnapshots("ur", count)} فی ویڈیو کی حد ${formatCount("ur", cap)} سے زیادہ ہیں۔ لمبا وقفہ استعمال کریں، یا ترتیبات میں حد بڑھائیں (زیادہ سے زیادہ 120)۔`,
   videoUseInterval: (sec: string) => `اس کے بجائے ${sec} سیکنڈ استعمال کریں`,
   videoExtract: "اسنیپ شاٹس نکالیں",
-  videoExtracting: (done: number, total: number) => `${total} میں سے ${done} نکالے جا رہے ہیں`,
+  videoExtracting: (done: number, total: number) => `${formatCount("ur", total)} میں سے ${formatCount("ur", done)} نکالے جا رہے ہیں`,
   videoCancel: "منسوخ کریں",
   videoExtractionCancelled: "نکالنا منسوخ کر دیا گیا۔ اب تک کے اسنیپ شاٹس نیچے موجود ہیں۔",
   videoFrameFailed: "یہ فریم نہیں پڑھا جا سکا",
@@ -1353,12 +1551,9 @@ const ur: DetectorStrings = {
   videoRemoveSnapshot: (time: string) => `${time} پر اسنیپ شاٹ ہٹائیں`,
   videoPreviewSnapshot: (time: string) => `${time} پر اسنیپ شاٹ کی بڑی جھلک`,
   videoRemoveSelected: "منتخب شدہ ہٹائیں",
-  videoAnalyseSelected: (count: number) => `منتخب اسنیپ شاٹس کا تجزیہ کریں (${count})`,
-  videoAnalyseAll: (count: number) => `تمام اسنیپ شاٹس کا تجزیہ کریں (${count})`,
-  videoSnapshotsAdded: (count: number) =>
-    count === 1
-      ? "1 اسنیپ شاٹ نیچے قطار میں شامل کر دیا گیا۔"
-      : `${count} اسنیپ شاٹس نیچے قطار میں شامل کر دیے گئے۔`,
+  videoAnalyseSelected: (count: number) => `منتخب اسنیپ شاٹس کا تجزیہ کریں (${formatCount("ur", count)})`,
+  videoAnalyseAll: (count: number) => `تمام اسنیپ شاٹس کا تجزیہ کریں (${formatCount("ur", count)})`,
+  videoSnapshotsAdded: (count: number) => `${countedSnapshots("ur", count)} نیچے قطار میں شامل کر دیے گئے۔`,
   videoGroupAnalyse: "گروپ کا تجزیہ کریں",
   videoReextract: "اسنیپ شاٹس دوبارہ نکالیں",
   videoNoLongerAvailable:
@@ -1369,8 +1564,8 @@ const ur: DetectorStrings = {
   videoSummaryTitle: (name: string) => `ویڈیو کا خلاصہ: ${name}`,
   videoSummaryNote:
     "صرف اسنیپ شاٹ نتائج کی گنتی ہے۔ یہ پوری ویڈیو کی تشخیص نہیں ہے؛ ہر اسنیپ شاٹ کا اپنا نتیجہ اوپر موجود ہے۔",
-  videoSummaryFrames: (count: number) => `${count} فریم کا تجزیہ ہوا`,
-  videoSummaryNotHoneybee: (count: number) => `${count} شہد کی مکھی کی تصویر نہیں`,
+  videoSummaryFrames: (count: number) => `${countedFrames("ur", count)} کا تجزیہ ہوا`,
+  videoSummaryNotHoneybee: (count: number) => formatPlural("ur", count, { one: "{n} شہد کی مکھی کی تصویر نہیں", other: "{n} شہد کی مکھی کی تصاویر نہیں" }),
   videoSummaryCell: (time: string, label: string) => `${time} پر اسنیپ شاٹ: ${label}`,
   videoErrTooLarge: (maxMb: number) =>
     `یہ ویڈیو بہت بڑی ہے (حد ${maxMb} MB)۔ براہ کرم چھوٹی یا مختصر ویڈیو منتخب کریں، یا ترتیبات میں حد بڑھائیں (زیادہ سے زیادہ 300 MB)۔`,
@@ -1386,8 +1581,7 @@ const ur: DetectorStrings = {
     "یہ ویڈیو نہیں کھل سکی۔ ممکن ہے یہ فارمیٹ اس براؤزر میں معاون نہ ہو، یا فائل خراب ہو۔ براہ کرم MP4 (H.264) یا WebM آزمائیں۔",
   videoErrMemory:
     "میموری کی حفاظت کے لیے نکالنا روک دیا گیا: اب تک کے اسنیپ شاٹس موجود ہیں۔ کچھ کا تجزیہ کریں یا ہٹا دیں، یا لمبا وقفہ استعمال کریں۔",
-  videoErrSeekSome: (count: number) =>
-    `${count} فریم نہیں پڑھے جا سکے اور نیچے نشان زد ہیں۔ باقی کا تجزیہ پھر بھی ہو سکتا ہے۔`,
+  videoErrSeekSome: (count: number) => `${countedFrames("ur", count)} نہیں پڑھے جا سکے اور نیچے نشان زد ہیں۔ باقی کا تجزیہ پھر بھی ہو سکتا ہے۔`,
   videoSettingsSize: "ویڈیو: زیادہ سے زیادہ فائل سائز (MB)",
   videoSettingsSizeHelp: "سخت حد 300 MB ہے۔ بڑی ویڈیوز پیغام کے ساتھ مسترد کر دی جاتی ہیں۔",
   videoSettingsDuration: "ویڈیو: زیادہ سے زیادہ لمبائی (سیکنڈ)",
@@ -1401,23 +1595,18 @@ const ur: DetectorStrings = {
   exportPdfVideo: (name: string, time: string) => `ویڈیو: ${name}، ${time} پر`,
   videoProbing: "یہ ویڈیو پڑھی جا رہی ہے\u2026",
   videoLimits: (maxMb: number, maxSec: number, maxFrames: number) =>
-    `اس ویڈیو کی حدود: ${maxMb} MB تک، ${maxSec} سیکنڈ، اور ${maxFrames} اسنیپ شاٹ۔ آپ ترتیبات میں انہیں سخت حدود تک کم یا زیادہ کر سکتے ہیں۔`,
+    `اس ویڈیو کی حدود: ${maxMb} MB تک، ${maxSec} سیکنڈ، اور ${countedSnapshots("ur", maxFrames)}۔ آپ ترتیبات میں انہیں سخت حدود تک کم یا زیادہ کر سکتے ہیں۔`,
   videoScrubberLabel: "ویڈیو میں مقام",
   videoPlay: "چلائیں",
   videoPause: "روکیں",
-  videoQueued: (count: number) =>
-    `${count} مزید ویڈیو انتظار کر رہی ہیں۔ اگلی ویڈیو کھولنے کے لیے یہ پینل بند کریں۔`,
+  videoQueued: (count: number) => `${countedVideos("ur", count)} مزید انتظار کر رہی ہیں۔ اگلی ویڈیو کھولنے کے لیے یہ پینل بند کریں۔`,
   videoClosePreview: "پیشگی جھلک بند کریں",
-  videoGroupCount: (count: number) =>
-    count === 1 ? "1 اسنیپ شاٹ" : `${count} اسنیپ شاٹس`,
+  videoGroupCount: (count: number) => countedSnapshots("ur", count),
   videoReleasedNote:
     "مکمل اسنیپ شاٹ تصویر تجزیے کے بعد میموری بچانے کے لیے چھوڑ دی گئی، اس لیے اس اسنیپ شاٹ کا دوبارہ تجزیہ نہیں ہو سکتا۔ دوبارہ تجزیے کے لیے ویڈیو گروپ پر \u201dاسنیپ شاٹس دوبارہ نکالیں\u201c استعمال کریں۔",
   videoSummaryLegend: "ہر تجزیہ شدہ اسنیپ شاٹ کے لیے ایک خانہ، ویڈیو کی ترتیب میں:",
-  videoSummaryClassCount: (label: string, count: number) => `${label}: ${count}`,
-  videoHistoryGroup: (name: string, count: number, times: string) =>
-    count === 1
-      ? `ویڈیو ${name}: 1 اسنیپ شاٹ، وقت ${times}`
-      : `ویڈیو ${name}: ${count} اسنیپ شاٹس، اوقات ${times}`,
+  videoSummaryClassCount: (label: string, count: number) => `${label}: ${formatCount("ur", count)}`,
+  videoHistoryGroup: (name: string, count: number, times: string) => `ویڈیو ${name}: ${countedSnapshots("ur", count)}، اوقات ${times}`,
   videoErrCorrupted:
     "یہ ویڈیو خراب معلوم ہوتی ہے اور پڑھی نہیں جا سکی۔ براہ کرم دوسری نقل آزمائیں، مثال کے طور پر MP4 (H.264) یا WebM۔",
   exportPdfAnalysed: (when: string) => `Analysed: ${when}`,
@@ -1524,6 +1713,65 @@ export function localizeStageLabel(
 ): string {
   const table = stage === 1 ? STAGE1_LABELS : STAGE2_LABELS;
   return table[normalizeDetectorLang(lang)][label] ?? label;
+}
+
+/**
+ * Short class names for chart bars, legends and direct labels. The long
+ * localised label (localizeStageLabel) stays in tooltips and tables
+ * only. Never carries the leading index prefix. Result cards keep using
+ * localizeStageLabel; this table is chart-only.
+ */
+const STAGE2_SHORT_LABELS: Record<DetectorLang, Record<string, string>> = {
+  en: {
+    "Healthy Honey Bee or Healthy Beehive": "Healthy",
+    "0 Healthy Honey Bee or Healthy Beehive": "Healthy",
+    "Deformed Wing Virus (DWV)": "Deformed Wing Virus (DWV)",
+    "1 Deformed Wing Virus (DWV)": "Deformed Wing Virus (DWV)",
+    "Varroa Mite Infestation": "Varroa Mite Infestation",
+    "2 Varroa Mite Infestation": "Varroa Mite Infestation",
+    "Chalkbrood Disease": "Chalkbrood Disease",
+    "3 Chalkbrood Disease": "Chalkbrood Disease",
+  },
+  de: {
+    "Healthy Honey Bee or Healthy Beehive": "Gesund",
+    "0 Healthy Honey Bee or Healthy Beehive": "Gesund",
+    "Deformed Wing Virus (DWV)": "Flügeldeformationsvirus (DWV)",
+    "1 Deformed Wing Virus (DWV)": "Flügeldeformationsvirus (DWV)",
+    "Varroa Mite Infestation": "Varroa-Milbenbefall",
+    "2 Varroa Mite Infestation": "Varroa-Milbenbefall",
+    "Chalkbrood Disease": "Kalkbrut",
+    "3 Chalkbrood Disease": "Kalkbrut",
+  },
+  ur: {
+    "Healthy Honey Bee or Healthy Beehive": "صحت مند",
+    "0 Healthy Honey Bee or Healthy Beehive": "صحت مند",
+    "Deformed Wing Virus (DWV)": "پروں کی خرابی کا وائرس (DWV)",
+    "1 Deformed Wing Virus (DWV)": "پروں کی خرابی کا وائرس (DWV)",
+    "Varroa Mite Infestation": "وروا مائٹ کا حملہ",
+    "2 Varroa Mite Infestation": "وروا مائٹ کا حملہ",
+    "Chalkbrood Disease": "چاک بروڈ",
+    "3 Chalkbrood Disease": "چاک بروڈ",
+  },
+};
+
+export function shortStage2Label(
+  label: string,
+  lang: DetectorLang | string | null | undefined,
+): string {
+  const clean = label.replace(/^\d+\s+/, "").trim();
+  return STAGE2_SHORT_LABELS[normalizeDetectorLang(lang)][label]
+    ?? STAGE2_SHORT_LABELS[normalizeDetectorLang(lang)][clean]
+    ?? clean;
+}
+
+/** Long localised label for chart tooltips/tables (no index prefix). */
+export function longStage2Label(
+  label: string,
+  lang: DetectorLang | string | null | undefined,
+): string {
+  const clean = label.replace(/^\d+\s+/, "").trim();
+  const localised = localizeStageLabel(2, clean, lang);
+  return localised.replace(/^\d+\s+/, "").trim();
 }
 
 /**

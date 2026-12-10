@@ -46,8 +46,8 @@ test("real models: sample gallery analyses and shows limitations", async ({ page
   await page.getByRole("button", { name: "Analyse sample" }).first().click();
   const card = page.locator(".result-card").first();
   await expect(card).toBeVisible({ timeout: 120_000 });
-  await expect(card.locator(".chip-status")).toBeVisible();
-  await expect(card.locator(".conf-bar-main")).toBeVisible();
+  await expect(card.locator(".decision-tag")).toBeVisible();
+  await expect(card.locator(".score-ring")).toBeVisible();
   await card.locator("details.result-details > summary").click();
   await expect(card.locator(".details-table")).toHaveCount(2);
   await expect(card).toContainText("Limits:");

@@ -82,8 +82,8 @@ export const SPEC = {
   // Chips: five tones (healthy / disease / info / chalkbrood / neutral).
   chipHealthyText: { aliases: ["--chip-healthy-text", "--healthy"], light: "#0b5d43", dark: "#9cf0cc" },
   chipHealthyBg: { aliases: ["--chip-healthy-bg", "--healthy-bg"], light: "#ddf3ea", dark: "#12392b" },
-  chipDiseaseText: { aliases: ["--chip-disease-text", "--diseased", "--warn"], light: "#8a3b00", dark: "#ffc49a" },
-  chipDiseaseBg: { aliases: ["--chip-disease-bg", "--diseased-bg", "--warn-bg"], light: "#fbe3d3", dark: "#4a2410" },
+  chipDiseaseText: { aliases: ["--chip-disease-text", "--warn"], light: "#8a3b00", dark: "#ffc49a" },
+  chipDiseaseBg: { aliases: ["--chip-disease-bg", "--warn-bg"], light: "#fbe3d3", dark: "#4a2410" },
   chipInfoText: { aliases: ["--chip-info-text", "--info"], light: "#0b4f82", dark: "#a9d4fa" },
   chipInfoBg: { aliases: ["--chip-info-bg", "--info-bg"], light: "#dcebf8", dark: "#13304f" },
   chipChalkbroodText: { aliases: ["--chip-chalkbrood-text"], light: "#7a2e5a", dark: "#f7cfe5" },

@@ -13,6 +13,10 @@
   resolves to the real global.css. Inline vars are a fallback only.
   All data is fake. Inline SVG, no external dependencies.
   Class colours: healthy / DWV / varroa / chalkbrood / not-bee.
+  Real long class labels are used below (Healthy Honey Bee or Healthy
+  Beehive, Deformed Wing Virus (DWV), Varroa Mite Infestation,
+  Chalkbrood Disease, Not a honeybee image); the shipped charts show
+  short names on bars and these long labels in tooltips/tables only.
 -->
 <style>
   :root{--page:#fffdf8;--surface:#fff;--surface-2:#fff6e0;--text:#2a1d12;--muted:#6b5a47;--border:#eadfc8;--strong-border:#8a7a66;--honey:#f5a524;--on-honey:#2a1d12;--link:#8a5200;--chart-healthy:#009e73;--chart-dwv:#d55e00;--chart-varroa:#0072b2;--chart-chalkbrood:#cc79a7;--chart-not-bee:#4a5058;--chart-fill:#b26a00;--chart-track:#efe3cc;--chart-grid:#d9ccb2;--chart-axis:#6b5a47;--radius-md:14px}
@@ -60,9 +64,8 @@
         <rect x="161" y="80" width="38" height="100" fill="var(--chart-varroa)"/>
         <rect x="214" y="143" width="38" height="37" fill="var(--chart-chalkbrood)"/>
         <rect x="267" y="155" width="38" height="25" fill="var(--chart-not-bee)"/>
-        <text class="axis" x="52" y="198">Healthy</text><text class="axis" x="116" y="198">DWV</text>
-        <text class="axis" x="160" y="198">Varroa</text><text class="axis" x="208" y="198">Chalkbrood</text>
-        <text class="axis" x="264" y="198">Not bee</text>
+        <text class="axis" x="40" y="198">Healthy Honey Bee or Healthy Beehive</text>
+        <text class="axis" x="40" y="212">Deformed Wing Virus (DWV) · Varroa Mite Infestation · Chalkbrood Disease · Not a honeybee image</text>
       </svg>
       <p class="note">Counts of top prediction per class (fake).</p>
     </figure>
@@ -82,7 +85,7 @@
     </figure>
 
     <figure>
-      <figcaption>Class scores with threshold (20%)</figcaption>
+      <figcaption>Class scores with threshold (20%) — long labels</figcaption>
       <svg viewBox="0 0 320 190" role="img" aria-label="Fake class scores with threshold line">
         <text class="axis" x="0" y="28">Healthy</text>
         <rect class="track" x="82" y="14" width="220" height="16" rx="4"/><rect x="82" y="14" width="13" height="16" rx="4" fill="var(--chart-healthy)"/>
@@ -96,7 +99,7 @@
         <text class="axis" x="112" y="168">20% threshold</text>
         <text class="axis" x="270" y="168">100%</text>
       </svg>
-      <p class="note">Scores 6 / 36 / 61 / 2% (fake). Track = --chart-track.</p>
+      <p class="note">Short bar labels above; long labels: Healthy Honey Bee or Healthy Beehive, Deformed Wing Virus (DWV), Varroa Mite Infestation, Chalkbrood Disease, Not a honeybee image. Scores 6 / 36 / 61 / 2% (fake). Track = --chart-track.</p>
     </figure>
 
     <figure>
@@ -141,8 +144,8 @@
         <text class="axis" x="42" y="198">0:00</text><text class="axis" x="160" y="198">0:30</text><text class="axis" x="282" y="198">1:00</text>
       </svg>
       <div class="legend">
-        <span><i style="background:var(--chart-varroa)"></i>Varroa</span>
-        <span><i style="background:var(--chart-healthy)"></i>Healthy</span>
+        <span><i style="background:var(--chart-varroa)"></i>Varroa Mite Infestation</span>
+        <span><i style="background:var(--chart-healthy)"></i>Healthy Honey Bee or Healthy Beehive</span>
         <span>dashed = 20% threshold</span>
       </div>
     </figure>
@@ -160,13 +163,54 @@
         <button class="hexcell" style="background:var(--chart-healthy)">0:14</button>
       </div>
       <div class="legend">
-        <span><i style="background:var(--chart-healthy)"></i>Healthy</span>
-        <span><i style="background:var(--chart-dwv)"></i>DWV</span>
-        <span><i style="background:var(--chart-varroa)"></i>Varroa</span>
-        <span><i style="background:var(--chart-chalkbrood)"></i>Chalkbrood</span>
-        <span><i style="background:var(--chart-not-bee)"></i>Not bee</span>
+        <span><i style="background:var(--chart-healthy)"></i>Healthy Honey Bee or Healthy Beehive</span>
+        <span><i style="background:var(--chart-dwv)"></i>Deformed Wing Virus (DWV)</span>
+        <span><i style="background:var(--chart-varroa)"></i>Varroa Mite Infestation</span>
+        <span><i style="background:var(--chart-chalkbrood)"></i>Chalkbrood Disease</span>
+        <span><i style="background:var(--chart-not-bee)"></i>Not a honeybee image</span>
       </div>
       <p class="note">Per-snapshot top class (fake). Labels also in text, never colour alone.</p>
+    </figure>
+
+
+    <figure class="chart-card">
+      <figcaption class="chart-card-title">Results by top prediction (bar rows, long labels)</figcaption>
+      <div class="chart-body">
+        <p class="chart-subtitle small muted">5 images, counted by top prediction</p>
+        <div class="chart-bars" role="img" aria-label="Fake bar rows with real long class labels">
+          <div class="chart-bar-row" tabindex="0" title="Healthy Honey Bee or Healthy Beehive: 2">
+            <span class="chart-bar-label">Healthy</span>
+            <span class="chart-bar-track" dir="ltr"><svg class="chart-bar-svg" viewBox="0 0 100 18" preserveAspectRatio="none" aria-hidden="true"><rect class="chart-bar-track-rect" x="0" y="1" width="100" height="16" rx="3"/><rect x="0" y="1" width="40" height="16" rx="3" fill="var(--chart-healthy)"/></svg></span>
+            <span class="chart-bar-value" dir="ltr">2</span>
+            <span class="chart-tooltip" aria-hidden="true">Healthy Honey Bee or Healthy Beehive: 2</span>
+          </div>
+          <div class="chart-bar-row" tabindex="0" title="Deformed Wing Virus (DWV): 1">
+            <span class="chart-bar-label">Deformed Wing Virus (DWV)</span>
+            <span class="chart-bar-track" dir="ltr"><svg class="chart-bar-svg" viewBox="0 0 100 18" preserveAspectRatio="none" aria-hidden="true"><rect class="chart-bar-track-rect" x="0" y="1" width="100" height="16" rx="3"/><rect x="0" y="1" width="20" height="16" rx="3" fill="var(--chart-dwv)"/></svg></span>
+            <span class="chart-bar-value" dir="ltr">1</span>
+            <span class="chart-tooltip" aria-hidden="true">Deformed Wing Virus (DWV): 1</span>
+          </div>
+          <div class="chart-bar-row" tabindex="0" title="Varroa Mite Infestation: 1">
+            <span class="chart-bar-label">Varroa Mite Infestation</span>
+            <span class="chart-bar-track" dir="ltr"><svg class="chart-bar-svg" viewBox="0 0 100 18" preserveAspectRatio="none" aria-hidden="true"><rect class="chart-bar-track-rect" x="0" y="1" width="100" height="16" rx="3"/><rect x="0" y="1" width="20" height="16" rx="3" fill="var(--chart-varroa)"/></svg></span>
+            <span class="chart-bar-value" dir="ltr">1</span>
+            <span class="chart-tooltip" aria-hidden="true">Varroa Mite Infestation: 1</span>
+          </div>
+          <div class="chart-bar-row" tabindex="0" title="Chalkbrood Disease: 0">
+            <span class="chart-bar-label">Chalkbrood Disease</span>
+            <span class="chart-bar-track" dir="ltr"><svg class="chart-bar-svg" viewBox="0 0 100 18" preserveAspectRatio="none" aria-hidden="true"><rect class="chart-bar-track-rect" x="0" y="1" width="100" height="16" rx="3"/></svg></span>
+            <span class="chart-bar-value" dir="ltr">0</span>
+            <span class="chart-tooltip" aria-hidden="true">Chalkbrood Disease: 0</span>
+          </div>
+          <div class="chart-bar-row" tabindex="0" title="Not a honeybee image: 1">
+            <span class="chart-bar-label">Not a honeybee image</span>
+            <span class="chart-bar-track" dir="ltr"><svg class="chart-bar-svg" viewBox="0 0 100 18" preserveAspectRatio="none" aria-hidden="true"><rect class="chart-bar-track-rect" x="0" y="1" width="100" height="16" rx="3"/><rect x="0" y="1" width="20" height="16" rx="3" fill="var(--chart-not-bee)"/></svg></span>
+            <span class="chart-bar-value" dir="ltr">1</span>
+            <span class="chart-tooltip" aria-hidden="true">Not a honeybee image: 1</span>
+          </div>
+        </div>
+        <p class="note">Long label in tooltip/table only; short name on the bar. Possible-disease tile is neutral amber (#B26A00 light / #FFB93B dark).</p>
+      </div>
     </figure>
 
     <figure>
