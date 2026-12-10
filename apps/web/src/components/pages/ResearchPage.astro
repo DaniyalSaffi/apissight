@@ -7,6 +7,7 @@ import Card from "../ui/Card.astro";
 import { getReportedResults } from "../../data/reportedResults";
 import { type LangCode } from "../../site.config";
 import { localizePath } from "../../i18n/index";
+import { bidiHtml } from "../../lib/detector/strings";
 
 const { lang = "en" } = Astro.props as { lang?: LangCode };
 const lh = (path: string) => localizePath(path, lang);
@@ -308,9 +309,9 @@ const t = copy[lang] ?? copy.en;
         {headlineRows.map((row) => (
           <Card class="figure-card">
             <h4>{row.figure}</h4>
-            <p class="figure-value"><strong>{row.value}</strong></p>
-            <p>{row.measures}</p>
-            <p class="small muted">{t.sourceWord} {row.source}</p>
+            <p class="figure-value"><strong set:html={bidiHtml(row.value, lang)} /></p>
+            <p set:html={bidiHtml(row.measures, lang)} />
+            <p class="small muted">{t.sourceWord} <span set:html={bidiHtml(row.source, lang)} /></p>
           </Card>
         ))}
       </div>
@@ -328,10 +329,10 @@ const t = copy[lang] ?? copy.en;
               <tbody>
                 {group.rows.map((row) => (
                   <tr>
-                    <td>{row.figure}</td>
-                    <td><strong>{row.value}</strong></td>
-                    <td>{row.measures}</td>
-                    <td>{row.source}</td>
+                    <td set:html={bidiHtml(row.figure, lang)} />
+                    <td><strong set:html={bidiHtml(row.value, lang)} /></td>
+                    <td set:html={bidiHtml(row.measures, lang)} />
+                    <td set:html={bidiHtml(row.source, lang)} />
                   </tr>
                 ))}
               </tbody>

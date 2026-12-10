@@ -6,6 +6,7 @@ import Accordion from "../ui/Accordion.astro";
 import ArchitectureDiagram from "../ArchitectureDiagram.astro";
 import { href, type LangCode } from "../../site.config";
 import { localizePath } from "../../i18n/index";
+import { bidiHtml } from "../../lib/detector/strings";
 
 const { lang = "en" } = Astro.props as { lang?: LangCode };
 const lh = (path: string) => localizePath(path, lang);
@@ -531,16 +532,16 @@ const tabIds = ["problem", "approach", "data", "models", "limits"];
                 <tbody>
                   {t.stats.map((row, i) => (
                     <tr>
-                      <td>{row[0]}</td>
-                      <td>{row[1]}</td>
-                      <td><a href={statUrls[i]} rel="noopener">{row[2]}</a></td>
+                      <td set:html={bidiHtml(row[0], lang)} />
+                      <td set:html={bidiHtml(row[1], lang)} />
+                      <td><a href={statUrls[i]} rel="noopener" set:html={bidiHtml(row[2], lang)} /></td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-            <p>{t.lossP1}</p>
-            <p>{t.lossP2}</p>
+            <p set:html={bidiHtml(t.lossP1, lang)} />
+            <p set:html={bidiHtml(t.lossP2, lang)} />
           </Accordion>
 
           <Accordion title={t.reportRefsLabel}>
@@ -665,7 +666,7 @@ const tabIds = ["problem", "approach", "data", "models", "limits"];
         <li><a href={lh("/research")}>{t.srcResearchLink}</a> {t.srcAnd} <a href={lh("/models-data")}>{t.srcModelCard}</a>.</li>
         <li><a href={lh("/references")}>{t.referencesLink}</a>.</li>
         <li>{t.srcIpbes} <a href="https://files.ipbes.net/ipbes-web-prod-public-files/spm_deliverable_3a_pollination_20170222.pdf" rel="noopener">PDF</a>. {t.accessed}</li>
-        <li>{t.srcGray} <a href="https://doi.org/10.1080/00218839.2019.1615661" rel="noopener">doi:10.1080/00218839.2019.1615661</a>. {t.accessed}</li>
+        <li>{t.srcGray} <a href="https://doi.org/10.1080/00218839.2019.1615661" rel="noopener"><bdi dir="ltr">doi:10.1080/00218839.2019.1615661</bdi></a>. {t.accessed}</li>
         <li>{t.srcBrod} <a href="https://strathprints.strath.ac.uk/64589/1/Brodschneider_etal_JAR_2018_Multi_country_loss_rates_of_honey_bee_colonies_during_winter.pdf" rel="noopener">PDF</a>. {t.accessed}</li>
         <li>{t.srcGiac} <a href="https://apiaryinspectors.org/US-beekeeping-survey-24-25/" rel="noopener">Apiary Inspectors of America</a>. {t.accessed}</li>
       </ul>

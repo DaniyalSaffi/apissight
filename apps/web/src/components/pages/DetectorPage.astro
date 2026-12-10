@@ -6,7 +6,7 @@ import Tabs from "../ui/Tabs.astro";
 import Dropdown from "../ui/Dropdown.astro";
 import { SITE, href, modelHref, type LangCode } from "../../site.config";
 import { localizePath } from "../../i18n/index";
-import { getDetectorStrings } from "../../lib/detector/strings";
+import { bidiHtml, getDetectorStrings } from "../../lib/detector/strings";
 import { THRESHOLD_OPTIONS } from "../../lib/detector/threshold";
 
 const stage1ManifestUrl = modelHref("/stage1/manifest.json");
@@ -63,8 +63,9 @@ const icons = {
 
       <div id="dropzone" class="dropzone" tabindex="0" role="button">
         <p class="dropzone-icon"><Fragment set:html={icons.upload} /></p>
-        <p><strong>{s.dropzoneStrong}</strong></p>
-        <p class="small muted">{s.dropzoneHelp}</p>
+        <p id="dropzone-strong"><strong>{s.dropzoneStrong}</strong></p>
+        <p class="dropzone-release" id="dropzone-release" hidden><strong>{s.dropzoneRelease}</strong></p>
+        <p class="small muted" set:html={bidiHtml(s.dropzoneHelp, lang)} />
       </div>
       <input id="file-input" type="file" accept="image/*,video/*" multiple hidden />
     <p class="detector-chips">
@@ -80,15 +81,16 @@ const icons = {
         <p class="small muted">{s.videoPanelPrivacy}</p>
         <p id="video-error" class="notice notice-warn" role="alert" hidden></p>
         <div id="video-body">
-          <video id="video-preview" controls playsinline preload="metadata" aria-label={s.videoPreviewAria}></video>
+          <video id="video-preview" playsinline preload="metadata" aria-label={s.videoPreviewAria}></video>
           <p class="video-scrubber-row">
+            <button type="button" id="video-play-toggle" class="btn-small" disabled>{s.videoPlay}</button>
             <label for="video-scrubber">{s.videoScrubberLabel}</label>
-            <input id="video-scrubber" type="range" min="0" max="0" step="0.1" value="0" aria-label={s.videoScrubberLabel} />
+            <input id="video-scrubber" type="range" min="0" max="0" step="0.1" value="0" dir="ltr" disabled aria-label={s.videoScrubberLabel} />
             <span id="video-current-time" class="small muted" dir="ltr">0:00 / 0:00</span>
           </p>
           <p id="video-status" class="small muted" role="status" hidden></p>
           <p id="video-limits" class="small muted"></p>
-          <p class="small"><strong id="video-name" dir="ltr"></strong><br /><span id="video-meta" class="muted"></span></p>
+          <p class="small"><strong><bdi id="video-name" dir="ltr"></bdi></strong><br /><span id="video-meta" class="muted"></span></p>
           <div class="video-interval" role="group" aria-label={s.videoIntervalLabel}>
             <span>{s.videoIntervalLabel}</span>
             <button type="button" class="filter-chip" data-video-interval="1" aria-pressed="false">{s.videoIntervalSec("1")}</button>
@@ -116,9 +118,9 @@ const icons = {
           </p>
           <div id="video-snapshots-wrap" hidden>
             <div class="selection-bar">
-              <button type="button" class="btn-small" id="video-select-all">{s.selectAll}</button>
-              <button type="button" class="btn-small" id="video-select-none">{s.selectNone}</button>
-              <button type="button" class="btn-small" id="video-remove-selected">{s.videoRemoveSelected}</button>
+              <button type="button" class="btn-small" id="video-select-all" disabled>{s.selectAll}</button>
+              <button type="button" class="btn-small" id="video-select-none" disabled>{s.selectNone}</button>
+              <button type="button" class="btn-small" id="video-remove-selected" disabled>{s.videoRemoveSelected}</button>
             </div>
             <ul id="video-snapshot-grid" class="video-snapshot-grid"></ul>
             <div class="btn-row">
@@ -166,10 +168,10 @@ const icons = {
         <button type="button" class="filter-chip" data-filter="failed" aria-pressed="false">{s.statusFailed}</button>
       </div>
       <div class="selection-bar">
-        <button type="button" class="btn-small" id="btn-select-all">{s.selectAll}</button>
-        <button type="button" class="btn-small" id="btn-select-none">{s.selectNone}</button>
-        <button type="button" class="btn-small" id="btn-select-invert">{s.invertSelection}</button>
-        <button type="button" class="btn-small" id="btn-select-new">{s.selectNew}</button>
+        <button type="button" class="btn-small" id="btn-select-all" disabled>{s.selectAll}</button>
+        <button type="button" class="btn-small" id="btn-select-none" disabled>{s.selectNone}</button>
+        <button type="button" class="btn-small" id="btn-select-invert" disabled>{s.invertSelection}</button>
+        <button type="button" class="btn-small" id="btn-select-new" disabled>{s.selectNew}</button>
         <span class="muted small" id="selected-count" aria-live="polite"></span>
       </div>
       <p id="queue-empty" class="muted">{s.queueEmpty}</p>
@@ -188,7 +190,7 @@ const icons = {
             <button type="button" role="menuitem" data-scope="retry-failed" disabled>{s.retryFailed(0)}</button>
           </span>
         </span>
-        <button type="button" id="btn-add-current" class="btn btn-secondary" hidden>{s.addToCurrentRun}</button>
+        <span id="btn-add-current-wrap" hidden><button type="button" id="btn-add-current" class="btn btn-secondary" hidden>{s.addToCurrentRun}</button></span>
         <button type="button" id="btn-pause" class="btn btn-secondary" disabled><Fragment set:html={icons.pause} /> {s.pause}</button>
         <button type="button" id="btn-resume" class="btn btn-secondary" disabled><Fragment set:html={icons.resume} /> {s.resume}</button>
         <button type="button" id="btn-stop" class="btn btn-secondary" disabled><Fragment set:html={icons.stop} /> {s.stop}</button>
@@ -232,7 +234,7 @@ const icons = {
         </div>
         <p class="threshold-control">
           <label for="threshold-select">{s.thresholdLabel}</label>
-          <select id="threshold-select">
+          <select id="threshold-select" dir="ltr">
             {THRESHOLD_OPTIONS.map((option) => (
               <option value={String(option)} selected={option === 0.2}>{Math.round(option * 100)}%</option>
             ))}
@@ -241,7 +243,7 @@ const icons = {
         <p class="small muted">{s.exportNote}</p>
         {s.pdfEnglishNote && <p class="small muted">{s.pdfEnglishNote}</p>}
         <p id="results-note" class="notice" hidden></p>
-        <p><button type="button" id="btn-back-results" class="btn" hidden>{s.backToResults}</button></p>
+        <p id="btn-back-results-wrap" hidden><button type="button" id="btn-back-results" class="btn" hidden>{s.backToResults}</button></p>
         <p id="results-empty" class="muted">{s.resultsEmpty}</p>
         <div id="video-summaries"></div>
         <div id="results-grid" class="results-grid"></div>
@@ -249,11 +251,6 @@ const icons = {
 
       <section data-tab-panel="charts" role="tabpanel" id="detector-tabs-panel-charts" aria-labelledby="detector-tabs-tab-charts" class="tab-panel">
         <h2>{s.chartsHeading}</h2>
-        <div class="chart-count-toggle" role="group" aria-label={s.chartCountLabel}>
-          <span>{s.chartCountLabel}</span>
-          <button type="button" class="filter-chip" data-chart-count="top" aria-pressed="true">{s.chartCountTop}</button>
-          <button type="button" class="filter-chip" data-chart-count="above-threshold" aria-pressed="false">{s.chartCountAbove}</button>
-        </div>
         <p id="charts-empty" class="muted">{s.chartsEmpty}</p>
         <div class="charts-grid">
           <figure>
@@ -298,7 +295,7 @@ const icons = {
           </label>
           <label>
             {s.thresholdSettingLabel}
-            <select id="setting-threshold">
+            <select id="setting-threshold" dir="ltr">
               {THRESHOLD_OPTIONS.map((option) => (
                 <option value={String(option)} selected={option === 0.2}>{Math.round(option * 100)}%</option>
               ))}
@@ -306,19 +303,19 @@ const icons = {
             <span class="small muted">{s.thresholdHelp}</span>
           </label>
           <label>
-            {s.videoSettingsSize}
+            <span set:html={bidiHtml(s.videoSettingsSize, lang)} />
             <input id="setting-video-size" type="number" min="1" max="300" step="1" />
-            <span class="small muted">{s.videoSettingsSizeHelp}</span>
+            <span class="small muted" set:html={bidiHtml(s.videoSettingsSizeHelp, lang)} />
           </label>
           <label>
-            {s.videoSettingsDuration}
+            <span set:html={bidiHtml(s.videoSettingsDuration, lang)} />
             <input id="setting-video-duration" type="number" min="5" max="180" step="1" />
-            <span class="small muted">{s.videoSettingsDurationHelp}</span>
+            <span class="small muted" set:html={bidiHtml(s.videoSettingsDurationHelp, lang)} />
           </label>
           <label>
-            {s.videoSettingsFrames}
+            <span set:html={bidiHtml(s.videoSettingsFrames, lang)} />
             <input id="setting-video-frames" type="number" min="1" max="120" step="1" />
-            <span class="small muted">{s.videoSettingsFramesHelp}</span>
+            <span class="small muted" set:html={bidiHtml(s.videoSettingsFramesHelp, lang)} />
           </label>
           <label class="checkbox-label">
             <input id="setting-auto" type="checkbox" />
@@ -360,12 +357,12 @@ const icons = {
         <table>
           <thead><tr><th>{s.tableStage}</th><th>{s.tableLabelExact}</th><th>{s.tableMeaning}</th></tr></thead>
           <tbody>
-            <tr><td>{s.stage1Word}</td><td><code>0 Honey Bee or Beehive</code></td><td>{s.meaningStage1Valid}</td></tr>
-            <tr><td>{s.stage1Word}</td><td><code>1 Not Honey Bee or Not Beehive</code></td><td>{s.meaningStage1Invalid}</td></tr>
-            <tr><td>{s.stage2Word}</td><td><code>0 Healthy Honey Bee or Healthy Beehive</code></td><td>{s.meaningHealthy}</td></tr>
-            <tr><td>{s.stage2Word}</td><td><code>1 Deformed Wing Virus (DWV)</code></td><td>{s.meaningDwv}</td></tr>
-            <tr><td>{s.stage2Word}</td><td><code>2 Varroa Mite Infestation</code></td><td>{s.meaningVarroa}</td></tr>
-            <tr><td>{s.stage2Word}</td><td><code>3 Chalkbrood Disease</code></td><td>{s.meaningChalkbrood}</td></tr>
+            <tr><td>{s.stage1Word}</td><td><code dir="ltr">0 Honey Bee or Beehive</code></td><td>{s.meaningStage1Valid}</td></tr>
+            <tr><td>{s.stage1Word}</td><td><code dir="ltr">1 Not Honey Bee or Not Beehive</code></td><td>{s.meaningStage1Invalid}</td></tr>
+            <tr><td>{s.stage2Word}</td><td><code dir="ltr">0 Healthy Honey Bee or Healthy Beehive</code></td><td>{s.meaningHealthy}</td></tr>
+            <tr><td>{s.stage2Word}</td><td><code dir="ltr">1 Deformed Wing Virus (DWV)</code></td><td>{s.meaningDwv}</td></tr>
+            <tr><td>{s.stage2Word}</td><td><code dir="ltr">2 Varroa Mite Infestation</code></td><td>{s.meaningVarroa}</td></tr>
+            <tr><td>{s.stage2Word}</td><td><code dir="ltr">3 Chalkbrood Disease</code></td><td>{s.meaningChalkbrood}</td></tr>
           </tbody>
         </table>
       </div>

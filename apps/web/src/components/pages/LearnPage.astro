@@ -5,6 +5,7 @@ import Accordion from "../ui/Accordion.astro";
 import { diseasesByLang, photoTipsByLang } from "../../data/learn";
 import { href, type LangCode } from "../../site.config";
 import { localizePath } from "../../i18n/index";
+import { bidiHtml } from "../../lib/detector/strings";
 
 const { lang = "en" } = Astro.props as { lang?: LangCode };
 const lh = (path: string) => localizePath(path, lang);
@@ -182,9 +183,9 @@ const photoTips = photoTipsByLang[lang];
               )}
               <h4>{t.reportSays}</h4>
               <ul>
-                {disease.reportNotes.map((note) => <li>{note}</li>)}
+                {disease.reportNotes.map((note) => <li set:html={bidiHtml(note, lang)} />)}
               </ul>
-              <p class="small muted">{t.source} {disease.source}</p>
+              <p class="small muted">{t.source} <span set:html={bidiHtml(disease.source, lang)} /></p>
               {disease.guidance && (
                 <>
                   <h3>{t.spreads}</h3>
@@ -202,7 +203,7 @@ const photoTips = photoTipsByLang[lang];
                   <p>
                     {t.seeExpertBefore} <a href="#when-to-call-an-expert">{t.whenExpert}</a> {t.seeExpertAfter}
                   </p>
-                  <p class="small muted">{t.source} {disease.guidance.source}</p>
+                  <p class="small muted">{t.source} <span set:html={bidiHtml(disease.guidance.source, lang)} /></p>
                 </>
               )}
             </Accordion>
@@ -215,7 +216,7 @@ const photoTips = photoTipsByLang[lang];
       <h2 id="when-to-call-an-expert">{t.whenExpert}</h2>
       <p>{t.expertPara1}</p>
       <p>{t.expertPara2}</p>
-      <p class="small muted">{t.expertSource}</p>
+      <p class="small muted" set:html={bidiHtml(t.expertSource, lang)} />
     </section>
 
     <section>
@@ -224,7 +225,7 @@ const photoTips = photoTipsByLang[lang];
         <p>
           {t.notifiableBefore} <em>Varroa</em> {t.notifiableAfter}
         </p>
-        <p class="small muted">{t.notifiableSource}</p>
+        <p class="small muted" set:html={bidiHtml(t.notifiableSource, lang)} />
       </Accordion>
 
       <Accordion title={t.photoCannotTitle}>
@@ -237,7 +238,7 @@ const photoTips = photoTipsByLang[lang];
         <ul>
           {photoTips.map((tip) => <li>{tip}</li>)}
         </ul>
-        <p class="small muted">{t.photoSource}</p>
+        <p class="small muted" set:html={bidiHtml(t.photoSource, lang)} />
       </Accordion>
     </section>
   </div>

@@ -5,6 +5,7 @@ import Tabs from "../ui/Tabs.astro";
 import Accordion from "../ui/Accordion.astro";
 import type { LangCode } from "../../site.config";
 import { localizePath } from "../../i18n/index";
+import { bidiHtml } from "../../lib/detector/strings";
 
 const { lang = "en" } = Astro.props as { lang?: LangCode };
 const lh = (path: string) => localizePath(path, lang);
@@ -389,28 +390,28 @@ const tabIds = ["overview", "labels", "limitations", "parity", "versions"];
               <tbody>
                 <tr>
                   <td>{t.stage1Gate}</td>
-                  <td><code>keras_model.h5</code></td>
+                  <td><code dir="ltr">keras_model.h5</code></td>
                   <td>{t.classes2}</td>
-                  <td><code>labels.txt</code></td>
+                  <td><code dir="ltr">labels.txt</code></td>
                 </tr>
                 <tr>
                   <td>{t.stage2Health}</td>
-                  <td><code>keras_model (1).h5</code></td>
+                  <td><code dir="ltr">keras_model (1).h5</code></td>
                   <td>{t.classes4}</td>
-                  <td><code>labels (1).txt.txt</code></td>
+                  <td><code dir="ltr">labels (1).txt.txt</code></td>
                 </tr>
               </tbody>
             </table>
           </div>
-          <p>{t.headerP}</p>
+          <p set:html={bidiHtml(t.headerP, lang)} />
           <p>
-            {t.publishedBefore} <code>1.0.0-converted</code>{t.publishedAfter} <code>.h5</code> {t.publishedEnd}
+            {t.publishedBefore} <code dir="ltr">1.0.0-converted</code>{t.publishedAfter} <code dir="ltr">.h5</code> {t.publishedEnd}
           </p>
           <h3>{t.preprocessingH}</h3>
           <ul>
-            {t.preprocessing.map((item) => <li>{item}</li>)}
+            {t.preprocessing.map((item) => <li set:html={bidiHtml(item, lang)} />)}
           </ul>
-          <p class="small muted">{t.preprocessingNote}</p>
+          <p class="small muted" set:html={bidiHtml(t.preprocessingNote, lang)} />
 
           <p>{t.whyP}</p>
           <ul>
@@ -430,7 +431,7 @@ const tabIds = ["overview", "labels", "limitations", "parity", "versions"];
         </Accordion>
         <Accordion title={t.reportRefs}>
           <ul>
-            {t.overviewRefs.map((ref) => <li>{ref}</li>)}
+            {t.overviewRefs.map((ref) => <li set:html={bidiHtml(ref, lang)} />)}
           </ul>
         </Accordion>
       </div>
@@ -461,7 +462,7 @@ const tabIds = ["overview", "labels", "limitations", "parity", "versions"];
         </Accordion>
         <Accordion title={t.reportRefs}>
           <ul>
-            {t.limitsRefs.map((ref) => <li>{ref}</li>)}
+            {t.limitsRefs.map((ref) => <li set:html={bidiHtml(ref, lang)} />)}
           </ul>
         </Accordion>
       </div>
@@ -479,8 +480,8 @@ const tabIds = ["overview", "labels", "limitations", "parity", "versions"];
         <p>{t.versionsSummary}</p>
         <Accordion title={t.moreDetails}>
         <ul>
-          <li>{t.versionBefore} <code>1.0.0-converted</code>. {t.stage1Sha} <code>4f112bbeca0102b13954d26b0c0ca525154a70fb1752dbdd012201d76370e2bc</code>. {t.stage2Sha} <code>b0e75a17983bdc8df74b4d854dd8c619ce1835c25627aaf6ce6d434e768fc0f4</code>.</li>
-          <li>{t.conversion}</li>
+          <li>{t.versionBefore} <code dir="ltr">1.0.0-converted</code>. {t.stage1Sha} <code dir="ltr">4f112bbeca0102b13954d26b0c0ca525154a70fb1752dbdd012201d76370e2bc</code>. {t.stage2Sha} <code dir="ltr">b0e75a17983bdc8df74b4d854dd8c619ce1835c25627aaf6ce6d434e768fc0f4</code>.</li>
+          <li set:html={bidiHtml(t.conversion, lang)} />
         </ul>
         </Accordion>
       </div>
