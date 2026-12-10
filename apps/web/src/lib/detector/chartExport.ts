@@ -200,7 +200,7 @@ function wrapText(text: string, size: number, maxWidth: number): string[] {
 }
 
 function tickValues(max: number, integer: boolean): number[] {
-  if (max === 100) return [0, 25, 50, 75, 100];
+  if (max === 100) return [0, 50, 100];
   const step = integer ? Math.max(1, Math.ceil(max / 4)) : max / 4;
   const ticks: number[] = [];
   for (let v = 0; v <= max + 0.001; v += step) ticks.push(Math.round(v * 100) / 100);
@@ -293,9 +293,7 @@ export function buildChartScene(
         size: 14, fill: palette.axis, anchor: "middle", dir: "ltr",
       });
     }
-    y += 48;
-    text(headX, y, data.valueAxisTitle, 15, palette.axis);
-    y += 10;
+    y += 40;
   } else if (data.kind === "columns") {
     const plotH = 340;
     const axisW = 64;
@@ -327,10 +325,13 @@ export function buildChartScene(
         hatched: row.hatched, hatchColor: palette.track,
         title: `${row.longLabel ?? row.label}: ${row.valueText}`,
       });
-      nodes.push({
-        kind: "text", x: cx, y: plotTop + plotH - h - 8, text: row.valueText,
-        size: 15, fill: palette.text, weight: 650, anchor: "middle", dir: "ltr",
-      });
+      if (row.value !== null && row.value !== 0) {
+        nodes.push({
+          kind: "text", x: cx, y: plotTop + plotH - h - 8, text: row.valueText,
+          size: 15, fill: palette.text, weight: 650, anchor: "middle", dir: "ltr",
+        });
+      }
+      if (data.name === "top-scores") return; // boundary ticks below
       wrapText(row.label, 14, slot - 4).slice(0, 2).forEach((line, li) => {
         nodes.push({
           kind: "text", x: cx, y: plotTop + plotH + 22 + li * 17, text: line,
@@ -340,13 +341,17 @@ export function buildChartScene(
         });
       });
     });
-    y = plotTop + plotH + 64;
-    if (data.categoryAxisTitle) {
-      text(headX, y, data.categoryAxisTitle, 15, palette.axis);
-      y += 22;
+    if (data.name === "top-scores") {
+      // Score axis boundaries 0,20,...,100 under the bin edges.
+      for (let tick = 0; tick <= 100; tick += 20) {
+        nodes.push({
+          kind: "text", x: plotX + (tick / 100) * plotW,
+          y: plotTop + plotH + 22, text: String(tick),
+          size: 14, fill: palette.text, anchor: "middle", dir: "ltr",
+        });
+      }
     }
-    text(headX, y, data.valueAxisTitle, 15, palette.axis);
-    y += 10;
+    y = plotTop + plotH + 44;
   } else {
     // Line chart (video Stage 2 scores over time), gaps preserved.
     const series = data.series ?? [];

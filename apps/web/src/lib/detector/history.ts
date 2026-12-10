@@ -35,12 +35,16 @@ function getDb(): Promise<IDBPDatabase<DetectorDB>> {
  * are omitted entirely for photos (backwards compatible with runs saved
  * before D2b).
  */
-export function historyItemFromQueueItem(item: QueueItem): HistoryItem | null {
+export function historyItemFromQueueItem(
+  item: QueueItem,
+  options: { saveThumbnails?: boolean } = {},
+): HistoryItem | null {
   if (!item.result || !item.analysedAt) return null;
   return {
     file: item.fileName,
     analysedAt: item.analysedAt,
-    thumbnail: item.thumbnail,
+    // Settings saveThumbnails off: strip on save, never store the image.
+    thumbnail: options.saveThumbnails === false ? null : item.thumbnail,
     stage1: item.result.stage1.label,
     stage1Confidence: item.result.stage1.confidence,
     valid: item.result.valid,
@@ -81,9 +85,16 @@ export function normalizeHistoryRun(run: HistoryRun): HistoryRun {
   return { ...run, items: run.items.map(normalizeHistoryItem) };
 }
 
-export async function saveRun(run: HistoryRun): Promise<void> {
+export async function saveRun(
+  run: HistoryRun,
+  options: { saveThumbnails?: boolean } = {},
+): Promise<void> {
   const db = await getDb();
-  await db.put("runs", normalizeHistoryRun(run));
+  const stored =
+    options.saveThumbnails === false
+      ? { ...run, items: run.items.map((item) => ({ ...item, thumbnail: null })) }
+      : run;
+  await db.put("runs", normalizeHistoryRun(stored));
 }
 
 export async function listRuns(): Promise<HistoryRun[]> {

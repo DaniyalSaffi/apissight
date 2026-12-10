@@ -884,7 +884,11 @@ function el<K extends keyof HTMLElementTagNameMap>(
 
 function exportDropdown(spec: ChartSpec, labels: ChartLabels): HTMLElement {
   const wrap = el("div", "chart-export");
-  const button = el("button", "btn-small chart-export-btn", labels.exportChart);
+  const button = el("button", "btn-small chart-export-btn");
+  button.append(document.createTextNode(`${labels.exportChart} `));
+  const caret = el("span", "chart-export-caret", "▾");
+  caret.setAttribute("aria-hidden", "true");
+  button.append(caret);
   button.type = "button";
   button.setAttribute("aria-haspopup", "menu");
   button.setAttribute("aria-expanded", "false");
@@ -894,6 +898,10 @@ function exportDropdown(spec: ChartSpec, labels: ChartLabels): HTMLElement {
     button.title = labels.exportNoData;
   }
   const menu = el("div", "chart-export-menu");
+  // Footer row sits at the card bottom: open upward so the menu is
+  // not clipped by the card / pushed below the fold.
+  menu.style.top = "auto";
+  menu.style.bottom = "calc(100% + 0.25rem)";
   menu.setAttribute("role", "menu");
   menu.hidden = true;
   const formats: Array<[ChartExportFormat, string]> = [
@@ -958,7 +966,14 @@ function ariaSummary(spec: ChartSpec): string {
   return `${data.title}. ${data.subtitle}. ${parts.join("; ")}`;
 }
 
-function chartTable(spec: ChartSpec, labels: ChartLabels): HTMLElement {
+interface ChartTableParts {
+  /** Hidden table wrapper (always visible when tableOnly). */
+  tableWrap: HTMLElement;
+  /** "View as table" toggle for the card footer; null when tableOnly. */
+  toggle: HTMLButtonElement | null;
+}
+
+function chartTable(spec: ChartSpec, labels: ChartLabels): ChartTableParts {
   const wrap = el("div", "chart-table-wrap");
   const table = el("table", "chart-table");
   const thead = el("thead");
@@ -983,7 +998,7 @@ function chartTable(spec: ChartSpec, labels: ChartLabels): HTMLElement {
   table.append(thead, tbody);
   if (spec.tableOnly) {
     wrap.append(table);
-    return wrap;
+    return { tableWrap: wrap, toggle: null };
   }
   const button = el("button", "btn-small chart-table-toggle", labels.viewAsTable);
   button.type = "button";
@@ -997,10 +1012,28 @@ function chartTable(spec: ChartSpec, labels: ChartLabels): HTMLElement {
     button.setAttribute("aria-expanded", String(open));
     button.textContent = open ? labels.hideTable : labels.viewAsTable;
   });
-  const buttonRow = el("p", "chart-table-toggle-row");
-  buttonRow.append(button);
-  wrap.append(buttonRow, tableWrap);
-  return wrap;
+  wrap.append(tableWrap);
+  return { tableWrap: wrap, toggle: button };
+}
+
+/** Card footer row: [View as table] [Export ▾]. Inline flex so the row
+ * works before/without the global.css footer rules (see report). */
+function chartFooter(
+  spec: ChartSpec,
+  labels: ChartLabels,
+  toggle: HTMLButtonElement | null,
+): HTMLElement {
+  const footer = el("div", "chart-card-footer");
+  footer.style.display = "flex";
+  footer.style.flexWrap = "wrap";
+  footer.style.alignItems = "center";
+  footer.style.justifyContent = toggle ? "space-between" : "flex-end";
+  footer.style.gap = "0.5rem";
+  footer.style.marginTop = "auto";
+  footer.style.paddingTop = "0.75rem";
+  if (toggle) footer.append(toggle);
+  footer.append(exportDropdown(spec, labels));
+  return footer;
 }
 
 function tilesRow(spec: ChartSpec): HTMLElement | null {
@@ -1024,7 +1057,9 @@ function tilesRow(spec: ChartSpec): HTMLElement | null {
 /* ------------------------------------------------------------------ */
 
 function axisTicks(axisMax: number, integer: boolean): number[] {
-  if (axisMax === 100) return [0, 25, 50, 75, 100];
+  // Percent bars: 0/50/100 only, so labels never crowd or overlap in
+  // narrow cards; exact values sit at the end of every bar.
+  if (axisMax === 100) return [0, 50, 100];
   const step = integer ? Math.max(1, Math.ceil(axisMax / 4)) : axisMax / 4;
   const ticks: number[] = [];
   for (let v = 0; v <= axisMax + 0.001; v += step) {
@@ -1097,8 +1132,6 @@ function barRows(spec: ChartSpec): HTMLElement {
   const valueSpacer = el("span", "chart-bar-value chart-bar-axis-spacer");
   axis.append(labelSpacer, ticks, valueSpacer);
   wrap.append(axis);
-  const axisTitle = el("p", "chart-axis-title small muted", data.valueAxisTitle);
-  wrap.append(axisTitle);
   return wrap;
 }
 
@@ -1276,8 +1309,11 @@ async function buildCanvasChart(
     } as never);
   }
 
-  // Columns (histogram / analyses over time).
+  // Columns (histogram / analyses over time). The histogram uses a
+  // linear 0-100 score axis (ticks 0,20,...,100, never diagonal bin
+  // labels); history keeps day categories.
   const rows = data.rows;
+  const isHistogram = data.name === "top-scores";
   const maxValue = Math.max(0, ...rows.map((r) => r.value ?? 0));
   const axisMax = data.valueMax ?? Math.max(1, Math.ceil(maxValue * 1.18));
   const setActive = (index: number | null) => {
@@ -1297,11 +1333,24 @@ async function buildCanvasChart(
   return new Chart(canvas, {
     type: "bar",
     data: {
-      labels: rows.map((row) => row.label),
+      labels: isHistogram ? undefined : rows.map((row) => row.label),
       datasets: [
         {
           label: data.valueAxisTitle,
-          data: rows.map((row) => row.value),
+          data: isHistogram
+            ? rows.map((row, i) => ({ x: i * 10 + 5, y: row.value }))
+            : rows.map((row) => row.value),
+          ...(isHistogram
+            ? {
+                barThickness: (context: {
+                  chart: { chartArea?: { width: number } };
+                }) =>
+                  Math.max(
+                    4,
+                    ((context.chart.chartArea?.width ?? 300) / 10) * 0.72,
+                  ),
+              }
+            : {}),
           backgroundColor: rows.map((row) => colors[row.colorKey]),
           borderColor: colors.surface,
           borderWidth: 2,
@@ -1334,25 +1383,41 @@ async function buildCanvasChart(
         },
       },
       scales: {
-        x: {
-          title: data.categoryAxisTitle
-            ? { display: true, text: data.categoryAxisTitle, color: colors.axis, font: titleFont }
-            : { display: false },
-          grid: { display: false },
-          border: { color: colors.axis },
-          ticks: {
-            color: colors.text,
-            font: tickFont,
-            autoSkip: rows.length > 14,
-            maxTicksLimit: 14,
-            maxRotation: 45,
-            minRotation: 0,
-          },
-        },
+        x: isHistogram
+          ? {
+              type: "linear",
+              min: 0,
+              max: 100,
+              title: { display: false },
+              grid: { display: false },
+              border: { color: colors.axis },
+              ticks: {
+                color: colors.text,
+                font: tickFont,
+                stepSize: 20,
+                autoSkip: false,
+                maxRotation: 0,
+                minRotation: 0,
+                callback: (value: number | string) => String(value),
+              },
+            }
+          : {
+              title: { display: false },
+              grid: { display: false },
+              border: { color: colors.axis },
+              ticks: {
+                color: colors.text,
+                font: tickFont,
+                autoSkip: rows.length > 14,
+                maxTicksLimit: 14,
+                maxRotation: 0,
+                minRotation: 0,
+              },
+            },
         y: {
           beginAtZero: true,
           max: axisMax,
-          title: { display: true, text: data.valueAxisTitle, color: colors.axis, font: titleFont },
+          title: { display: false },
           grid: { color: colors.grid },
           border: { color: colors.axis },
           ticks: {
@@ -1379,7 +1444,8 @@ async function buildCanvasChart(
           ctx.textAlign = "center";
           ctx.textBaseline = "bottom";
           meta.data.forEach((element: unknown, i: number) => {
-            if (rows[i].value === null) return;
+            // Zero columns get no value label (axis + table carry it).
+            if (rows[i].value === null || rows[i].value === 0) return;
             const bar = element as unknown as { x: number; y: number };
             ctx.fillText(rows[i].valueText, bar.x, bar.y - 4);
           });
@@ -1455,22 +1521,35 @@ async function renderSpec(
   };
   registry.set(spec.id, entry);
 
+  // Equal-height cards, top-aligned content, footer pinned to the
+  // bottom (margin-top:auto in chartFooter). Inline so it holds even
+  // before the matching global.css rules land.
+  if (figure) {
+    figure.style.display = "flex";
+    figure.style.flexDirection = "column";
+    figure.style.height = "100%";
+  }
+  body.style.display = "flex";
+  body.style.flexDirection = "column";
+  body.style.flex = "1 1 auto";
+  body.style.minHeight = "0";
+
   body.innerHTML = "";
+  // Header: title (figcaption) + subtitle only. Actions live in the
+  // footer row: [View as table] [Export ▾].
   const head = el("div", "chart-card-head");
-  head.append(
-    el("p", "chart-subtitle small muted", spec.data.subtitle),
-    exportDropdown(spec, labels),
-  );
+  head.append(el("p", "chart-subtitle small muted", spec.data.subtitle));
   body.append(head);
   const tiles = tilesRow(spec);
   if (tiles) body.append(tiles);
 
+  const table = chartTable(spec, labels);
   if (spec.tableOnly) {
-    body.append(chartTable(spec, labels));
+    body.append(table.tableWrap, chartFooter(spec, labels, null));
     return;
   }
   if (spec.data.kind === "bars") {
-    body.append(barRows(spec), chartTable(spec, labels));
+    body.append(barRows(spec), table.tableWrap, chartFooter(spec, labels, table.toggle));
     return;
   }
   const canvas = reuseCanvas ?? el("canvas");
@@ -1480,7 +1559,7 @@ async function renderSpec(
   canvas.height = 220;
   body.append(canvas);
   entry.chart = await buildCanvasChart(spec, body, canvas, lang);
-  body.append(chartTable(spec, labels));
+  body.append(table.tableWrap, chartFooter(spec, labels, table.toggle));
 }
 
 function ensureFigure(grid: HTMLElement, canvasId: string): HTMLElement {
