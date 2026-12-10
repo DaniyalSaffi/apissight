@@ -139,30 +139,35 @@ export function topPredictionCounts(
 export interface OutcomeTiles {
   healthy: number;
   possibleDisease: number;
+  uncertain: number;
   notHoneybee: number;
   total: number;
 }
 
-/** Summary tiles above the top-prediction chart. "Possible disease" is
- * every valid image whose top Stage 2 label is not the healthy class;
- * it is a count of predictions, not a diagnosis. */
+/** Summary tiles above the top-prediction chart, using the same decision
+ * buckets as the result cards (decision.ts): Healthy / Possibly healthy
+ * (>=50% healthy top) count as Healthy, Signs of / Possible disease
+ * (>=50% disease top) as Possible disease, a top score under 50% as
+ * Uncertain, Stage 1 failures as Not a honeybee. Counts of predictions,
+ * not diagnoses. */
 export function outcomeTiles(
   items: ChartItem[],
   healthyKeyword = "healthy",
 ): OutcomeTiles {
   let healthy = 0;
   let possibleDisease = 0;
+  let uncertain = 0;
   let notHoneybee = 0;
   for (const item of items) {
-    if (!item.valid) notHoneybee += 1;
-    else if (
-      item.stage2 &&
-      classKeyForLabel(item.stage2, healthyKeyword) === "healthy"
-    ) {
+    if (!item.valid || !item.stage2 || item.stage2Confidence === null) {
+      notHoneybee += 1;
+    } else if (item.stage2Confidence < 0.5) {
+      uncertain += 1;
+    } else if (classKeyForLabel(item.stage2, healthyKeyword) === "healthy") {
       healthy += 1;
     } else possibleDisease += 1;
   }
-  return { healthy, possibleDisease, notHoneybee, total: items.length };
+  return { healthy, possibleDisease, uncertain, notHoneybee, total: items.length };
 }
 
 /**
