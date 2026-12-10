@@ -201,3 +201,65 @@ test("columns and line scenes lay out without negative sizes", () => {
     assert.match(buildChartSvg(data, lightOptions), /Model prediction/);
   }
 });
+
+test("average score export: axis labels 0/50/100 only, no axis title", () => {
+  const scene = buildChartScene(
+    {
+      name: "average-model-score",
+      title: "Average model score",
+      subtitle: "Mean top score; not accuracy",
+      kind: "bars",
+      rows: [
+        { label: "Stage 1", value: 80, valueText: "80.0%", colorKey: "single" },
+        { label: "Stage 2", value: 60, valueText: "60.0%", colorKey: "single" },
+      ],
+      valueAxisTitle: "Model score (%)",
+      valueMax: 100,
+      percentTicks: true,
+      tableHeaders: ["Class", "Model score (%)"],
+      tableRows: [["Stage 1", "80.0%"], ["Stage 2", "60.0%"]],
+    },
+    lightOptions,
+  );
+  const texts = scene.nodes.filter((n) => n.kind === "text").map((n) => n.text);
+  assert.deepEqual(texts.filter((t) => /^\d+%$/.test(t)), ["0%", "50%", "100%"]);
+  assert.ok(!texts.includes("Model score (%)"));
+});
+
+test("histogram export: x labels 0,20,...,100 and zero value labels hidden", () => {
+  const counts = [0, 0, 1, 0, 0, 2, 0, 0, 0, 0];
+  const scene = buildChartScene(
+    {
+      name: "top-scores",
+      title: "Top scores",
+      subtitle: "3 images by their top model score",
+      kind: "columns",
+      rows: counts.map((count, i) => ({
+        label: `${i * 10}-${i * 10 + 10}`,
+        value: count,
+        valueText: String(count),
+        colorKey: "single",
+      })),
+      valueAxisTitle: "Number of images",
+      categoryAxisTitle: "Top score (%)",
+      integerTicks: true,
+      tableHeaders: ["Top score (%)", "Images"],
+      tableRows: counts.map((count, i) => [`${i * 10}-${i * 10 + 10}`, String(count)]),
+    },
+    lightOptions,
+  );
+  const texts = scene.nodes.filter((n) => n.kind === "text").map((n) => n.text);
+  // Boundary labels present, bin-range labels and axis titles absent.
+  for (const tick of ["0", "20", "40", "60", "80", "100"]) {
+    assert.ok(texts.includes(tick), `missing x label ${tick}`);
+  }
+  assert.ok(!texts.some((t) => /^\d+-\d+$/.test(t)));
+  assert.ok(!texts.includes("Top score (%)"));
+  assert.ok(!texts.includes("Number of images"));
+  // Only the two non-zero value labels ("1", "2") above columns; the
+  // two "0" texts are the y-axis tick and x-axis boundary, not values.
+  assert.equal(texts.filter((t) => t === "0").length, 2);
+  // "1"/"2": one y-axis tick + one value label each.
+  assert.equal(texts.filter((t) => t === "1").length, 2);
+  assert.equal(texts.filter((t) => t === "2").length, 2);
+});

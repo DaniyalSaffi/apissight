@@ -33,3 +33,19 @@ test("spelling: typography checks catch double spaces and repeats", () => {
   // German "die die" / "Sie sie" are legitimate, not repeats.
   assert.equal(typographyProblems("eine Prüfung, die die Inspektion unterstützt", "de").length, 0);
 });
+
+test("spelling: footer disclaimer wording is in the reviewed lists", async () => {
+  const { en } = await import("../../apps/web/src/i18n/en.ts");
+  const { de } = await import("../../apps/web/src/i18n/de.ts");
+  const { ur } = await import("../../apps/web/src/i18n/ur.ts");
+  assert.equal(
+    en.footer.disclaimer,
+    "ApisSight gives model predictions to support expert inspection, not replace it. " +
+      "Some bee diseases must be reported to authorities.",
+  );
+  assert.equal(unknownWords(de.footer.disclaimer, loadWordlist("de")).size, 0);
+  assert.equal(unknownWords(ur.footer.disclaimer, loadWordlist("ur")).size, 0);
+  for (const text of [en.footer.disclaimer, de.footer.disclaimer, ur.footer.disclaimer]) {
+    assert.doesNotMatch(text, /confirm|bestätigen|تصدیق کریں/i);
+  }
+});
