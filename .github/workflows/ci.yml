@@ -19,7 +19,10 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm run check:links
-      - run: npm run check:spelling
+      # cspell (EN + DE dictionaries, cspell.config.yaml) + Urdu reviewed
+      # wordlist; fails on any unknown word. Needs the build above.
+      - name: Spelling (cspell EN/DE + Urdu wordlist)
+        run: npm run check:spelling
       - run: npm run gate
         # Report mode: lists launch blockers without failing the build.
 
