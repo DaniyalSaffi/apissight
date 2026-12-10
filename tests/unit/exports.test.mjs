@@ -64,10 +64,11 @@ test("CSV carries the model version, notice, header, and escaped values", () => 
   assert.match(lines[1], /Decision support only/);
   assert.equal(
     lines[2],
-    "File,Analysed,Stage 1 label,Stage 1 confidence,Valid honeybee image,Stage 2 label,Stage 2 confidence,Top prediction,Top score,Classes above threshold,Threshold used,Video,Video timestamp,0 Healthy Honey Bee or Healthy Beehive,1 Deformed Wing Virus (DWV),2 Varroa Mite Infestation,3 Chalkbrood Disease",
+    "File,Analysed,Stage 1 label,Stage 1 confidence,Valid honeybee image,Stage 2 label,Stage 2 confidence,Top prediction,Top score,Classes above threshold,Threshold used,Decision,Verdict,Video,Video timestamp,0 Healthy Honey Bee or Healthy Beehive,1 Deformed Wing Virus (DWV),2 Varroa Mite Infestation,3 Chalkbrood Disease",
   );
   assert.match(lines[3], /1 Deformed Wing Virus \(DWV\) 87\.0%/);
-  assert.match(lines[3], /,20%,,,0\.040,0\.870,0\.050,0\.040$/);
+  assert.match(lines[3], /,20%,Signs of Deformed Wing Virus \(DWV\),Strong signal for Deformed Wing Virus \(DWV\)\.,,,0\.040,0\.870,0\.050,0\.040$/);
+  assert.doesNotMatch(text, /diseased|inspector|lab result|extra caution/i);
   assert.match(lines[3], /^"bee, ""quoted""\.jpg",/);
   assert.match(lines[3], /Deformed Wing Virus \(DWV\)/);
   assert.match(lines[4], /Skipped \(invalid image\)/);
@@ -86,6 +87,10 @@ test("JSON round-trips tool, version, notice, and items", () => {
     { label: "1 Deformed Wing Virus (DWV)", probability: 0.87 },
   ]);
   assert.deepEqual(parsed.items[1].above_threshold, []);
+  assert.equal(parsed.items[0].decision, "Signs of Deformed Wing Virus (DWV)");
+  assert.equal(parsed.items[0].verdict, "Strong signal for Deformed Wing Virus (DWV).");
+  assert.equal(parsed.items[1].decision, "Not a honeybee");
+  assert.doesNotMatch(buildJsonText(ITEMS, "1.0.0-test"), /diseased|inspector|lab result|extra caution/i);
 });
 
 test("XLSX has Results and About sheets with the right contents", async () => {
@@ -119,6 +124,8 @@ test("PDF starts with the PDF header and names the model, file, and notice", asy
   assert.match(text, /1\.0\.0-test/);
   assert.match(text, /Decision support only/);
   assert.match(text, /flower\.jpg/);
+  assert.match(text, /Decision: Signs of Deformed Wing Virus/);
+  assert.doesNotMatch(text, /diseased|inspector|lab result|extra caution/i);
 });
 
 test("threshold columns follow the chosen threshold (worked example)", () => {
