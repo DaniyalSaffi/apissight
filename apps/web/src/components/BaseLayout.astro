@@ -489,7 +489,7 @@ const languages: Array<{ code: LangCode; label: string; short: string }> = [
         const menu = dd.querySelector('[role="menu"]');
         if (!btn || !menu) return;
         btn.addEventListener("click", () => {
-          if (menu.hidden) openDropdown(dd); else closeDropdown(dd, false);
+          if (btn.getAttribute("aria-expanded") !== "true") openDropdown(dd); else closeDropdown(dd, false);
         });
         btn.addEventListener("keydown", (event) => {
           if (event.key === "ArrowDown") {
