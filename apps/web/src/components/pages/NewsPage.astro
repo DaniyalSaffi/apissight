@@ -3,6 +3,7 @@ import PageHeader from "../PageHeader.astro";
 import { href, type LangCode } from "../../site.config";
 import { getNewsPosts } from "../../data/news";
 import { localizePath } from "../../i18n/index";
+import { bidiHtml } from "../../lib/detector/strings";
 
 const { lang = "en" } = Astro.props as { lang?: LangCode };
 const lh = (path: string) => localizePath(path, lang);
@@ -61,9 +62,9 @@ const copy = {
             })}
           </time>
         </p>
-        <p><strong>{post.summary}</strong></p>
+        <p><strong set:html={bidiHtml(post.summary, lang)} /></p>
         {post.body.map((paragraph) => (
-          <p>{paragraph}</p>
+          <p set:html={bidiHtml(paragraph, lang)} />
         ))}
         <p>
           {post.links.map((link, index) => (

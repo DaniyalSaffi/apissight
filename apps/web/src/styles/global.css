@@ -1,43 +1,100 @@
-/* ApisSight design system (D1).
+/* ApisSight design system (D1 + visual CSS round).
    Tokens first; every surface (header, drawer, dropdowns, dialogs, toasts,
    tables, forms, chips, badges, charts via CSS vars) reads from them.
-   Light: page #FFFDF8, surface #FFFFFF, text #2A1D12, link #8A5200.
-   Dark:  page #14100B, surface #1D1710, text #F3E9D7, link #FFC35A.
-   Honey #F5A524 is the sparing accent; primary buttons carry dark text. */
+   Honey is a fill/accent only: never text on light, never a chart class
+   colour. Primary buttons carry dark text on honey in both themes. */
 :root {
   color-scheme: light;
   --page: #fffdf8;
   --surface: #ffffff;
-  --surface-muted: #faf3e3;
+  --surface-2: #fff6e0;
   --text: #2a1d12;
-  --text-muted: #6b5636;
-  --link: #8a5200;
-  --border: #e7d9bd;
+  --muted: #6b5a47;
+  --border: #eadfc8;
+  --strong-border: #8a7a66;
   --honey: #f5a524;
-  --honey-hover: #f9c96b;
+  --honey-hover: #ffb63d;
+  --honey-active: #e8960f;
   --on-honey: #2a1d12;
+  --link: #8a5200;
+  --link-hover: #6b3f00;
   --focus: #8a5200;
-  --healthy: #1e5c33;
-  --healthy-bg: #d9ecd9;
-  --diseased: #8a1f1f;
-  --diseased-bg: #f8d7da;
-  --warn: #7a5a00;
-  --warn-bg: #fff3cd;
-  --info: #084298;
-  --info-bg: #cfe2ff;
-  --neutral-bg: #ece5d8;
-  --neutral-text: #4a3a20;
-  /* legacy aliases kept for existing classes/charts */
-  --honey-50: #fff8e7;
-  --honey-100: #fdeed3;
-  --honey-300: #f9c96b;
-  --honey-500: #f5a524;
-  --honey-700: #8a5200;
+  --nav-hover-bg: #fdf1dc;
+  --nav-hover-text: #6b3f00;
+  --menu-hover-bg: #fdedd3;
+  --menu-hover-text: #2a1d12;
+  /* Status chips (bg / text pairs; icon + text already in markup) */
+  --chip-healthy-bg: #ddf3ea; --chip-healthy-text: #0b5d43;
+  --chip-disease-bg: #fbe3d3; --chip-disease-text: #8a3b00;
+  --chip-info-bg: #dcebf8; --chip-info-text: #0b4f82;
+  --chip-chalkbrood-bg: #f6e0ec; --chip-chalkbrood-text: #7a2e5a;
+  --chip-neutral-bg: #e9ebee; --chip-neutral-text: #3f454d;
+  /* Chart colours for the charts agent: read these vars, do not hard-code.
+     Class colours are colourblind-safe and never honey. --chart-fill is
+     the single-series fill; track/grid/axis are chart furniture. */
+  --chart-healthy: #009e73;
+  --chart-dwv: #d55e00;
+  --chart-varroa: #0072b2;
+  --chart-chalkbrood: #cc79a7;
+  --chart-chalk: var(--chart-chalkbrood);
+  --chart-not-bee: #4a5058;
+  --chart-notbee: var(--chart-not-bee);
+  --chart-fill: #b26a00;
+  --chart-track: #efe3cc;
+  --chart-grid: #d9ccb2;
+  --chart-axis: #6b5a47;
+  --chart-text: var(--text);
+  /* Text on a chart-class fill (hex cells / swatch labels) */
+  --chart-healthy-on: #06281e;
+  --chart-dwv-on: #2a1200;
+  --chart-varroa-on: #ffffff;
+  --chart-chalkbrood-on: #33101f;
+  --chart-not-bee-on: #ffffff;
+  /* Strength badges: Strong filled deep honey, Possible tint, Weak outline */
+  --strength-strong-bg: #8a5200;
+  --strength-strong-text: #ffffff;
+  --strength-possible-bg: var(--menu-hover-bg);
+  --strength-possible-text: var(--menu-hover-text);
+  --strength-weak-bg: transparent;
+  --strength-weak-text: var(--muted);
+  --strength-weak-border: var(--strong-border);
+  /* Motion tokens. Exits run at ~75% of the matching enter duration. */
+  --d-fast: 120ms;
+  --d-base: 180ms;
+  --d-menu: 240ms;
+  --d-layout: 320ms;
+  --d-enter: 450ms;
+  --d-theme: 200ms;
+  --d-fast-exit: 90ms;
+  --d-base-exit: 135ms;
+  --d-menu-exit: 180ms;
+  --d-layout-exit: 240ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-std: cubic-bezier(0.4, 0, 0.2, 1);
+  /* Legacy aliases kept for existing classes; values follow the tokens. */
+  --surface-muted: var(--surface-2);
+  --text-muted: var(--muted);
+  --healthy: var(--chip-healthy-text);
+  --healthy-bg: var(--chip-healthy-bg);
+  --diseased: var(--chip-disease-text);
+  --diseased-bg: var(--chip-disease-bg);
+  --warn: var(--chip-disease-text);
+  --warn-bg: var(--chip-disease-bg);
+  --info: var(--chip-info-text);
+  --info-bg: var(--chip-info-bg);
+  --neutral-bg: var(--chip-neutral-bg);
+  --neutral-text: var(--chip-neutral-text);
+  --honey-50: var(--surface-2);
+  --honey-100: var(--menu-hover-bg);
+  --honey-300: var(--honey-hover);
+  --honey-500: var(--honey);
+  --honey-700: var(--link);
   --paper: var(--page);
   --panel: var(--surface);
   --ink-900: var(--text);
   --ink-700: #453218;
-  --ink-500: var(--text-muted);
+  --ink-500: var(--muted);
   --line: var(--border);
   --radius-sm: 12px;
   --radius-md: 14px;
@@ -59,32 +116,48 @@
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --shadow: 0 8px 30px rgb(60 40 5 / 0.08);
   --shadow-lg: 0 18px 50px rgb(60 40 5 / 0.16);
-  --chart-text: var(--text);
-  --chart-grid: var(--border);
 }
 [data-theme="dark"] {
   color-scheme: dark;
   --page: #14100b;
   --surface: #1d1710;
-  --surface-muted: #241a0e;
+  --surface-2: #2a2015;
   --text: #f3e9d7;
-  --text-muted: #c9b98f;
+  --muted: #b9a98f;
+  --border: #3a2e1d;
+  --strong-border: #8a7a66;
+  --honey: #ffb93b;
+  --honey-hover: #ffc95e;
+  --honey-active: #f0a524;
+  --on-honey: #1a1208;
   --link: #ffc35a;
-  --border: #4a3a20;
+  --link-hover: #ffd98f;
   --focus: #ffc35a;
-  --healthy: #9ed0ab;
-  --healthy-bg: #122b1a;
-  --diseased: #f2a3a3;
-  --diseased-bg: #3a1414;
-  --warn: #f9c96b;
-  --warn-bg: #3a2c08;
-  --info: #a9c8f5;
-  --info-bg: #16283f;
-  --neutral-bg: #33260f;
-  --neutral-text: #e8dcc0;
-  --honey-50: #241a0e;
-  --honey-100: #33260f;
-  --honey-700: #ffc35a;
+  --nav-hover-bg: #413117;
+  --nav-hover-text: #ffd98f;
+  --menu-hover-bg: #463418;
+  --menu-hover-text: #f3e9d7;
+  --chip-healthy-bg: #12392b; --chip-healthy-text: #9cf0cc;
+  --chip-disease-bg: #4a2410; --chip-disease-text: #ffc49a;
+  --chip-info-bg: #13304f; --chip-info-text: #a9d4fa;
+  --chip-chalkbrood-bg: #4a2238; --chip-chalkbrood-text: #f7cfe5;
+  --chip-neutral-bg: #2e3238; --chip-neutral-text: #d0d4da;
+  --chart-healthy: #3ddc97;
+  --chart-dwv: #ff8a3d;
+  --chart-varroa: #4fa3f7;
+  --chart-chalkbrood: #f0b4da;
+  --chart-not-bee: #8a8f98;
+  --chart-fill: #ffb93b;
+  --chart-track: #3a2e1d;
+  --chart-grid: #4a3c28;
+  --chart-axis: #b9a98f;
+  --chart-healthy-on: #06281e;
+  --chart-dwv-on: #2a1200;
+  --chart-varroa-on: #0a1e33;
+  --chart-chalkbrood-on: #33101f;
+  --chart-not-bee-on: #14100b;
+  --strength-strong-bg: #ffb93b;
+  --strength-strong-text: #1a1208;
   --ink-700: #e8dcc0;
   --shadow: 0 8px 30px rgb(0 0 0 / 0.4);
   --shadow-lg: 0 18px 50px rgb(0 0 0 / 0.55);
@@ -460,7 +533,7 @@ figcaption { font-size: 0.9rem; color: var(--text-muted); margin-top: 0.4rem; }
    the label column to ~0 (one letter per line). Score-row layout lives
    in the hotfix block below. */
 .prob-top { font-weight: 700; }
-.charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: var(--space-2); }
+.charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: var(--space-2); }
 .charts-grid figure { margin: 0; }
 .charts-grid canvas { max-width: 100%; }
 .toasts {
@@ -490,6 +563,12 @@ figcaption { font-size: 0.9rem; color: var(--text-muted); margin-top: 0.4rem; }
 .hero .container > *:nth-child(3) { animation-delay: 0.12s; }
 .reveal { transition: transform 0.45s ease; }
 .js .reveal:not(.in) { transform: translateY(12px); }
+@keyframes reveal-in {
+  from { transform: translateY(12px); }
+  to { transform: none; }
+}
+/* Backwards fill only: after the entrance, hover transforms work again. */
+.reveal.in { animation: reveal-in var(--d-enter) var(--ease-out) backwards; }
 
 /* Responsive shell */
 @media (max-width: 1280px) { .brand-tag { display: none; } }
@@ -516,7 +595,17 @@ figcaption { font-size: 0.9rem; color: var(--text-muted); margin-top: 0.4rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, *::before, *::after { animation: none !important; transition: none !important; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+  .reveal, .js .reveal:not(.in), .hero .container > *,
+  .nav-menu, .dropdown-menu, .drawer, .dialog, .toast,
+  .chart-enter, .hex-success, .success-hex { transform: none !important; }
+  .chip-processing, .skeleton, .hex-spinner,
+  .hero .container > *, .chart-enter { animation: none !important; }
 }
 
 /* D2: pages and detector, progressive disclosure */
@@ -829,3 +918,672 @@ figcaption { font-size: 0.9rem; color: var(--text-muted); margin-top: 0.4rem; }
 .hex-invalid { background: #5f6368; }
 .history-video-line { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
 [dir="rtl"] .video-snapshot-time, [dir="rtl"] .hex-cell, [dir="rtl"] .chip-video-time { direction: ltr; unicode-bidi: embed; }
+
+/* =====================================================================
+   Visual CSS round: hover/focus states + motion.
+   Presentation only, existing markup/classes. Hover styles live ONLY in
+   @media (hover:hover) and (pointer:fine); touch gets :active feedback.
+   Animate transform/opacity/colour/background/border only (plus the
+   accordion grid-rows and progress width exceptions noted inline).
+   ===================================================================== */
+
+/* Theme crossfade (200ms colour only; the no-flash script sets the theme
+   before paint, so this never animates on load). */
+body, .site-header, .site-footer, .card, .drawer, .dialog, .video-dialog,
+.nav-menu, .dropdown-menu, .split-menu, .item-menu-list, .accordion,
+.on-this-page, .status-strip, .closing-cta, .queue-card, .video-snapshot,
+.video-panel, table, th, .notice, .placeholder-box, .tooltip-pop, .toast {
+  transition: background-color var(--d-theme) var(--ease-std),
+    color var(--d-theme) var(--ease-std),
+    border-color var(--d-theme) var(--ease-std);
+}
+::selection { background: var(--honey); color: var(--on-honey); }
+
+/* Focus: 2px ring in the focus colour, 2px offset, surface halo. */
+a:focus-visible, button:focus-visible, input:focus-visible,
+select:focus-visible, textarea:focus-visible, summary:focus-visible,
+[tabindex]:focus-visible, .dropzone:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--surface);
+}
+input:focus-visible, select:focus-visible, textarea:focus-visible {
+  box-shadow: 0 0 0 4px var(--surface),
+    0 0 0 7px color-mix(in srgb, var(--honey) 32%, transparent);
+  border-color: var(--focus);
+}
+.hex-cell:focus-visible { clip-path: none; border-radius: 8px; }
+
+/* Inline links: underline thickens and drops on hover (fine pointers). */
+a {
+  text-decoration-thickness: 1px;
+  transition: color var(--d-fast) var(--ease-std),
+    text-decoration-thickness var(--d-fast) var(--ease-std),
+    text-underline-offset var(--d-fast) var(--ease-std),
+    background-color var(--d-fast) var(--ease-std);
+}
+
+/* Nav: tint + darker text + 2px honey underline that slides in. */
+.nav-btn, .nav-link { position: relative; }
+.nav-btn::after, .nav-link::after {
+  content: ""; position: absolute; inset-inline: 0.7rem; bottom: 0.3rem;
+  height: 2px; border-radius: 2px; background: var(--honey);
+  transform: scaleX(0); transform-origin: left;
+  transition: transform var(--d-base) var(--ease-out);
+}
+[dir="rtl"] .nav-btn::after, [dir="rtl"] .nav-link::after { transform-origin: right; }
+.nav-btn[aria-expanded="true"], .nav-link[aria-current="page"] {
+  background: var(--nav-hover-bg); color: var(--nav-hover-text);
+}
+.nav-btn[aria-expanded="true"]::after, .nav-link[aria-current="page"]::after { transform: scaleX(1); }
+.nav-link[aria-current="page"] { font-weight: 700; }
+.nav-btn svg { transition: transform var(--d-base) var(--ease-std); }
+.brand { transition: color var(--d-fast) var(--ease-std); }
+
+/* Menus (nav, dropdown, language, split, item, drawer): tint + 3px
+   inline-start honey bar; current item keeps the bar and gains a check. */
+.nav-menu a, .dropdown-menu a, .dropdown-menu button, .split-menu button,
+.drawer-group a, .drawer-direct, .on-this-page a {
+  position: relative;
+  transition: background-color var(--d-fast) var(--ease-std),
+    color var(--d-fast) var(--ease-std);
+}
+.nav-menu a::before, .dropdown-menu a::before, .dropdown-menu button::before,
+.split-menu button::before, .drawer-group a::before, .drawer-direct::before,
+.on-this-page a::before {
+  content: ""; position: absolute; inset-inline-start: 0; top: 0.45rem; bottom: 0.45rem;
+  width: 3px; border-radius: 3px; background: var(--honey);
+  transform: scaleY(0); transition: transform var(--d-fast) var(--ease-out);
+}
+.nav-menu a[aria-current], .dropdown-menu a[aria-current],
+.lang-menu a[aria-current], .drawer-group a[aria-current],
+.drawer-direct[aria-current], .dropdown-menu [aria-selected="true"],
+.split-menu [aria-selected="true"] {
+  background: var(--menu-hover-bg); color: var(--menu-hover-text); font-weight: 700;
+}
+.nav-menu a[aria-current]::before, .dropdown-menu a[aria-current]::before,
+.drawer-group a[aria-current]::before, .drawer-direct[aria-current]::before,
+.dropdown-menu [aria-selected="true"]::before,
+.split-menu [aria-selected="true"]::before { transform: scaleY(1); }
+.nav-menu a[aria-current]::after, .dropdown-menu a[aria-current]::after,
+.lang-menu a[aria-current]::after, .drawer-group a[aria-current]::after,
+.dropdown-menu [aria-selected="true"]::after {
+  content: "✓"; margin-inline-start: auto; padding-inline-start: 0.75rem;
+  color: var(--link); font-weight: 700;
+}
+.on-this-page a {
+  display: flex; align-items: center; min-height: 44px;
+  padding: 0.35rem 0.7rem; border-radius: var(--radius-sm);
+  color: var(--text); text-decoration: none;
+}
+.drawer-group > button {
+  border-radius: var(--radius-sm);
+  transition: background-color var(--d-fast) var(--ease-std), color var(--d-fast) var(--ease-std);
+}
+.drawer-langs a {
+  transition: background-color var(--d-fast) var(--ease-std),
+    color var(--d-fast) var(--ease-std), border-color var(--d-fast) var(--ease-std);
+}
+.drawer-langs a[aria-current="true"] {
+  background: var(--menu-hover-bg); color: var(--menu-hover-text);
+  border-color: var(--honey); font-weight: 700;
+}
+
+/* Buttons. Primary = .btn without a secondary/ghost modifier. */
+.btn, .btn-ui, button[type="submit"] {
+  transition: background-color var(--d-base) var(--ease-std),
+    color var(--d-base) var(--ease-std),
+    border-color var(--d-base) var(--ease-std),
+    transform var(--d-base) var(--ease-out),
+    box-shadow var(--d-base) var(--ease-out), opacity var(--d-fast) var(--ease-std);
+}
+.btn-secondary, .btn-ui-secondary {
+  background: transparent; color: var(--text); border-color: var(--strong-border);
+}
+.btn-ui-ghost { border-radius: 999px; }
+.btn-small, .dropdown-btn, .item-menu summary, .tooltip-btn, .header-search button {
+  border-color: var(--strong-border);
+  transition: background-color var(--d-base) var(--ease-std),
+    color var(--d-base) var(--ease-std),
+    border-color var(--d-base) var(--ease-std),
+    transform var(--d-base) var(--ease-out), opacity var(--d-fast) var(--ease-std);
+}
+.icon-btn {
+  border-radius: 999px;
+  transition: background-color var(--d-base) var(--ease-std),
+    color var(--d-base) var(--ease-std),
+    border-color var(--d-base) var(--ease-std),
+    transform var(--d-base) var(--ease-out);
+}
+.banner-dismiss {
+  transition: background-color var(--d-fast) var(--ease-std), transform var(--d-fast) var(--ease-out);
+}
+button:disabled, .btn:disabled, .btn-ui:disabled, .btn-small:disabled,
+.dropdown-btn:disabled, .split-menu button:disabled,
+[aria-disabled="true"] {
+  opacity: 0.45; cursor: not-allowed;
+}
+
+/* Cards: only clickable ones lift (a.card, .card--clickable, or a card
+   whose direct child is a link). Plain cards get no hover at all. */
+.card {
+  transition: background-color var(--d-theme) var(--ease-std),
+    color var(--d-theme) var(--ease-std),
+    border-color var(--d-base) var(--ease-std),
+    transform var(--d-base) var(--ease-out),
+    box-shadow var(--d-base) var(--ease-out);
+}
+a.card { display: block; text-decoration: none; color: var(--text); }
+
+/* Chips & badges mapped to the status pairs. */
+.chip { border-color: transparent; }
+.chip-healthy, .chip-done, .chip-completed, .chip-privacy, .badge-planned {
+  background: var(--chip-healthy-bg); color: var(--chip-healthy-text);
+}
+.chip-diseased, .chip-error, .chip-failed, .chip-dwv, .chip-varroa,
+.chip-disease, .badge-consent {
+  background: var(--chip-disease-bg); color: var(--chip-disease-text);
+}
+.chip-chalkbrood, .badge-chalkbrood {
+  background: var(--chip-chalkbrood-bg); color: var(--chip-chalkbrood-text);
+}
+.chip-processing, .chip-queued, .chip-new, .chip-pending, .chip-stage1,
+.chip-stage2, .chip-just-added, .chip-video-time, .chip-info,
+.badge-evidence, .badge-approval, .badge-review {
+  background: var(--chip-info-bg); color: var(--chip-info-text);
+}
+.chip-duplicate, .chip-skipped, .chip-invalid, .chip-neutral, .badge-pending {
+  background: var(--chip-neutral-bg); color: var(--chip-neutral-text);
+}
+.badge { border-color: transparent; }
+/* Strength: existing markup has one .chip-strength with no level class,
+   so it renders as Possible (tint). Add .chip-strength-strong/-possible/
+   -weak (or data-strength="strong|possible|weak") for the three levels. */
+.chip-strength, .chip-strength-possible, .chip-strength[data-strength="possible"] {
+  background: var(--strength-possible-bg); color: var(--strength-possible-text);
+  border: 1px solid color-mix(in srgb, var(--honey) 45%, transparent);
+}
+.chip-strength-strong, .chip-strength[data-strength="strong"] {
+  background: var(--strength-strong-bg); color: var(--strength-strong-text);
+  border: 1px solid var(--strength-strong-bg); font-weight: 750;
+}
+.chip-strength-weak, .chip-strength[data-strength="weak"] {
+  background: var(--strength-weak-bg); color: var(--strength-weak-text);
+  border: 1px solid var(--strength-weak-border);
+}
+@keyframes chip-pulse {
+  from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--chip-info-text) 45%, transparent); }
+  to { box-shadow: 0 0 0 5px transparent; }
+}
+.chip-processing { animation: chip-pulse 1.2s var(--ease-std) infinite; }
+
+/* Filter / FAQ pills: tint + honey border on hover, filled when selected. */
+.filter-chip, .faq-filter {
+  border-color: var(--strong-border);
+  transition: background-color var(--d-base) var(--ease-std),
+    color var(--d-base) var(--ease-std),
+    border-color var(--d-base) var(--ease-std),
+    transform var(--d-base) var(--ease-out);
+}
+.filter-chip[aria-pressed="true"], .faq-filter[aria-pressed="true"] {
+  background: var(--honey); color: var(--on-honey); border-color: var(--honey);
+}
+
+/* Tabs: tint on hover, 3px honey underline when active. */
+.tab-list [role="tab"] {
+  position: relative;
+  transition: background-color var(--d-base) var(--ease-std), color var(--d-base) var(--ease-std);
+}
+.tab-list [role="tab"]::after {
+  content: ""; position: absolute; inset-inline: 0.6rem; bottom: -1px; height: 3px;
+  border-radius: 3px 3px 0 0; background: var(--honey);
+  transform: scaleX(0); transition: transform var(--d-base) var(--ease-out);
+}
+.tab-list [role="tab"][aria-selected="true"] {
+  background: var(--surface-2); color: var(--text); font-weight: 700;
+}
+.tab-list [role="tab"][aria-selected="true"]::after { transform: scaleX(1); }
+
+/* Accordion / details: summary tint, chevron rotates, body expands via
+   ::details-content grid rows where supported (progressive; otherwise
+   the native instant open/close remains). */
+.accordion summary, .result-details summary {
+  border-radius: var(--radius-sm);
+  transition: background-color var(--d-base) var(--ease-std), color var(--d-base) var(--ease-std);
+}
+.accordion-chevron { transition: transform var(--d-base) var(--ease-std); }
+@supports selector(::details-content) {
+  .accordion::details-content {
+    display: grid; grid-template-rows: 0fr; opacity: 0;
+    transition: grid-template-rows var(--d-layout) var(--ease-std),
+      opacity var(--d-base) var(--ease-std),
+      content-visibility var(--d-layout) allow-discrete;
+  }
+  .accordion[open]::details-content { grid-template-rows: 1fr; opacity: 1; }
+  .accordion-body { overflow: hidden; min-height: 0; }
+}
+
+/* Tables and list rows. */
+tbody tr, .queue-item, .history-item {
+  transition: background-color var(--d-fast) var(--ease-std);
+}
+.queue-item, .history-item { border-radius: var(--radius-sm); }
+
+/* Forms: strong border, darker on hover, ring + faint honey glow on focus. */
+input, textarea, select {
+  border-color: var(--strong-border);
+  transition: border-color var(--d-base) var(--ease-std),
+    box-shadow var(--d-base) var(--ease-std),
+    background-color var(--d-theme) var(--ease-std),
+    color var(--d-theme) var(--ease-std);
+}
+input[type="checkbox"], input[type="radio"] {
+  width: 1.35rem; height: 1.35rem; min-height: 0; flex: none;
+  accent-color: var(--honey); cursor: pointer;
+  transition: box-shadow var(--d-fast) var(--ease-std);
+}
+input[type="range"] { accent-color: var(--chart-fill); }
+[aria-invalid="true"] { border-color: var(--chip-disease-text); }
+.field-error { color: var(--chip-disease-text); }
+.queue-error { color: var(--chip-disease-text); }
+
+/* Dropzone: dashed strong border; drag-over is the existing
+   .dropzone-active hook (.drag-over / .is-drag-over also honoured). */
+.dropzone {
+  border-color: var(--strong-border);
+  transition: border-color var(--d-base) var(--ease-std),
+    background-color var(--d-base) var(--ease-std),
+    box-shadow var(--d-base) var(--ease-out);
+}
+.dropzone-active, .dropzone.drag-over, .dropzone.is-drag-over {
+  border-style: solid; border-color: var(--honey);
+  background: var(--menu-hover-bg);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--honey) 45%, transparent);
+}
+
+/* Queue / video thumbs: zoom + overlay on hover, checkbox always visible,
+   selected card gets a 2px honey ring (via :has on the checked box, or
+   an .is-selected / .selected class hook). */
+.queue-card, .video-snapshot {
+  transition: background-color var(--d-theme) var(--ease-std),
+    border-color var(--d-base) var(--ease-std),
+    box-shadow var(--d-base) var(--ease-out);
+}
+.queue-card .queue-thumb, .video-snapshot-thumb img, .result-thumb {
+  transition: transform var(--d-base) var(--ease-out);
+}
+.video-snapshot-thumb { position: relative; overflow: hidden; border-radius: var(--radius-sm); }
+.video-snapshot-thumb::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(to top, rgb(20 16 11 / 0.45), transparent 55%);
+  opacity: 0; transition: opacity var(--d-base) var(--ease-std);
+}
+.queue-select input[type="checkbox"],
+.video-snapshot .queue-select input[type="checkbox"] { opacity: 1; }
+.queue-card:has(input[type="checkbox"]:checked),
+.video-snapshot:has(input[type="checkbox"]:checked),
+.queue-card.is-selected, .video-snapshot.is-selected,
+.queue-card.selected, .video-snapshot.selected {
+  border-color: var(--honey);
+  box-shadow: 0 0 0 2px var(--honey);
+}
+.queue-just-added { outline: 2px solid var(--honey); outline-offset: -2px; }
+.result-card-highlight { outline: 3px solid var(--honey); outline-offset: 2px; }
+
+/* Progress + confidence bars: single-series fill, chart track. */
+.conf-bar { background: var(--chart-track); }
+.conf-bar span {
+  background: var(--chart-fill);
+  transition: width var(--d-layout) var(--ease-out);
+}
+.model-progress, #video-progress, progress { accent-color: var(--chart-fill); }
+
+/* Hex cells / swatches use chart class colours (never honey). */
+.hex-healthy { background: var(--chart-healthy); color: var(--chart-healthy-on); }
+.hex-dwv { background: var(--chart-dwv); color: var(--chart-dwv-on); }
+.hex-varroa { background: var(--chart-varroa); color: var(--chart-varroa-on); }
+.hex-chalkbrood { background: var(--chart-chalkbrood); color: var(--chart-chalkbrood-on); }
+.hex-invalid, .hex-not-bee { background: var(--chart-not-bee); color: var(--chart-not-bee-on); }
+.hex-cell {
+  transition: transform var(--d-fast) var(--ease-out), opacity var(--d-fast) var(--ease-std);
+}
+
+/* Footer / breadcrumbs / back-to-top. */
+.footer-group a, .breadcrumbs a {
+  border-radius: var(--radius-sm);
+  transition: background-color var(--d-fast) var(--ease-std),
+    color var(--d-fast) var(--ease-std),
+    text-decoration-thickness var(--d-fast) var(--ease-std),
+    text-underline-offset var(--d-fast) var(--ease-std);
+}
+.footer-group a { padding-inline: 0.45rem; margin-inline: -0.45rem; min-height: 44px; }
+.breadcrumbs a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 0.45rem; margin-inline: -0.45rem; }
+.footer-contact-icons a {
+  transition: background-color var(--d-base) var(--ease-std),
+    color var(--d-base) var(--ease-std),
+    border-color var(--d-base) var(--ease-std),
+    transform var(--d-base) var(--ease-out);
+}
+.back-to-top {
+  transition: opacity var(--d-base) var(--ease-std),
+    transform var(--d-base) var(--ease-out),
+    background-color var(--d-base) var(--ease-std),
+    color var(--d-base) var(--ease-std);
+}
+.honey-divider { opacity: 0.55; }
+
+/* ---- Motion: entrances. Exits need a JS hook to hold the element while
+   it leaves (menus/drawer/toasts are hidden/removed instantly today), so
+   --d-*-exit tokens are ready for that; entrances below use ease-out. */
+@keyframes menu-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: none; }
+}
+.nav-menu, .dropdown-menu, .split-menu, .item-menu-list {
+  animation: menu-in var(--d-menu) var(--ease-out) both;
+}
+@keyframes overlay-in { from { opacity: 0; } to { opacity: 1; } }
+.drawer-overlay { animation: overlay-in var(--d-menu) var(--ease-std) both; }
+@keyframes drawer-in {
+  from { transform: translateX(100%); }
+  to { transform: none; }
+}
+@keyframes drawer-in-rtl {
+  from { transform: translateX(-100%); }
+  to { transform: none; }
+}
+.drawer { animation: drawer-in var(--d-layout) var(--ease-out) both; }
+[dir="rtl"] .drawer { animation-name: drawer-in-rtl; }
+@keyframes dialog-in {
+  from { opacity: 0; transform: scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+.dialog[open], .video-dialog[open] { animation: dialog-in var(--d-menu) var(--ease-out) both; }
+.dialog::backdrop, .video-dialog::backdrop { animation: overlay-in var(--d-menu) var(--ease-std) both; }
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.toast { animation: toast-in var(--d-menu) var(--ease-out) both; }
+
+/* Hero entrance (once, on load) + scroll reveal. The reveal IO hook
+   already exists in BaseLayout (adds .reveal, then .in); content is
+   never opacity-hidden, only offset, so a failed observer cannot hide it. */
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+.hero .container > * { animation: rise-in var(--d-enter) var(--ease-out) both; }
+.hero .container > *:nth-child(2) { animation-delay: 60ms; }
+.hero .container > *:nth-child(3) { animation-delay: 120ms; }
+.hero .container > *:nth-child(4) { animation-delay: 180ms; }
+.reveal {
+  transition: transform var(--d-enter) var(--ease-out),
+    background-color var(--d-theme) var(--ease-std),
+    color var(--d-theme) var(--ease-std),
+    border-color var(--d-base) var(--ease-std),
+    box-shadow var(--d-base) var(--ease-out);
+}
+.js .reveal:not(.in) { transform: translateY(12px); }
+@keyframes reveal-in {
+  from { transform: translateY(12px); }
+  to { transform: none; }
+}
+/* Backwards fill only: after the entrance, hover transforms work again. */
+.reveal.in { animation: reveal-in var(--d-enter) var(--ease-out) backwards; }
+/* Stagger revealed grid/list children, capped at 8. */
+:is(.grid, .steps, .queue-grid, .results-grid, .sample-gallery,
+  .figure-cards, .value-grid, .partner-grid, .field-work-grid,
+  .status-strip, .hex-strip) > .reveal:nth-child(2).in { animation-delay: 40ms; }
+:is(.grid, .steps, .queue-grid, .results-grid, .sample-gallery,
+  .figure-cards, .value-grid, .partner-grid, .field-work-grid,
+  .status-strip, .hex-strip) > .reveal:nth-child(3).in { animation-delay: 80ms; }
+:is(.grid, .steps, .queue-grid, .results-grid, .sample-gallery,
+  .figure-cards, .value-grid, .partner-grid, .field-work-grid,
+  .status-strip, .hex-strip) > .reveal:nth-child(4).in { animation-delay: 120ms; }
+:is(.grid, .steps, .queue-grid, .results-grid, .sample-gallery,
+  .figure-cards, .value-grid, .partner-grid, .field-work-grid,
+  .status-strip, .hex-strip) > .reveal:nth-child(5).in { animation-delay: 160ms; }
+:is(.grid, .steps, .queue-grid, .results-grid, .sample-gallery,
+  .figure-cards, .value-grid, .partner-grid, .field-work-grid,
+  .status-strip, .hex-strip) > .reveal:nth-child(6).in { animation-delay: 200ms; }
+:is(.grid, .steps, .queue-grid, .results-grid, .sample-gallery,
+  .figure-cards, .value-grid, .partner-grid, .field-work-grid,
+  .status-strip, .hex-strip) > .reveal:nth-child(7).in { animation-delay: 240ms; }
+:is(.grid, .steps, .queue-grid, .results-grid, .sample-gallery,
+  .figure-cards, .value-grid, .partner-grid, .field-work-grid,
+  .status-strip, .hex-strip) > .reveal:nth-child(n+8).in { animation-delay: 280ms; }
+
+/* Skeleton shimmer, hexagon spinner, success hexagon, chart helpers.
+   Hooks for other agents: .skeleton (+ .skeleton-text/.skeleton-thumb),
+   .hex-spinner, .hex-success/.success-hex, .chart-enter, .chart-dim,
+   .chart-highlight. */
+@keyframes skeleton-shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+.skeleton {
+  border-radius: var(--radius-sm); color: transparent; pointer-events: none;
+  background: linear-gradient(100deg, var(--surface-2) 40%,
+    var(--menu-hover-bg) 50%, var(--surface-2) 60%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s var(--ease-std) infinite;
+}
+.skeleton-text { height: 1em; margin-bottom: 0.5em; }
+.skeleton-thumb { height: 8rem; }
+@keyframes hex-spin { to { transform: rotate(360deg); } }
+.hex-spinner {
+  display: inline-block; width: 44px; height: 44px; flex: none;
+  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+  background: conic-gradient(from 0deg, transparent 0 25%, var(--honey) 75% 100%);
+  animation: hex-spin 900ms linear infinite;
+}
+@keyframes hex-pop {
+  from { transform: scale(0.6); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.hex-success, .success-hex {
+  display: inline-grid; place-items: center; width: 44px; height: 44px; flex: none;
+  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+  background: var(--chip-healthy-bg); color: var(--chip-healthy-text);
+  font-weight: 800; animation: hex-pop var(--d-menu) var(--ease-out) both;
+}
+.hex-success::after, .success-hex::after { content: "✓"; }
+@keyframes chart-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.chart-enter { animation: chart-in var(--d-enter) var(--ease-out) backwards; }
+.chart-dim { opacity: 0.35; transition: opacity var(--d-fast) var(--ease-std); }
+.chart-highlight { opacity: 1; transition: opacity var(--d-fast) var(--ease-std); }
+.charts-grid figure { transition: opacity var(--d-fast) var(--ease-std); }
+
+/* ---- Hover: fine pointers only. ---- */
+@media (hover: hover) and (pointer: fine) {
+  a:hover { color: var(--link-hover); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .brand:hover, .nav-btn:hover, .nav-link:hover,
+  .nav-menu a:hover, .dropdown-menu a:hover, .dropdown-menu button:hover,
+  .split-menu button:hover, .drawer-group a:hover, .drawer-direct:hover,
+  .on-this-page a:hover, .footer-group a:hover, .breadcrumbs a:hover,
+  a.card:hover, .skip-link:hover { text-decoration: none; }
+  .brand:hover { color: var(--text); }
+  .nav-btn:hover, .nav-link:hover {
+    background: var(--nav-hover-bg); color: var(--nav-hover-text);
+  }
+  .nav-btn:hover::after, .nav-link:hover::after { transform: scaleX(1); }
+  .nav-menu a:hover, .dropdown-menu a:hover,
+  .dropdown-menu button:hover:not(:disabled), .split-menu button:hover:not(:disabled),
+  .drawer-group a:hover, .drawer-direct:hover, .on-this-page a:hover {
+    background: var(--menu-hover-bg); color: var(--menu-hover-text);
+  }
+  .nav-menu a:hover::before, .dropdown-menu a:hover::before,
+  .dropdown-menu button:hover::before, .split-menu button:hover::before,
+  .drawer-group a:hover::before, .drawer-direct:hover::before,
+  .on-this-page a:hover::before { transform: scaleY(1); }
+  .drawer-group > button:hover { background: var(--nav-hover-bg); color: var(--nav-hover-text); }
+  .drawer-langs a:hover {
+    background: var(--nav-hover-bg); color: var(--nav-hover-text); border-color: var(--honey);
+  }
+  .btn:not(.btn-secondary):not(.btn-ui-secondary):not(.btn-ui-ghost):hover:not(:disabled),
+  .btn-ui-primary:hover:not(:disabled),
+  button[type="submit"]:hover:not(:disabled) {
+    background: var(--honey-hover); color: var(--on-honey);
+    transform: translateY(-1px); box-shadow: var(--shadow); will-change: transform;
+  }
+  .btn-secondary:hover:not(:disabled), .btn-ui-secondary:hover:not(:disabled) {
+    background: var(--nav-hover-bg); color: var(--nav-hover-text);
+    border-color: var(--honey); transform: translateY(-1px); will-change: transform;
+  }
+  .btn-ui-ghost:hover:not(:disabled), .icon-btn:hover:not(:disabled) {
+    background: var(--nav-hover-bg); color: var(--nav-hover-text);
+  }
+  .btn-small:hover:not(:disabled), .dropdown-btn:hover:not(:disabled),
+  .item-menu summary:hover, .tooltip-btn:hover, .header-search button:hover {
+    background: var(--nav-hover-bg); color: var(--nav-hover-text); border-color: var(--honey);
+  }
+  .banner-dismiss:hover { background: rgb(42 29 18 / 0.14); }
+  .card:hover { transform: none; box-shadow: var(--shadow); }
+  a.card:hover, .card--clickable:hover, .card:has(> a):hover {
+    border-color: color-mix(in srgb, var(--honey) 45%, transparent);
+    transform: translateY(-2px); box-shadow: var(--shadow-lg); will-change: transform;
+  }
+  .detector-main:hover { transform: none; box-shadow: var(--shadow); }
+  .filter-chip:hover:not(:disabled), .faq-filter:hover:not(:disabled) {
+    background: var(--nav-hover-bg); color: var(--nav-hover-text); border-color: var(--honey);
+  }
+  .filter-chip[aria-pressed="true"]:hover, .faq-filter[aria-pressed="true"]:hover {
+    background: var(--honey-hover); color: var(--on-honey);
+  }
+  .tab-list [role="tab"]:hover:not([aria-selected="true"]) {
+    background: var(--nav-hover-bg); color: var(--nav-hover-text);
+  }
+  .accordion summary:hover, .result-details summary:hover {
+    background: var(--nav-hover-bg); color: var(--nav-hover-text);
+  }
+  tbody tr:hover, .queue-item:hover, .history-item:hover { background: var(--menu-hover-bg); }
+  input:hover:not(:disabled), textarea:hover:not(:disabled), select:hover:not(:disabled) {
+    border-color: color-mix(in srgb, var(--strong-border) 55%, var(--text));
+  }
+  input[type="checkbox"]:hover:not(:disabled),
+  input[type="radio"]:hover:not(:disabled),
+  select:hover:not(:disabled) {
+    box-shadow: 0 0 0 3px var(--nav-hover-bg);
+  }
+  .dropzone:hover {
+    border-color: var(--honey);
+    background: color-mix(in srgb, var(--surface-2) 55%, var(--surface));
+  }
+  .queue-card:hover .queue-thumb, .video-snapshot:hover .video-snapshot-thumb img {
+    transform: scale(1.03); will-change: transform;
+  }
+  .video-snapshot:hover .video-snapshot-thumb::after { opacity: 1; }
+  .queue-card:hover .queue-select input[type="checkbox"],
+  .video-snapshot:hover .queue-select input[type="checkbox"] {
+    box-shadow: 0 0 0 3px var(--nav-hover-bg);
+  }
+  .footer-group a:hover, .breadcrumbs a:hover {
+    background: var(--nav-hover-bg); color: var(--nav-hover-text);
+    text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px;
+  }
+  .footer-contact-icons a:hover {
+    background: var(--nav-hover-bg); color: var(--nav-hover-text);
+    border-color: var(--honey); transform: translateY(-1px); will-change: transform;
+  }
+  .footer-accordion a:hover { color: var(--nav-hover-text); }
+  .back-to-top:hover {
+    background: var(--nav-hover-bg); color: var(--nav-hover-text);
+    transform: translateY(-2px); will-change: transform;
+  }
+  .hex-cell:hover { transform: translateY(-1px); will-change: transform; }
+  .toast-action:hover { background: color-mix(in srgb, currentColor 18%, transparent); }
+}
+
+/* ---- Active / touch feedback (all pointers). ---- */
+.btn:not(.btn-secondary):not(.btn-ui-secondary):not(.btn-ui-ghost):active:not(:disabled),
+.btn-ui-primary:active:not(:disabled),
+button[type="submit"]:active:not(:disabled) {
+  background: var(--honey-active); transform: translateY(0) scale(0.98);
+  transition-duration: var(--d-fast-exit);
+}
+.btn-secondary:active:not(:disabled), .btn-ui-secondary:active:not(:disabled),
+.btn-small:active:not(:disabled), .dropdown-btn:active:not(:disabled),
+.filter-chip:active:not(:disabled), .faq-filter:active:not(:disabled) {
+  background: var(--menu-hover-bg); color: var(--menu-hover-text);
+  transform: scale(0.98); transition-duration: var(--d-fast-exit);
+}
+.nav-btn:active, .nav-link:active, .icon-btn:active, .btn-ui-ghost:active {
+  background: var(--menu-hover-bg); color: var(--menu-hover-text);
+}
+.nav-menu a:active, .dropdown-menu a:active, .dropdown-menu button:active,
+.split-menu button:active:not(:disabled), .drawer-group a:active,
+.drawer-direct:active, .on-this-page a:active, .drawer-group > button:active {
+  background: color-mix(in srgb, var(--menu-hover-bg) 68%, var(--honey));
+  color: var(--menu-hover-text);
+}
+.tab-list [role="tab"]:active, .accordion summary:active,
+.result-details summary:active {
+  background: var(--menu-hover-bg); color: var(--menu-hover-text);
+}
+a.card:active, .card--clickable:active {
+  transform: translateY(0) scale(0.99); transition-duration: var(--d-fast-exit);
+}
+.back-to-top:active, .footer-contact-icons a:active, .banner-dismiss:active {
+  transform: scale(0.95); transition-duration: var(--d-fast-exit);
+}
+.hex-cell:active { transform: scale(0.96); }
+button:disabled:hover, .btn:disabled:hover, [aria-disabled="true"]:hover {
+  transform: none; box-shadow: none;
+}
+
+/* ---- No fine hover (touch / coarse): neutralise the legacy unconditional
+   :hover rules above so taps never leave a stuck hover state. ---- */
+@media not all and (hover: hover) and (pointer: fine) {
+  .nav-btn:hover:not([aria-expanded="true"]), .nav-link:hover:not([aria-current="page"]) {
+    background: transparent; color: var(--text);
+  }
+  .nav-menu a:hover:not([aria-current]), .dropdown-menu a:hover:not([aria-current]),
+  .dropdown-menu button:hover, .drawer-group a:hover:not([aria-current]),
+  .drawer-direct:hover, .split-menu button:hover { background: transparent; color: var(--text); }
+  .icon-btn:hover { background: transparent; border-color: transparent; }
+  .back-to-top:hover { background: var(--surface); color: var(--text); }
+  .btn:hover:not(:disabled), button[type="submit"]:hover:not(:disabled) { background: var(--honey); }
+  .btn-secondary:hover, .btn-ui-secondary:hover, .btn-ui-ghost:hover,
+  .btn-small:hover { background: transparent; }
+  .card:hover { transform: none; box-shadow: var(--shadow); }
+  .tab-list [role="tab"]:hover:not([aria-selected="true"]) { background: transparent; }
+  .dropdown-btn:hover { background: var(--surface); }
+  .footer-group a:hover { color: var(--muted); text-decoration: none; background: transparent; }
+  .footer-contact-icons a:hover { background: transparent; color: var(--text); }
+  .dropzone:hover { border-color: var(--strong-border); background: var(--surface); }
+  .dropzone-active:hover, .dropzone.drag-over:hover, .dropzone.is-drag-over:hover {
+    border-color: var(--honey); background: var(--menu-hover-bg);
+  }
+}
+
+.settings-grid .checkbox-label input[type="checkbox"] { width: 1.35rem; height: 1.35rem; }
+@media (hover: hover) and (pointer: fine) {
+  input:focus-visible:hover, select:focus-visible:hover, textarea:focus-visible:hover {
+    box-shadow: 0 0 0 4px var(--surface),
+      0 0 0 7px color-mix(in srgb, var(--honey) 32%, transparent);
+  }
+}
+
+/* Distinct :active feedback (visual-polish audit): deeper than hover. */
+.tab-list [role="tab"]:active {
+  background: color-mix(in srgb, var(--menu-hover-bg) 68%, var(--honey));
+  color: var(--menu-hover-text);
+}
+.footer-group a:active, .breadcrumbs a:active, .card a:active,
+.status-strip a:active, main a:not(.btn):active {
+  color: var(--link-hover);
+  background: var(--menu-hover-bg);
+  text-decoration-thickness: 3px;
+}
+.dropzone:active {
+  border-color: var(--honey-active);
+  background: var(--menu-hover-bg);
+}
+
+.tab-list [role="tab"]:hover:active:not([aria-selected="true"]),
+.tab-list [role="tab"]:active { background: color-mix(in srgb, var(--menu-hover-bg) 68%, var(--honey)); color: var(--menu-hover-text); }
+.charts-grid figure { min-width: 0; }

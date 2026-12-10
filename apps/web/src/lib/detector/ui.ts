@@ -46,6 +46,7 @@ import {
   type ExtractedSnapshot,
 } from "./video.ts";
 import {
+  bidiHtml,
   getDetectorStrings,
   localizeErrorMessage,
   localizeStageLabel,
@@ -177,13 +178,19 @@ export function initDetector(urls: DetectorUrls): void {
   const historyEmpty = $("history-empty");
   const toasts = $("detector-toasts") ?? $("toasts");
 
+  // RTL bidi isolation: filenames, versions, sizes, percentages, times
+  // and raw model labels keep left-to-right order inside Urdu text.
+  const bidi = (text: string): string =>
+    lang === "ur" ? `<bdi dir="ltr">${escapeHtml(text)}</bdi>` : escapeHtml(text);
+  const bidiText = (text: string): string => bidiHtml(text, lang);
+
   function toast(message: string, action?: { label: string; onClick: () => void }): void {
     if (!toasts) return;
     const element = document.createElement("div");
     element.className = "toast";
     element.setAttribute("role", "status");
     const text = document.createElement("span");
-    text.textContent = message;
+    text.innerHTML = bidiText(message);
     element.appendChild(text);
     if (action) {
       const button = document.createElement("button");
@@ -232,18 +239,27 @@ export function initDetector(urls: DetectorUrls): void {
     const analyseLabel = $("btn-analyse-label");
     if (analyseLabel) analyseLabel.textContent = s.analyseNew(newCount);
     setDisabled("btn-analyse", !ready || newCount === 0);
-    setDisabled("btn-analyse-menu", !ready);
+    let anyScope = false;
     document.querySelectorAll<HTMLButtonElement>("#analyse-menu [data-scope]").forEach((button) => {
       const scope = button.getAttribute("data-scope") as AnalyseScope;
       const count = queue.scopeCount(scope);
+      if (count > 0) anyScope = true;
       button.textContent = scopeLabel(scope, count);
       button.disabled = !ready || count === 0;
     });
+    // The menu toggle itself is dead weight when every scope is empty.
+    setDisabled("btn-analyse-menu", !ready || !anyScope);
     const addCurrent = $("btn-add-current") as HTMLButtonElement | null;
     if (addCurrent) {
       addCurrent.hidden = !queue.running;
       addCurrent.disabled = !ready || newCount === 0;
     }
+    // .btn display overrides [hidden] on the button, so the wrapper
+    // carries the hidden state (same for Back to current results).
+    const addCurrentWrap = $("btn-add-current-wrap");
+    if (addCurrentWrap) addCurrentWrap.hidden = !queue.running;
+    const backWrap = $("btn-back-results-wrap");
+    if (backWrap) backWrap.hidden = viewingRun === null;
     setDisabled("btn-pause", !queue.running || queue.paused);
     setDisabled("btn-resume", !queue.running || !queue.paused);
     setDisabled("btn-stop", !queue.running);
@@ -258,6 +274,15 @@ export function initDetector(urls: DetectorUrls): void {
     );
     setDisabled("btn-clear-queue", queue.items.length === 0);
     const selected = queue.items.filter((item) => item.selected).length;
+    // Selection and filter controls have nothing to act on with an
+    // empty queue (or, for Select none / Select new, no matching items).
+    setDisabled("btn-select-all", queue.items.length === 0 || selected === queue.items.length);
+    setDisabled("btn-select-none", selected === 0);
+    setDisabled("btn-select-invert", queue.items.length === 0);
+    setDisabled("btn-select-new", !queue.items.some((item) => item.status === "new"));
+    document.querySelectorAll<HTMLButtonElement>("#queue-filters [data-filter]").forEach((chip) => {
+      chip.disabled = queue.items.length === 0;
+    });
     const selectedCount = $("selected-count");
     if (selectedCount) selectedCount.textContent = selected > 0 ? s.selectedCount(selected) : "";
     const hasItems = displayedItems().length > 0;
@@ -317,9 +342,10 @@ export function initDetector(urls: DetectorUrls): void {
         .map(([status, count]) => `${count} ${queueStatusLabel(status)}`)
         .join(" \u00b7 ");
       return `<li class="queue-group-header" data-video-group="${escapeHtml(item.videoGroupId)}">
-        <button type="button" class="btn-small" data-group-toggle="${escapeHtml(item.videoGroupId)}" aria-expanded="${String(!collapsed)}" aria-label="${escapeHtml(s.videoGroupToggle(item.videoGroupName ?? ""))}">${collapsed ? "\u25b8" : "\u25be"} <span class="queue-group-name" dir="ltr">${escapeHtml(item.videoGroupName ?? "")}</span></button>
+        <button type="button" class="btn-small" data-group-toggle="${escapeHtml(item.videoGroupId)}" aria-expanded="${String(!collapsed)}" aria-label="${escapeHtml(s.videoGroupToggle(item.videoGroupName ?? ""))}">${collapsed ? "\u25b8" : "\u25be"} <span class="queue-group-name">${bidi(item.videoGroupName ?? "")}</span></button>
         <span class="queue-group-summary"><span class="chip chip-video-time">${escapeHtml(s.videoGroupCount(groupItems.length))}</span><span class="muted small">${escapeHtml(summary)}</span></span>
         <button type="button" class="btn-small" data-group-analyse="${escapeHtml(item.videoGroupId)}">${escapeHtml(s.videoGroupAnalyse)}</button>
+        <button type="button" class="btn-small" data-group-reextract="${escapeHtml(item.videoGroupId)}">${escapeHtml(s.videoReextract)}</button>
         <button type="button" class="btn-small" data-group-remove="${escapeHtml(item.videoGroupId)}">${escapeHtml(s.videoGroupRemove)}</button>
       </li>`;
     };
@@ -341,14 +367,14 @@ export function initDetector(urls: DetectorUrls): void {
           ${item.thumbnail ? `<img src="${item.thumbnail}" alt="" class="queue-thumb" />` : `<span class="queue-thumb queue-thumb-empty" aria-hidden="true"></span>`}
           <label class="queue-select">
             <input type="checkbox" data-select="${escapeHtml(item.id)}" ${item.selected ? "checked" : ""} aria-label="${escapeHtml(s.selectImageAria(item.fileName))}" />
-            <span class="queue-name" title="${escapeHtml(item.fileName)}">${escapeHtml(item.fileName)}</span>
+            <span class="queue-name" title="${escapeHtml(item.fileName)}">${bidi(item.fileName)}</span>
           </label>
-          <span class="muted small">${formatBytes(item.fileSize)}</span>
+          <span class="muted small">${bidi(formatBytes(item.fileSize))}</span>
           <span class="chip chip-${item.status}">${escapeHtml(queueStatusLabel(item.status))}</span>
-          ${item.videoTimestampSec !== undefined ? `<span class="chip chip-video-time">${escapeHtml(s.videoAtTime(formatTimestamp(item.videoTimestampSec)))}</span>` : ""}
+          ${item.videoTimestampSec !== undefined ? `<span class="chip chip-video-time">${bidiText(s.videoAtTime(formatTimestamp(item.videoTimestampSec)))}</span>` : ""}
           ${item.videoGroupId && item.status === "completed" && !queue.hasBlob(item.id) ? `<span class="muted small">${escapeHtml(s.videoReleasedNote)}</span>` : ""}
           ${justAdded ? `<span class="chip chip-just-added">${escapeHtml(s.justAdded)}</span>` : ""}
-          ${item.error ? `<span class="queue-error small">${escapeHtml(localizeErrorMessage(item.error, lang))}</span>` : ""}
+          ${item.error ? `<span class="queue-error small">${bidiText(localizeErrorMessage(item.error, lang))}</span>` : ""}
           <span class="queue-actions">
             ${item.status === "failed" ? `<button type="button" class="btn-small" data-retry="${escapeHtml(item.id)}">${s.retry}</button>` : ""}
             <details class="item-menu">
@@ -432,6 +458,21 @@ export function initDetector(urls: DetectorUrls): void {
         syncControls();
       });
     });
+    queueList.querySelectorAll<HTMLButtonElement>("[data-group-reextract]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const id = button.getAttribute("data-group-reextract");
+        if (!id) return;
+        const file = sessionVideos.get(id);
+        if (!file) {
+          toast(s.videoNoLongerAvailable);
+          return;
+        }
+        // Reopen the panel for the same group: newly extracted
+        // snapshots join it as fresh, analysable items, which is how
+        // released snapshots get analysed again.
+        void openVideo(file, id);
+      });
+    });
     queueList.querySelectorAll<HTMLButtonElement>("[data-group-remove]").forEach((button) => {
       button.addEventListener("click", () => {
         const id = button.getAttribute("data-group-remove");
@@ -439,6 +480,7 @@ export function initDetector(urls: DetectorUrls): void {
         // Removing a processing snapshot cancels it cleanly (queue.ts).
         queue.removeGroup(id);
         collapsedVideoGroups.delete(id);
+        sessionVideos.delete(id);
         renderResults();
         void refreshCharts();
         syncControls();
@@ -446,11 +488,11 @@ export function initDetector(urls: DetectorUrls): void {
     });
   }
 
-  function scoreRow(label: string, probability: number, badge: string): string {
+  function scoreRow(label: string, probability: number, badge: string, strength = "possible"): string {
     return `<li class="score-row" data-score-row>
       <span class="score-row-main">
         <span class="score-label">${escapeHtml(label)}</span>
-        <span class="score-meta"><span class="score-value">${percent(probability)}</span>${badge ? `<span class="chip chip-strength">${escapeHtml(badge)}</span>` : ""}</span>
+        <span class="score-meta"><span class="score-value">${bidi(percent(probability))}</span>${badge ? `<span class="chip chip-strength" data-strength="${strength}">${escapeHtml(badge)}</span>` : ""}</span>
       </span>
       <span class="conf-bar conf-bar-row" aria-hidden="true"><span style="width:${Math.round(probability * 100)}%"></span></span>
     </li>`;
@@ -467,8 +509,8 @@ export function initDetector(urls: DetectorUrls): void {
       .map(
         (entry) => `<tr>
           <td class="details-class">${escapeHtml(localizeStageLabel(stage, entry.label, lang))}</td>
-          <td class="details-model-label"><small dir="ltr">${escapeHtml(entry.rawLabel)}</small></td>
-          <td class="details-score"><span class="score-value">${percent(entry.probability)}</span><span class="conf-bar conf-bar-row" aria-hidden="true"><span style="width:${Math.round(entry.probability * 100)}%"></span></span></td>
+          <td class="details-model-label"><small>${bidi(entry.rawLabel)}</small></td>
+          <td class="details-score"><span class="score-value">${bidi(percent(entry.probability))}</span><span class="conf-bar conf-bar-row" aria-hidden="true"><span style="width:${Math.round(entry.probability * 100)}%"></span></span></td>
         </tr>`,
       )
       .join("");
@@ -523,14 +565,14 @@ export function initDetector(urls: DetectorUrls): void {
         const legendEntries = new Map<string, string>();
         for (const item of sorted) legendEntries.set(hexClassFor(item), cellLabel(item));
         return `<section class="card video-summary" data-video-summary="${escapeHtml(groupId)}" aria-label="${escapeHtml(s.videoSummaryTitle(name))}">
-          <h3>${escapeHtml(s.videoSummaryTitle(name))}</h3>
+          <h3>${bidiText(s.videoSummaryTitle(name))}</h3>
           <ul class="video-summary-counts">
             <li>${escapeHtml(s.videoSummaryFrames(summary.analysed))}</li>
             <li>${escapeHtml(s.videoSummaryNotHoneybee(summary.notHoneybee))}</li>
             ${summary.topClassCounts
               .map(
                 (entry) =>
-                  `<li>${escapeHtml(s.videoSummaryClassCount(localizeStageLabel(2, entry.label, lang), entry.count))}</li>`,
+                  `<li>${bidiText(s.videoSummaryClassCount(localizeStageLabel(2, entry.label, lang), entry.count))}</li>`,
               )
               .join("")}
           </ul>
@@ -548,7 +590,7 @@ export function initDetector(urls: DetectorUrls): void {
               .map((item) => {
                 const time = formatTimestamp(item.videoTimestampSec ?? 0);
                 const label = cellLabel(item);
-                return `<button type="button" class="hex-cell ${hexClassFor(item)}" data-summary-target="${escapeHtml(item.queueId ?? "")}" aria-label="${escapeHtml(s.videoSummaryCell(time, label))}" title="${escapeHtml(s.videoSummaryCell(time, label))}">${escapeHtml(time)}</button>`;
+                return `<button type="button" class="hex-cell ${hexClassFor(item)}" data-summary-target="${escapeHtml(item.queueId ?? "")}" aria-label="${escapeHtml(s.videoSummaryCell(time, label))}" title="${escapeHtml(s.videoSummaryCell(time, label))}">${bidi(time)}</button>`;
               })
               .join("")}
           </div>
@@ -579,10 +621,12 @@ export function initDetector(urls: DetectorUrls): void {
     if (resultsEmpty) resultsEmpty.hidden = items.length > 0;
     const backButton = $("btn-back-results");
     if (backButton) backButton.hidden = viewingRun === null;
+    const backWrap = $("btn-back-results-wrap");
+    if (backWrap) backWrap.hidden = viewingRun === null;
     if (resultsNote) {
       resultsNote.hidden = viewingRun === null;
       if (viewingRun) {
-        resultsNote.textContent = s.viewingRun(viewingRun.createdAt, viewingRun.modelVersion === "unknown" ? s.unknownWord : viewingRun.modelVersion);
+        resultsNote.innerHTML = bidiText(s.viewingRun(viewingRun.createdAt, viewingRun.modelVersion === "unknown" ? s.unknownWord : viewingRun.modelVersion));
       }
     }
     resultsGrid.innerHTML = items
@@ -628,14 +672,15 @@ export function initDetector(urls: DetectorUrls): void {
                       localizeStageLabel(2, entry.label, lang),
                       entry.probability,
                       strengthLabel(entry.probability),
+                      strengthFor(entry.probability, threshold),
                     ),
                   )
                   .join("")}</ul>
               </div>`
             : above.length > 0
-              ? `<p class="small muted">${escapeHtml(s.noOtherClassAbove(String(Math.round(threshold * 100))))}</p>`
+              ? `<p class="small muted">${bidiText(s.noOtherClassAbove(String(Math.round(threshold * 100))))}</p>`
               : closest
-                ? `<p class="small muted">${escapeHtml(
+                ? `<p class="small muted">${bidiText(
                     s.noClassAbove(
                       String(Math.round(threshold * 100)),
                       localizeStageLabel(2, closest.label, lang),
@@ -647,11 +692,11 @@ export function initDetector(urls: DetectorUrls): void {
         <article class="card result-card" data-result-for="${index}" data-queue-id="${escapeHtml(item.queueId ?? "")}" tabindex="-1">
           ${item.thumbnail ? `<img src="${item.thumbnail}" alt="" class="result-thumb" />` : ""}
           <p class="result-status"><span class="chip chip-status ${statusClass}">${status}</span></p>
-          <h3 class="result-file" title="${escapeHtml(item.file)}">${escapeHtml(item.file)}</h3>
-          ${item.videoTimestampSec !== undefined ? `<p class="result-video-line"><span class="chip chip-video-time">${escapeHtml(s.videoAtTime(formatTimestamp(item.videoTimestampSec)))}</span>${item.videoGroupName ? `<span class="muted small" dir="ltr">${escapeHtml(item.videoGroupName)}</span>` : ""}</p>` : ""}
+          <h3 class="result-file" title="${escapeHtml(item.file)}">${bidi(item.file)}</h3>
+          ${item.videoTimestampSec !== undefined ? `<p class="result-video-line"><span class="chip chip-video-time">${bidiText(s.videoAtTime(formatTimestamp(item.videoTimestampSec)))}</span>${item.videoGroupName ? `<span class="muted small">${bidi(item.videoGroupName)}</span>` : ""}</p>` : ""}
           <p class="result-verdict">${escapeHtml(verdict)}</p>
           <p class="result-confidence">
-            <span class="score-meta"><strong class="score-value">${percent(mainConfidence)}</strong> <span class="muted small">${s.confidenceWord}</span>${item.valid ? `<span class="chip chip-strength">${escapeHtml(strengthLabel(mainConfidence))}</span>` : ""}</span>
+            <span class="score-meta"><strong class="score-value">${bidi(percent(mainConfidence))}</strong> <span class="muted small">${s.confidenceWord}</span>${item.valid ? `<span class="chip chip-strength" data-strength="${strengthFor(mainConfidence, threshold)}">${escapeHtml(strengthLabel(mainConfidence))}</span>` : ""}</span>
             <span class="conf-bar conf-bar-main" role="img" aria-label="${escapeHtml(s.confidenceAria(percent(mainConfidence)))}"><span style="width:${Math.round(mainConfidence * 100)}%"></span></span>
           </p>
           ${lowConf ? `<p class="notice notice-warn small">${s.lowConfidenceWarning}</p>` : ""}
@@ -663,10 +708,10 @@ export function initDetector(urls: DetectorUrls): void {
               <span class="tooltip-pop" role="tooltip" id="score-tip-${index}" hidden>${escapeHtml(s.scoreTooltip)}</span>
             </span>
           </div>
-          ${item.reanalysedAt ? `<p class="small muted">${escapeHtml(s.reanalysedAt(item.reanalysedAt))}</p>` : ""}
+          ${item.reanalysedAt ? `<p class="small muted">${bidiText(s.reanalysedAt(item.reanalysedAt))}</p>` : ""}
           <details class="result-details">
             <summary>${s.details}</summary>
-            <p class="small muted">${escapeHtml(s.analysedAt(item.analysedAt))}</p>
+            <p class="small muted">${bidiText(s.analysedAt(item.analysedAt))}</p>
             <h4>${s.allProbabilities}</h4>
             <h5>${s.stage1Word}</h5>
             ${probabilityTable(item.stage1Probabilities, 1)}
@@ -772,14 +817,14 @@ export function initDetector(urls: DetectorUrls): void {
             const times = sorted
               .map((item) => formatTimestamp(item.videoTimestampSec ?? 0))
               .join(", ");
-            return `<span class="history-video-line"><span class="chip chip-video-time">${escapeHtml(s.videoHistoryGroup(sorted[0].videoGroupName ?? "", sorted.length, times))}</span></span>`;
+            return `<span class="history-video-line"><span class="chip chip-video-time">${bidiText(s.videoHistoryGroup(sorted[0].videoGroupName ?? "", sorted.length, times))}</span></span>`;
           })
           .join("");
         return `
         <li class="history-item">
-          <span>${escapeHtml(run.createdAt)}</span>
+          <span>${bidi(run.createdAt)}</span>
           <span>${escapeHtml(s.historyImages(run.items.length))}</span>
-          <span class="muted small">${s.modelWord} ${escapeHtml(run.modelVersion === "unknown" ? s.unknownWord : run.modelVersion)}</span>
+          <span class="muted small">${s.modelWord} ${bidi(run.modelVersion === "unknown" ? s.unknownWord : run.modelVersion)}</span>
           <button type="button" class="btn-small" data-view-run="${escapeHtml(run.id)}">${s.view}</button>
           <button type="button" class="btn-small" data-delete-run="${escapeHtml(run.id)}">${s.deleteWord}</button>
           ${videoLines}
@@ -919,10 +964,10 @@ export function initDetector(urls: DetectorUrls): void {
     if (status === "loading") {
       const progress = Math.max(0, Math.min(100, detail?.progress ?? 0));
       statusEl.className = "notice";
-      statusEl.innerHTML = `<strong>${escapeHtml(s.loadingModels(progress))}</strong> ${escapeHtml(detail?.message ?? s.preparingDetector)}<progress class="model-progress" value="${progress}" max="100" aria-label="${escapeHtml(s.modelLoadingAria)}"></progress>`;
+      statusEl.innerHTML = `<strong>${bidiText(s.loadingModels(progress))}</strong> ${escapeHtml(detail?.message ?? s.preparingDetector)}<progress class="model-progress" value="${progress}" max="100" aria-label="${escapeHtml(s.modelLoadingAria)}"></progress>`;
     } else if (status === "ready") {
       statusEl.className = "notice notice-ok";
-      statusEl.innerHTML = `<strong>${s.modelReady}</strong> ${s.versionWord} ${escapeHtml(modelVersion ?? client.modelVersion ?? s.unknownWord)}${detail?.backend || client.backend ? ` · ${s.backendWord} ${escapeHtml(detail?.backend ?? client.backend)}` : ""}. ${s.analysedOnDevice}`;
+      statusEl.innerHTML = `<strong>${s.modelReady}</strong> ${s.versionWord} ${bidi(modelVersion ?? client.modelVersion ?? s.unknownWord)}${detail?.backend || client.backend ? ` · ${s.backendWord} ${bidi(detail?.backend ?? client.backend)}` : ""}. ${s.analysedOnDevice}`;
     } else {
       statusEl.className = "notice notice-warn";
       statusEl.innerHTML = `<strong>${s.modelUnavailable}</strong> ${s.modelUnavailableText}`;
@@ -948,8 +993,13 @@ export function initDetector(urls: DetectorUrls): void {
   // until analysed or removed". A failed snapshot keeps its blob so
   // Retry works; it is released on later success or removal. Released
   // snapshots cannot be re-analysed: the queue card shows
-  // videoReleasedNote, analyse/re-analyse scopes skip them (queue.ts
-  // hasBlob checks), and the user can extract the frame again.
+  // videoReleasedNote and analyse/re-analyse scopes skip them (queue.ts
+  // hasBlob checks). The video File itself is kept in memory for the
+  // session (sessionVideos, keyed by group id, never uploaded or
+  // stored), so "Re-extract snapshots" on the group header can reopen
+  // this panel for the same group and extract fresh, analysable copies.
+  // Removing the group, or clearing the queue, forgets the file; the
+  // button then explains that the video is no longer available.
   interface PanelSnapshot {
     id: string;
     actualSec: number;
@@ -976,7 +1026,8 @@ export function initDetector(urls: DetectorUrls): void {
   let videoGeneration = 0;
   let dialogTrigger: HTMLElement | null = null;
   let dialogObjectUrl: string | null = null;
-  const pendingVideos: File[] = [];
+  const pendingVideos: Array<{ file: File; groupId?: string }> = [];
+  const sessionVideos = new Map<string, File>();
 
   const videoPanel = $("video-panel");
   const videoError = $("video-error");
@@ -998,25 +1049,25 @@ export function initDetector(urls: DetectorUrls): void {
   function showVideoError(message: string | null): void {
     if (!videoError) return;
     videoError.hidden = !message;
-    videoError.textContent = message ?? "";
+    videoError.innerHTML = message ? bidiText(message) : "";
   }
 
   function setVideoStatus(message: string | null): void {
     const status = $("video-status");
     if (!status) return;
     status.hidden = !message;
-    status.textContent = message ?? "";
+    status.innerHTML = message ? bidiText(message) : "";
   }
 
   function updateVideoLimitsLine(): void {
     const limits = videoLimits();
     const line = $("video-limits");
     if (line) {
-      line.textContent = s.videoLimits(
+      line.innerHTML = bidiText(s.videoLimits(
         limits.maxVideoSizeMb,
         limits.maxVideoDurationSec,
         limits.maxVideoFrames,
-      );
+      ));
     }
   }
 
@@ -1031,12 +1082,12 @@ export function initDetector(urls: DetectorUrls): void {
     }
     const count = estimateSnapshots(videoDuration, videoIntervalSec());
     const cap = videoLimits().maxVideoFrames;
-    if (estimate) estimate.textContent = s.videoEstimate(count);
+    if (estimate) estimate.innerHTML = bidiText(s.videoEstimate(count));
     const over = count > cap;
     if (warning) warning.hidden = !over;
     if (over) {
       const text = $("video-cap-text");
-      if (text) text.textContent = s.videoOverCap(count, cap);
+      if (text) text.innerHTML = bidiText(s.videoOverCap(count, cap));
       const suggested = suggestedInterval(videoDuration, cap);
       const useBtn = $<HTMLButtonElement>("video-use-suggested");
       if (useBtn) {
@@ -1082,6 +1133,17 @@ export function initDetector(urls: DetectorUrls): void {
     if (removeSelected) {
       removeSelected.disabled = !panelSnapshots.some((snap) => snap.selected);
     }
+    // Select all/none join Remove selected in staying disabled until
+    // there are snapshots to act on (the wrap is hidden until then too).
+    const selectAll = $<HTMLButtonElement>("video-select-all");
+    if (selectAll) {
+      selectAll.disabled =
+        usable.length === 0 || usable.every((snap) => snap.selected);
+    }
+    const selectNone = $<HTMLButtonElement>("video-select-none");
+    if (selectNone) {
+      selectNone.disabled = !panelSnapshots.some((snap) => snap.selected);
+    }
   }
 
   function renderPanelSnapshots(): void {
@@ -1098,7 +1160,7 @@ export function initDetector(urls: DetectorUrls): void {
               ? `<button type="button" class="video-snapshot-thumb" data-snapshot-preview="${escapeHtml(snap.id)}" aria-label="${escapeHtml(s.videoPreviewSnapshot(time))}"><img src="${snap.thumbnail}" alt="" /></button>`
               : `<span class="video-snapshot-thumb video-snapshot-empty" aria-hidden="true"></span>`
           }
-          <span class="video-snapshot-time">${escapeHtml(time)}</span>
+          <span class="video-snapshot-time">${bidi(time)}</span>
           ${snap.failed ? `<span class="chip chip-failed">${escapeHtml(s.videoFrameFailed)}</span>` : ""}
           <label class="queue-select">
             <input type="checkbox" data-snapshot-select="${escapeHtml(snap.id)}" ${snap.selected ? "checked" : ""} ${snap.failed ? "disabled" : ""} aria-label="${escapeHtml(s.videoSelectSnapshot(time))}" />
@@ -1137,7 +1199,9 @@ export function initDetector(urls: DetectorUrls): void {
         dialogObjectUrl = snap.blob ? URL.createObjectURL(snap.blob) : null;
         if (img) img.src = dialogObjectUrl ?? snap.thumbnail ?? "";
         if (caption) {
-          caption.textContent = `${videoFile?.name ?? ""} ${s.videoAtTime(formatTimestamp(snap.actualSec))}`;
+          caption.innerHTML = bidiText(
+            `${videoFile?.name ?? ""} ${s.videoAtTime(formatTimestamp(snap.actualSec))}`,
+          );
         }
         dialogTrigger = button;
         if (dialog && typeof dialog.showModal === "function") dialog.showModal();
@@ -1184,10 +1248,10 @@ export function initDetector(urls: DetectorUrls): void {
     updateVideoLimitsLine();
   }
 
-  async function openVideo(file: File): Promise<void> {
+  async function openVideo(file: File, reuseGroupId?: string): Promise<void> {
     if (videoPanel && !videoPanel.hidden && videoFile) {
       // Sequential handling: one panel at a time, never stuck.
-      pendingVideos.push(file);
+      pendingVideos.push({ file, groupId: reuseGroupId });
       toast(s.videoQueued(pendingVideos.length));
       return;
     }
@@ -1197,7 +1261,8 @@ export function initDetector(urls: DetectorUrls): void {
     videoDuration = 0;
     videoWidth = 0;
     videoHeight = 0;
-    videoGroupId = crypto.randomUUID();
+    videoGroupId = reuseGroupId ?? crypto.randomUUID();
+    syncPlayToggle();
     videoIntervalMode = 2;
     videoIntervalOverride = null;
     if (videoPanel) videoPanel.hidden = false;
@@ -1258,10 +1323,8 @@ export function initDetector(urls: DetectorUrls): void {
     videoWidth = probe.width;
     videoHeight = probe.height;
     if (metaEl) {
-      metaEl.textContent = s.videoMeta(
-        formatTimestamp(probe.durationSec),
-        probe.width,
-        probe.height,
+      metaEl.innerHTML = bidiText(
+        s.videoMeta(formatTimestamp(probe.durationSec), probe.width, probe.height),
       );
     }
     if (videoObjectUrl) URL.revokeObjectURL(videoObjectUrl);
@@ -1273,9 +1336,22 @@ export function initDetector(urls: DetectorUrls): void {
     if (videoScrubber) {
       videoScrubber.max = String(videoDuration);
       videoScrubber.value = "0";
+      videoScrubber.disabled = false;
     }
     syncScrubberLabel();
+    syncPlayToggle();
     updateVideoEstimate();
+  }
+
+  /** The custom scrubber is the only seek control (no native controls
+      duplicating it); this button carries play/pause instead. */
+  function syncPlayToggle(): void {
+    const toggle = $<HTMLButtonElement>("video-play-toggle");
+    if (!toggle) return;
+    const playing = !!videoPreview && !videoPreview.paused && !videoPreview.ended;
+    toggle.textContent = playing ? s.videoPause : s.videoPlay;
+    toggle.disabled = !videoDuration;
+    if (videoScrubber && !videoDuration) videoScrubber.disabled = true;
   }
 
   function syncScrubberLabel(): void {
@@ -1306,8 +1382,9 @@ export function initDetector(urls: DetectorUrls): void {
     if (videoPanel) videoPanel.hidden = true;
     showVideoError(null);
     setVideoStatus(null);
+    syncPlayToggle();
     const next = pendingVideos.shift();
-    if (next) void openVideo(next);
+    if (next) void openVideo(next.file, next.groupId);
   }
 
   async function runExtraction(): Promise<void> {
@@ -1406,6 +1483,9 @@ export function initDetector(urls: DetectorUrls): void {
   /** Move snapshots into the normal queue and analyse them there. */
   function analysePanelSnapshots(selectedOnly: boolean): void {
     if (!videoFile) return;
+    // Keep the video for the session so released snapshots can be
+    // re-extracted from the group header (see sessionVideos above).
+    sessionVideos.set(videoGroupId, videoFile);
     const chosen = panelSnapshots.filter(
       (snap) => !snap.failed && snap.blob && (!selectedOnly || snap.selected),
     );
@@ -1496,6 +1576,14 @@ export function initDetector(urls: DetectorUrls): void {
     dialogTrigger?.focus();
     dialogTrigger = null;
   });
+  onClick("video-play-toggle", () => {
+    if (!videoPreview || !videoDuration) return;
+    if (videoPreview.paused || videoPreview.ended) void videoPreview.play();
+    else videoPreview.pause();
+  });
+  videoPreview?.addEventListener("play", syncPlayToggle);
+  videoPreview?.addEventListener("pause", syncPlayToggle);
+  videoPreview?.addEventListener("ended", syncPlayToggle);
   videoPreview?.addEventListener("timeupdate", syncScrubberLabel);
   videoPreview?.addEventListener("loadedmetadata", syncScrubberLabel);
   videoScrubber?.addEventListener("input", () => {
@@ -1503,7 +1591,7 @@ export function initDetector(urls: DetectorUrls): void {
     try {
       videoPreview.currentTime = Number(videoScrubber.value);
     } catch {
-      /* scrubbing still works via native controls */
+      /* seeking refused (metadata not ready); label still syncs below */
     }
     const label = $("video-current-time");
     if (label) {
@@ -1596,6 +1684,9 @@ export function initDetector(urls: DetectorUrls): void {
     if (!window.confirm(s.clearAllConfirm)) return;
     const count = queue.items.length;
     const snapshot = queue.clearAll();
+    // Session videos are forgotten with the queue. Undo restores the
+    // items, but not the files, so re-extract then explains itself.
+    sessionVideos.clear();
     viewingRun = null;
     renderQueue();
     renderResults();
@@ -1675,18 +1766,29 @@ export function initDetector(urls: DetectorUrls): void {
         fileInput?.click();
       }
     });
+    const setDragOver = (active: boolean) => {
+      dropzone.classList.toggle("dropzone-active", active);
+      const strong = $("dropzone-strong");
+      const release = $("dropzone-release");
+      if (strong) strong.hidden = active;
+      if (release) release.hidden = !active;
+    };
     for (const eventName of ["dragenter", "dragover"]) {
       dropzone.addEventListener(eventName, (event) => {
         event.preventDefault();
-        dropzone.classList.add("dropzone-active");
+        setDragOver(true);
       });
     }
-    for (const eventName of ["dragleave", "drop"]) {
-      dropzone.addEventListener(eventName, (event) => {
-        event.preventDefault();
-        dropzone.classList.remove("dropzone-active");
-      });
-    }
+    dropzone.addEventListener("dragleave", (event) => {
+      event.preventDefault();
+      // dragleave also fires when moving onto a child element.
+      if (event.relatedTarget && dropzone.contains(event.relatedTarget as Node)) return;
+      setDragOver(false);
+    });
+    dropzone.addEventListener("drop", (event) => {
+      event.preventDefault();
+      setDragOver(false);
+    });
     dropzone.addEventListener("drop", (event) => {
       if (event.dataTransfer?.files) void addFiles(event.dataTransfer.files);
     });
@@ -1776,27 +1878,7 @@ export function initDetector(urls: DetectorUrls): void {
   onThresholdChange(settingThreshold);
   syncThresholdInputs();
 
-  // Chart count toggle: top prediction vs all classes above threshold.
-  const syncChartToggle = () => {
-    document.querySelectorAll<HTMLButtonElement>("[data-chart-count]").forEach((button) => {
-      button.setAttribute(
-        "aria-pressed",
-        String(button.getAttribute("data-chart-count") === settings.chartCountMode),
-      );
-    });
-  };
-  document.querySelectorAll<HTMLButtonElement>("[data-chart-count]").forEach((button) => {
-    button.addEventListener("click", () => {
-      settings.chartCountMode =
-        button.getAttribute("data-chart-count") === "above-threshold"
-          ? "above-threshold"
-          : "top";
-      saveSettings(settings);
-      syncChartToggle();
-      void refreshCharts();
-    });
-  });
-  syncChartToggle();
+  // Both chart counts are always shown as bars; no toggle.
 
   // Sample gallery: licensed stock images already on this site.
   document.querySelectorAll<HTMLButtonElement>("[data-sample-url]").forEach((button) => {

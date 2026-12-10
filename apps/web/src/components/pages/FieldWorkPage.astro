@@ -5,6 +5,7 @@ import StatusBadge from "../StatusBadge.astro";
 import Card from "../ui/Card.astro";
 import { SITE, href, type LangCode } from "../../site.config";
 import { localizePath } from "../../i18n/index";
+import { bidiHtml } from "../../lib/detector/strings";
 
 const { lang = "en" } = Astro.props as { lang?: LangCode };
 const lh = (path: string) => localizePath(path, lang);
@@ -130,7 +131,7 @@ const copy = {
 
       <Card class="field-work-card">
         <h2>{copy.reportTitle}</h2>
-        <p>{copy.reportBody1}</p>
+        <p set:html={bidiHtml(copy.reportBody1, lang)} />
         <p>
           {copy.reportBefore} <a href={lh("/journey")}>{copy.journeyLink}</a> {copy.reportAfter}
         </p>

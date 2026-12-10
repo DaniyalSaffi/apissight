@@ -312,7 +312,7 @@ test("too-long video is refused politely against a lowered Settings limit", asyn
 
 const locales = [
   { path: "/detector/", dir: "ltr", title: "Video snapshots", estimate: "about 2 snapshot" },
-  { path: "/de/detector/", dir: "ltr", title: "Video-Schnappschüsse", estimate: "etwa 2 Schnappschuss" },
+  { path: "/de/detector/", dir: "ltr", title: "Video-Schnappschüsse", estimate: "etwa 2 Schnappschüsse" },
   { path: "/ur/detector/", dir: "rtl", title: "ویڈیو کے اسنیپ شاٹس", estimate: "تقریباً 2 اسنیپ شاٹ" },
 ] as const;
 

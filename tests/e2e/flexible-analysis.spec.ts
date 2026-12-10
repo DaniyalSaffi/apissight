@@ -89,10 +89,10 @@ test("upload arrives as New, selection/filter/scopes work, threshold re-renders,
   expect(csv).toContain("2 Varroa Mite Infestation");
   expect(csv).toContain(",20%,");
 
-  // Chart count toggle + threshold persistence across reload.
+  // Both chart counts are always shown as bars; threshold persists.
   await page.locator("#detector-tabs-tab-charts").click();
-  await page.locator('[data-chart-count="above-threshold"]').click();
-  await expect(page.locator('[data-chart-count="above-threshold"]')).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#chart-outcomes")).toBeVisible();
+  await expect(page.locator("#chart-disease")).toBeVisible();
   await page.locator("#detector-tabs-tab-results").click();
   await page.locator("#threshold-select").selectOption("0.35");
   await page.reload();
