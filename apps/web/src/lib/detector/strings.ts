@@ -51,6 +51,7 @@ const en = {
   dropzoneStrong: "Drop images or a short video here, paste an image, or choose files.",
   dropzoneHelp:
     "JPEG, PNG, or WebP images up to 20 MB each, or a short video (up to 3 minutes) for snapshots. Larger files are refused with a clear message. On a phone, choosing files offers the camera, including recording a video. Everything is analysed on this device and is not uploaded.",
+  dropzoneRelease: "Release to add",
   trySample: "Try a sample",
   sampleIntro:
     "Licensed stock photos already used on this site. Illustrative images only; sample results are not accuracy measurements.",
@@ -85,12 +86,45 @@ const en = {
     "No results yet. Add images and analyse them, or view a saved run in History.",
   chartsHeading: "Charts",
   chartsEmpty: "Charts appear here once images have been analysed.",
-  chartOutcomesCaption: "Outcomes in this batch",
-  chartDiseaseCaption: "Stage 2 labels in this batch",
-  chartConfidenceCaption: "Average confidence",
+  chartOutcomesCaption: "Results by top prediction",
+  chartDiseaseCaption: "Classes above the threshold",
+  chartConfidenceCaption: "Average model score",
   chartOutcomesAria: "Outcomes chart",
   chartDiseaseAria: "Stage 2 labels chart",
-  chartConfidenceAria: "Average confidence chart",
+  chartConfidenceAria: "Average model score chart",
+  chartTopPredictionTitle: "Results by top prediction",
+  chartTopPredictionSubtitle: "{n} images, counted by top prediction",
+  chartAboveThresholdTitle: "Classes above the threshold",
+  chartAboveThresholdSubtitle: "{n} images; classes scoring at least {threshold}%; an image can count more than once",
+  chartAverageModelScore: "Average model score",
+  chartAverageModelScoreSubtitle: "Mean top score across {n} images (Stage 2: {total} images); not accuracy",
+  chartHistogramTitle: "Top scores",
+  chartHistogramSubtitle: "{n} images by their top model score",
+  chartHistoryTitle: "Analyses over time",
+  chartHistorySubtitle: "{n} analyses by day",
+  chartHistoryTableSubtitle: "{n} analyses; fewer than 7 days, shown as a table",
+  chartClassScoresTitle: "Class scores for this image",
+  chartClassScoresSubtitle: "Model score per class, 0 to 100%",
+  chartVideoScoresTitle: "Stage 2 scores over time",
+  chartVideoScoresSubtitle: "{n} snapshots; gaps where Stage 2 did not run",
+  chartHealthyTile: "Healthy",
+  chartPossibleDisease: "Possible disease",
+  chartNotHoneybee: "Not a honeybee",
+  chartImagesAxis: "Images",
+  chartTopScoreAxis: "Top score (%)",
+  chartNumberOfImagesAxis: "Number of images",
+  chartScoreAxis: "Model score (%)",
+  chartDayAxis: "Day",
+  chartAnalysesAxis: "Analyses",
+  chartTimeAxis: "Time in video (s)",
+  chartViewAsTable: "View as table",
+  chartHideTable: "Hide table",
+  chartClassColumn: "Class",
+  chartCountColumn: "Images",
+  chartScoreColumn: "Model score (%)",
+  chartBinColumn: "Top score (%)",
+  chartDateColumn: "Day",
+  chartNoData: "No data yet.",
   historyHeading: "History",
   historyNote: "Saved runs stay on this device, in this browser.",
   saveRun: "Save this run",
@@ -151,12 +185,12 @@ const en = {
   nextLearn: "Learn: what the labels mean",
 
   // Dynamic UI (ui.ts)
-  statusQueued: "queued",
-  statusProcessing: "processing",
-  statusDone: "done",
-  statusError: "error",
-  statusDuplicate: "duplicate",
-  statusSkipped: "skipped",
+  statusQueued: "Queued",
+  statusProcessing: "Processing",
+  statusDone: "Done",
+  statusError: "Error",
+  statusDuplicate: "Duplicate",
+  statusSkipped: "Skipped",
   analyseThisImage: "Analyse this image",
   remove: "Remove",
   chipInvalid: "Invalid",
@@ -365,7 +399,8 @@ const en = {
   videoIntervalSec: (sec: string) => `${sec} s`,
   videoCustom: "Custom",
   videoCustomLabel: "Custom interval in seconds (0.5 to 60)",
-  videoEstimate: (count: number) => `about ${count} snapshot(s)`,
+  videoEstimate: (count: number) =>
+    count === 1 ? "about 1 snapshot" : `about ${count} snapshots`,
   videoOverCap: (count: number, cap: number) =>
     `${count} snapshots is more than the limit of ${cap} per video. Use a longer interval, or raise the limit in Settings (maximum 120).`,
   videoUseInterval: (sec: string) => `Use ${sec} s instead`,
@@ -380,8 +415,14 @@ const en = {
   videoRemoveSelected: "Remove selected",
   videoAnalyseSelected: (count: number) => `Analyse selected snapshots (${count})`,
   videoAnalyseAll: (count: number) => `Analyse all snapshots (${count})`,
-  videoSnapshotsAdded: (count: number) => `${count} snapshot(s) added to the queue below.`,
+  videoSnapshotsAdded: (count: number) =>
+    count === 1
+      ? "1 snapshot added to the queue below."
+      : `${count} snapshots added to the queue below.`,
   videoGroupAnalyse: "Analyse group",
+  videoReextract: "Re-extract snapshots",
+  videoNoLongerAvailable:
+    "This video is no longer available in this session, so its snapshots cannot be extracted again. Add the video file again to re-extract them.",
   videoGroupRemove: "Remove group",
   videoGroupToggle: (name: string) => `Show or hide snapshots from ${name}`,
   videoAtTime: (time: string) => `at ${time}`,
@@ -422,16 +463,21 @@ const en = {
   videoLimits: (maxMb: number, maxSec: number, maxFrames: number) =>
     `Limits for this video: up to ${maxMb} MB, ${maxSec} seconds, and ${maxFrames} snapshots. You can lower or raise them in Settings, up to the hard limits.`,
   videoScrubberLabel: "Video position",
+  videoPlay: "Play",
+  videoPause: "Pause",
   videoQueued: (count: number) =>
     `${count} more video(s) waiting. Close this panel to open the next one.`,
   videoClosePreview: "Close preview",
-  videoGroupCount: (count: number) => `${count} snapshot(s)`,
+  videoGroupCount: (count: number) =>
+    count === 1 ? "1 snapshot" : `${count} snapshots`,
   videoReleasedNote:
-    "The full snapshot image was released after analysis to save memory, so this snapshot cannot be re-analysed. Extract it from the video again if you need a new analysis.",
+    "The full snapshot image was released after analysis to save memory, so this snapshot cannot be re-analysed. Use \u201cRe-extract snapshots\u201d on the video group to extract it again.",
   videoSummaryLegend: "One cell per analysed snapshot, in video order:",
   videoSummaryClassCount: (label: string, count: number) => `${label}: ${count}`,
   videoHistoryGroup: (name: string, count: number, times: string) =>
-    `Video ${name}: ${count} snapshot(s) at ${times}`,
+    count === 1
+      ? `Video ${name}: 1 snapshot at ${times}`
+      : `Video ${name}: ${count} snapshots at ${times}`,
   videoErrCorrupted:
     "This video appears to be damaged and could not be read. Please try another copy, for example MP4 (H.264) or WebM.",
   exportPdfAnalysed: (when: string) => `Analysed: ${when}`,
@@ -476,6 +522,7 @@ const de: DetectorStrings = {
     "Ziehen Sie Bilder oder ein kurzes Video hierher, fügen Sie ein Bild ein oder wählen Sie Dateien aus.",
   dropzoneHelp:
     "JPEG-, PNG- oder WebP-Bilder bis zu 20 MB pro Bild, oder ein kurzes Video (bis zu 3 Minuten) für Schnappschüsse. Größere Dateien werden mit einer klaren Meldung abgelehnt. Auf dem Telefon bietet die Dateiauswahl auch die Kamera an, einschließlich Videoaufnahme. Alles wird auf diesem Gerät analysiert und nicht hochgeladen.",
+  dropzoneRelease: "Loslassen zum Hinzufügen",
   trySample: "Beispiel ausprobieren",
   sampleIntro:
     "Lizenzierte Stockfotos, die bereits auf dieser Website verwendet werden. Nur Beispielbilder; Beispielergebnisse sind keine Genauigkeitsmessungen.",
@@ -510,12 +557,45 @@ const de: DetectorStrings = {
     "Noch keine Ergebnisse. Fügen Sie Bilder hinzu und analysieren Sie sie, oder sehen Sie sich einen gespeicherten Lauf im Verlauf an.",
   chartsHeading: "Diagramme",
   chartsEmpty: "Diagramme erscheinen hier, sobald Bilder analysiert wurden.",
-  chartOutcomesCaption: "Ergebnisse in diesem Stapel",
-  chartDiseaseCaption: "Bezeichnungen der Stufe 2 in diesem Stapel",
-  chartConfidenceCaption: "Durchschnittliche Sicherheit",
+  chartOutcomesCaption: "Ergebnisse nach höchster Vorhersage",
+  chartDiseaseCaption: "Klassen über der Schwelle",
+  chartConfidenceCaption: "Durchschnittlicher Modellwert",
   chartOutcomesAria: "Diagramm der Ergebnisse",
   chartDiseaseAria: "Diagramm der Bezeichnungen der Stufe 2",
-  chartConfidenceAria: "Diagramm der durchschnittlichen Sicherheit",
+  chartConfidenceAria: "Diagramm des durchschnittlichen Modellwerts",
+  chartTopPredictionTitle: "Ergebnisse nach höchster Vorhersage",
+  chartTopPredictionSubtitle: "{n} Bilder, gezählt nach höchster Vorhersage",
+  chartAboveThresholdTitle: "Klassen über der Schwelle",
+  chartAboveThresholdSubtitle: "{n} Bilder; Klassen mit mindestens {threshold} %; ein Bild kann mehrfach zählen",
+  chartAverageModelScore: "Durchschnittlicher Modellwert",
+  chartAverageModelScoreSubtitle: "Mittlerer Höchstwert über {n} Bilder (Stufe 2: {total} Bilder); keine Genauigkeit",
+  chartHistogramTitle: "Höchstwerte",
+  chartHistogramSubtitle: "{n} Bilder nach ihrem höchsten Modellwert",
+  chartHistoryTitle: "Analysen im Zeitverlauf",
+  chartHistorySubtitle: "{n} Analysen pro Tag",
+  chartHistoryTableSubtitle: "{n} Analysen; weniger als 7 Tage, als Tabelle gezeigt",
+  chartClassScoresTitle: "Klassenwerte für dieses Bild",
+  chartClassScoresSubtitle: "Modellwert je Klasse, 0 bis 100 %",
+  chartVideoScoresTitle: "Werte der Stufe 2 im Zeitverlauf",
+  chartVideoScoresSubtitle: "{n} Schnappschüsse; Lücken, wo Stufe 2 nicht lief",
+  chartHealthyTile: "Gesund",
+  chartPossibleDisease: "Mögliche Krankheit",
+  chartNotHoneybee: "Keine Honigbiene",
+  chartImagesAxis: "Bilder",
+  chartTopScoreAxis: "Höchstwert (%)",
+  chartNumberOfImagesAxis: "Anzahl der Bilder",
+  chartScoreAxis: "Modellwert (%)",
+  chartDayAxis: "Tag",
+  chartAnalysesAxis: "Analysen",
+  chartTimeAxis: "Zeit im Video (s)",
+  chartViewAsTable: "Als Tabelle ansehen",
+  chartHideTable: "Tabelle ausblenden",
+  chartClassColumn: "Klasse",
+  chartCountColumn: "Bilder",
+  chartScoreColumn: "Modellwert (%)",
+  chartBinColumn: "Höchstwert (%)",
+  chartDateColumn: "Tag",
+  chartNoData: "Noch keine Daten.",
   historyHeading: "Verlauf",
   historyNote: "Gespeicherte Läufe bleiben auf diesem Gerät in diesem Browser.",
   saveRun: "Diesen Lauf speichern",
@@ -577,12 +657,12 @@ const de: DetectorStrings = {
   nextRoadmap: "Fahrplan: Was nach der Foto-Prüfung kommt",
   nextLearn: "Lernen: Was die Bezeichnungen bedeuten",
 
-  statusQueued: "in der Warteschlange",
-  statusProcessing: "wird analysiert",
-  statusDone: "fertig",
+  statusQueued: "In der Warteschlange",
+  statusProcessing: "Wird analysiert",
+  statusDone: "Fertig",
   statusError: "Fehler",
   statusDuplicate: "Duplikat",
-  statusSkipped: "übersprungen",
+  statusSkipped: "Übersprungen",
   analyseThisImage: "Dieses Bild analysieren",
   remove: "Entfernen",
   chipInvalid: "Ungültig",
@@ -793,7 +873,8 @@ const de: DetectorStrings = {
   videoIntervalSec: (sec: string) => `${sec} s`,
   videoCustom: "Eigene Wahl",
   videoCustomLabel: "Eigenes Intervall in Sekunden (0,5 bis 60)",
-  videoEstimate: (count: number) => `etwa ${count} Schnappschuss/Schnappschüsse`,
+  videoEstimate: (count: number) =>
+    count === 1 ? "etwa 1 Schnappschuss" : `etwa ${count} Schnappschüsse`,
   videoOverCap: (count: number, cap: number) =>
     `${count} Schnappschüsse sind mehr als die Grenze von ${cap} pro Video. Verwenden Sie ein längeres Intervall, oder erhöhen Sie die Grenze in den Einstellungen (höchstens 120).`,
   videoUseInterval: (sec: string) => `Stattdessen ${sec} s verwenden`,
@@ -808,8 +889,14 @@ const de: DetectorStrings = {
   videoRemoveSelected: "Ausgewählte entfernen",
   videoAnalyseSelected: (count: number) => `Ausgewählte Schnappschüsse analysieren (${count})`,
   videoAnalyseAll: (count: number) => `Alle Schnappschüsse analysieren (${count})`,
-  videoSnapshotsAdded: (count: number) => `${count} Schnappschuss/Schnappschüsse zur Warteschlange unten hinzugefügt.`,
+  videoSnapshotsAdded: (count: number) =>
+    count === 1
+      ? "1 Schnappschuss zur Warteschlange unten hinzugefügt."
+      : `${count} Schnappschüsse zur Warteschlange unten hinzugefügt.`,
   videoGroupAnalyse: "Gruppe analysieren",
+  videoReextract: "Schnappschüsse erneut erstellen",
+  videoNoLongerAvailable:
+    "Dieses Video ist in dieser Sitzung nicht mehr verfügbar, daher können seine Schnappschüsse nicht erneut erstellt werden. Fügen Sie die Videodatei erneut hinzu, um sie erneut zu erstellen.",
   videoGroupRemove: "Gruppe entfernen",
   videoGroupToggle: (name: string) => `Schnappschüsse aus ${name} anzeigen oder ausblenden`,
   videoAtTime: (time: string) => `bei ${time}`,
@@ -850,16 +937,21 @@ const de: DetectorStrings = {
   videoLimits: (maxMb: number, maxSec: number, maxFrames: number) =>
     `Grenzen für dieses Video: bis zu ${maxMb} MB, ${maxSec} Sekunden und ${maxFrames} Schnappschüsse. Sie können sie in den Einstellungen bis zu den harten Grenzen senken oder erhöhen.`,
   videoScrubberLabel: "Position im Video",
+  videoPlay: "Abspielen",
+  videoPause: "Pausieren",
   videoQueued: (count: number) =>
     `${count} weitere(s) Video(s) wartet/warten. Schließen Sie diesen Bereich, um das nächste zu öffnen.`,
   videoClosePreview: "Vorschau schließen",
-  videoGroupCount: (count: number) => `${count} Schnappschuss/Schnappschüsse`,
+  videoGroupCount: (count: number) =>
+    count === 1 ? "1 Schnappschuss" : `${count} Schnappschüsse`,
   videoReleasedNote:
-    "Das vollständige Schnappschuss-Bild wurde nach der Analyse zum Speichersparen freigegeben, daher kann dieser Schnappschuss nicht erneut analysiert werden. Erstellen Sie ihn bei Bedarf erneut aus dem Video.",
+    "Das vollständige Schnappschuss-Bild wurde nach der Analyse zum Speichersparen freigegeben, daher kann dieser Schnappschuss nicht erneut analysiert werden. Verwenden Sie \u201eSchnappschüsse erneut erstellen\u201c bei der Video-Gruppe, um ihn erneut zu erstellen.",
   videoSummaryLegend: "Eine Zelle pro analysiertem Schnappschuss, in der Reihenfolge des Videos:",
   videoSummaryClassCount: (label: string, count: number) => `${label}: ${count}`,
   videoHistoryGroup: (name: string, count: number, times: string) =>
-    `Video ${name}: ${count} Schnappschuss/Schnappschüsse bei ${times}`,
+    count === 1
+      ? `Video ${name}: 1 Schnappschuss bei ${times}`
+      : `Video ${name}: ${count} Schnappschüsse bei ${times}`,
   videoErrCorrupted:
     "Dieses Video scheint beschädigt zu sein und konnte nicht gelesen werden. Bitte versuchen Sie eine andere Kopie, zum Beispiel MP4 (H.264) oder WebM.",
   exportPdfAnalysed: (when: string) => `Analysiert: ${when}`,
@@ -901,6 +993,7 @@ const ur: DetectorStrings = {
   dropzoneStrong: "تصاویر یا مختصر ویڈیو یہاں چھوڑیں، تصویر پیسٹ کریں، یا فائلیں منتخب کریں۔",
   dropzoneHelp:
     "JPEG، PNG یا WebP تصاویر، ہر ایک 20 MB تک، یا اسنیپ شاٹس کے لیے مختصر ویڈیو (3 منٹ تک)۔ بڑی فائلیں واضح پیغام کے ساتھ مسترد کر دی جاتی ہیں۔ فون پر فائلیں منتخب کرنے سے کیمرہ بھی ملتا ہے، بشمول ویڈیو ریکارڈ کرنا۔ سب کچھ اسی آلے پر جانچا جاتا ہے اور اپ لوڈ نہیں ہوتا۔",
+  dropzoneRelease: "شامل کرنے کے لیے چھوڑیں",
   trySample: "نمونہ آزمائیں",
   sampleIntro:
     "لائسنس یافتہ اسٹاک تصاویر جو پہلے ہی اس سائٹ پر استعمال ہو رہی ہیں۔ صرف مثالی تصاویر؛ نمونے کے نتائج درستگی کی پیمائش نہیں ہیں۔",
@@ -936,12 +1029,45 @@ const ur: DetectorStrings = {
     "ابھی کوئی نتیجہ نہیں ہے۔ تصاویر شامل کر کے ان کا تجزیہ کریں، یا تاریخ میں محفوظ شدہ رن دیکھیں۔",
   chartsHeading: "چارٹ",
   chartsEmpty: "تصاویر کا تجزیہ ہونے کے بعد چارٹ یہاں نظر آئیں گے۔",
-  chartOutcomesCaption: "اس بیچ کے نتائج",
-  chartDiseaseCaption: "اس بیچ میں مرحلہ 2 کے لیبلز",
-  chartConfidenceCaption: "اوسط اعتماد",
+  chartOutcomesCaption: "اعلیٰ پیش گوئی کے مطابق نتائج",
+  chartDiseaseCaption: "حد سے اوپر کی کلاسز",
+  chartConfidenceCaption: "اوسط ماڈل اسکور",
   chartOutcomesAria: "نتائج کا چارٹ",
   chartDiseaseAria: "مرحلہ 2 کے لیبلز کا چارٹ",
-  chartConfidenceAria: "اوسط اعتماد کا چارٹ",
+  chartConfidenceAria: "اوسط ماڈل اسکور کا چارٹ",
+  chartTopPredictionTitle: "اعلیٰ پیش گوئی کے مطابق نتائج",
+  chartTopPredictionSubtitle: "{n} تصاویر، اعلیٰ پیش گوئی کے مطابق گنی گئیں",
+  chartAboveThresholdTitle: "حد سے اوپر کی کلاسز",
+  chartAboveThresholdSubtitle: "{n} تصاویر؛ کم از کم {threshold}% والی کلاسز؛ ایک تصویر ایک سے زیادہ بار گنی جا سکتی ہے",
+  chartAverageModelScore: "اوسط ماڈل اسکور",
+  chartAverageModelScoreSubtitle: "{n} تصاویر کا اوسط اعلیٰ اسکور (مرحلہ 2: {total} تصاویر)؛ یہ درستگی نہیں ہے",
+  chartHistogramTitle: "اعلیٰ اسکور",
+  chartHistogramSubtitle: "{n} تصاویر ان کے اعلیٰ ماڈل اسکور کے مطابق",
+  chartHistoryTitle: "وقت کے ساتھ تجزیے",
+  chartHistorySubtitle: "{n} تجزیے فی دن",
+  chartHistoryTableSubtitle: "{n} تجزیے؛ 7 دن سے کم، جدول کے طور پر دکھائے گئے",
+  chartClassScoresTitle: "اس تصویر کے کلاس اسکور",
+  chartClassScoresSubtitle: "فی کلاس ماڈل اسکور، 0 سے 100%",
+  chartVideoScoresTitle: "وقت کے ساتھ مرحلہ 2 کے اسکور",
+  chartVideoScoresSubtitle: "{n} اسنیپ شاٹس؛ جہاں مرحلہ 2 نہیں چلا وہاں خلا",
+  chartHealthyTile: "صحت مند",
+  chartPossibleDisease: "ممکنہ بیماری",
+  chartNotHoneybee: "شہد کی مکھی نہیں",
+  chartImagesAxis: "تصاویر",
+  chartTopScoreAxis: "اعلیٰ اسکور (%)",
+  chartNumberOfImagesAxis: "تصاویر کی تعداد",
+  chartScoreAxis: "ماڈل اسکور (%)",
+  chartDayAxis: "دن",
+  chartAnalysesAxis: "تجزیے",
+  chartTimeAxis: "ویڈیو میں وقت (s)",
+  chartViewAsTable: "جدول کے طور پر دیکھیں",
+  chartHideTable: "جدول چھپائیں",
+  chartClassColumn: "کلاس",
+  chartCountColumn: "تصاویر",
+  chartScoreColumn: "ماڈل اسکور (%)",
+  chartBinColumn: "اعلیٰ اسکور (%)",
+  chartDateColumn: "دن",
+  chartNoData: "ابھی کوئی ڈیٹا نہیں۔",
   historyHeading: "تاریخ",
   historyNote: "محفوظ شدہ رن اسی آلے پر، اسی براؤزر میں رہتے ہیں۔",
   saveRun: "یہ رن محفوظ کریں",
@@ -1213,7 +1339,8 @@ const ur: DetectorStrings = {
   videoIntervalSec: (sec: string) => `${sec} سیکنڈ`,
   videoCustom: "اپنی مرضی",
   videoCustomLabel: "اپنی مرضی کا وقفہ سیکنڈ میں (0.5 سے 60)",
-  videoEstimate: (count: number) => `تقریباً ${count} اسنیپ شاٹ`,
+  videoEstimate: (count: number) =>
+    count === 1 ? "تقریباً 1 اسنیپ شاٹ" : `تقریباً ${count} اسنیپ شاٹس`,
   videoOverCap: (count: number, cap: number) =>
     `${count} اسنیپ شاٹ فی ویڈیو کی حد ${cap} سے زیادہ ہیں۔ لمبا وقفہ استعمال کریں، یا ترتیبات میں حد بڑھائیں (زیادہ سے زیادہ 120)۔`,
   videoUseInterval: (sec: string) => `اس کے بجائے ${sec} سیکنڈ استعمال کریں`,
@@ -1228,8 +1355,14 @@ const ur: DetectorStrings = {
   videoRemoveSelected: "منتخب شدہ ہٹائیں",
   videoAnalyseSelected: (count: number) => `منتخب اسنیپ شاٹس کا تجزیہ کریں (${count})`,
   videoAnalyseAll: (count: number) => `تمام اسنیپ شاٹس کا تجزیہ کریں (${count})`,
-  videoSnapshotsAdded: (count: number) => `${count} اسنیپ شاٹ نیچے قطار میں شامل کر دیے گئے۔`,
+  videoSnapshotsAdded: (count: number) =>
+    count === 1
+      ? "1 اسنیپ شاٹ نیچے قطار میں شامل کر دیا گیا۔"
+      : `${count} اسنیپ شاٹس نیچے قطار میں شامل کر دیے گئے۔`,
   videoGroupAnalyse: "گروپ کا تجزیہ کریں",
+  videoReextract: "اسنیپ شاٹس دوبارہ نکالیں",
+  videoNoLongerAvailable:
+    "یہ ویڈیو اس سیشن میں اب دستیاب نہیں، اس لیے اس کے اسنیپ شاٹس دوبارہ نہیں نکالے جا سکتے۔ دوبارہ نکالنے کے لیے ویڈیو فائل پھر شامل کریں۔",
   videoGroupRemove: "گروپ ہٹائیں",
   videoGroupToggle: (name: string) => `${name} کے اسنیپ شاٹس دکھائیں یا چھپائیں`,
   videoAtTime: (time: string) => `${time} پر`,
@@ -1270,16 +1403,21 @@ const ur: DetectorStrings = {
   videoLimits: (maxMb: number, maxSec: number, maxFrames: number) =>
     `اس ویڈیو کی حدود: ${maxMb} MB تک، ${maxSec} سیکنڈ، اور ${maxFrames} اسنیپ شاٹ۔ آپ ترتیبات میں انہیں سخت حدود تک کم یا زیادہ کر سکتے ہیں۔`,
   videoScrubberLabel: "ویڈیو میں مقام",
+  videoPlay: "چلائیں",
+  videoPause: "روکیں",
   videoQueued: (count: number) =>
     `${count} مزید ویڈیو انتظار کر رہی ہیں۔ اگلی ویڈیو کھولنے کے لیے یہ پینل بند کریں۔`,
   videoClosePreview: "پیشگی جھلک بند کریں",
-  videoGroupCount: (count: number) => `${count} اسنیپ شاٹ`,
+  videoGroupCount: (count: number) =>
+    count === 1 ? "1 اسنیپ شاٹ" : `${count} اسنیپ شاٹس`,
   videoReleasedNote:
-    "مکمل اسنیپ شاٹ تصویر تجزیے کے بعد میموری بچانے کے لیے چھوڑ دی گئی، اس لیے اس اسنیپ شاٹ کا دوبارہ تجزیہ نہیں ہو سکتا۔ نئے تجزیے کے لیے اسے ویڈیو سے دوبارہ نکالیں۔",
+    "مکمل اسنیپ شاٹ تصویر تجزیے کے بعد میموری بچانے کے لیے چھوڑ دی گئی، اس لیے اس اسنیپ شاٹ کا دوبارہ تجزیہ نہیں ہو سکتا۔ دوبارہ تجزیے کے لیے ویڈیو گروپ پر \u201dاسنیپ شاٹس دوبارہ نکالیں\u201c استعمال کریں۔",
   videoSummaryLegend: "ہر تجزیہ شدہ اسنیپ شاٹ کے لیے ایک خانہ، ویڈیو کی ترتیب میں:",
   videoSummaryClassCount: (label: string, count: number) => `${label}: ${count}`,
   videoHistoryGroup: (name: string, count: number, times: string) =>
-    `ویڈیو ${name}: ${count} اسنیپ شاٹ، اوقات ${times}`,
+    count === 1
+      ? `ویڈیو ${name}: 1 اسنیپ شاٹ، وقت ${times}`
+      : `ویڈیو ${name}: ${count} اسنیپ شاٹس، اوقات ${times}`,
   videoErrCorrupted:
     "یہ ویڈیو خراب معلوم ہوتی ہے اور پڑھی نہیں جا سکی۔ براہ کرم دوسری نقل آزمائیں، مثال کے طور پر MP4 (H.264) یا WebM۔",
   exportPdfAnalysed: (when: string) => `Analysed: ${when}`,
@@ -1291,6 +1429,31 @@ export function getDetectorStrings(
   lang: DetectorLang | string | null | undefined,
 ): DetectorStrings {
   return STRINGS[normalizeDetectorLang(lang)];
+}
+
+/**
+ * Bidi isolation for mixed-direction tokens (model version, sizes,
+ * percentages, filenames, raw model labels, section refs, times) inside
+ * Urdu (RTL) text. Returns HTML-escaped text; for Urdu only, each token
+ * is wrapped in <bdi dir="ltr"> so it keeps its left-to-right order and
+ * does not pull neighbouring punctuation or words with it. English and
+ * German get the plain escaped text, so their DOM is unchanged. Shared
+ * by the detector UI and the page components that render such tokens.
+ */
+const BIDI_TOKEN =
+  /(?:[0-3] (?:Honey Bee or Beehive|Not Honey Bee or Not Beehive|Healthy Honey Bee or Healthy Beehive|Deformed Wing Virus \(DWV\)|Varroa Mite Infestation|Chalkbrood Disease)|doi:10\.\d{4,}\/[^\s<]+|[\w.+-]+@[\w-]+(?:\.[\w-]+)+|§\d+(?:\.\d+)+|v?\d+\.\d+\.\d+(?:-[A-Za-z]+)?|\d+(?:\.\d+)?(?:\u2013\d+(?:\.\d+)?)?%\+?|\d+(?:\.\d+)?\s?(?:MB|KB|GB)\b|[\w()]+(?:[ -][\w()]+)*(?:\.(?:h5|json|bin|txt|jpe?g|png|webp|mp4|webm|pdf|csv|zip))+\b|\.h5\b|[0-9a-f]{32,}|\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?(?:\.\d+)?Z?)?|\d+:\d{2}(?::\d{2})?|\d+\.\d+(?:-[A-Za-z]+)?)/g;
+
+export function bidiHtml(
+  text: string,
+  lang: DetectorLang | string | null | undefined,
+): string {
+  const escaped = text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+  if (normalizeDetectorLang(lang) !== "ur") return escaped;
+  return escaped.replace(BIDI_TOKEN, (token) => `<bdi dir="ltr">${token}</bdi>`);
 }
 
 /**
