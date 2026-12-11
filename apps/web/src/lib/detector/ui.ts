@@ -377,7 +377,7 @@ export function initDetector(urls: DetectorUrls): void {
     const r = 30; const c = 2 * Math.PI * r;
     const filled = Math.max(0, Math.min(1, decision.score)) * c;
     return `<span class="score-ring" data-ring-percent="${(decision.score * 100).toFixed(1)}" data-class-key="${decision.classKey}" role="img" aria-label="${escapeHtml(s.confidenceAria(percent(decision.score)))}">
-      <svg viewBox="0 0 72 72" width="72" height="72" aria-hidden="true">
+      <svg viewBox="0 0 72 72" width="84" height="84" aria-hidden="true">
         <circle class="ring-track" cx="36" cy="36" r="${r}"/>
         <circle class="ring-arc" cx="36" cy="36" r="${r}" stroke-dasharray="${filled.toFixed(1)} ${c.toFixed(1)}" data-ring-percent="${(decision.score * 100).toFixed(1)}"/>
       </svg>
@@ -839,14 +839,7 @@ export function initDetector(urls: DetectorUrls): void {
       const flow = item.valid
         ? `<span class="flow-step stage-pill" data-stage-pill="1">${escapeHtml(s.stage1Word)} · ${escapeHtml(s.honeybeeWord)} · ${bidi(percent(item.stage1Confidence))}</span><span class="flow-step stage-pill" data-stage-pill="2">${escapeHtml(s.stage2Word)} · ${escapeHtml(decision.shortLabel)} · ${bidi(percent(decision.score))}</span>`
         : `<span class="flow-step stage-pill" data-stage-pill="1">${escapeHtml(s.stage1Word)} · ${escapeHtml(s.decisionNotBee)} · ${bidi(percent(item.stage1Confidence))}</span><span class="flow-step stage-pill flow-skipped" data-stage-pill="2" data-skipped="true">${escapeHtml(s.stage2Word)} · ${escapeHtml(s.stageFlowSkipped)}</span>`;
-      return `
-      <article class="card result-card${item.thumbnail ? "" : " card-no-thumb"}" data-result-for="${index}" data-queue-id="${escapeHtml(item.queueId ?? "")}" data-decision="${decision.kind}" data-class-key="${decision.classKey}" data-has-thumbnail="${String(Boolean(item.thumbnail))}" tabindex="-1" aria-label="${escapeHtml(decision.tag)}: ${escapeHtml(item.file)}">
-        ${item.thumbnail ? `<span class="card-media"><img src="${item.thumbnail}" alt="" class="result-thumb" />${decisionTag(decision, "card-media-tag")}</span>` : ""}
-        <span class="card-body">
-          ${item.thumbnail ? "" : decisionTag(decision, "card-tag-first", true)}
-          <span class="result-head">
-            <h3 class="result-verdict">${bidiText(decision.verdict)}</h3>
-            <span class="result-menu-wrap">
+      const menu = `<span class="result-menu-wrap">
               <button type="button" class="result-menu-btn" data-result-menu-btn="${index}" aria-haspopup="menu" aria-expanded="false" aria-label="${escapeHtml(s.resultActions)}: ${escapeHtml(item.file)}"><span aria-hidden="true">⋯</span></button>
               <span class="result-menu" role="menu" data-result-menu="${index}" hidden>
                 <button type="button" role="menuitem" data-download-json="${index}">${escapeHtml(s.downloadResultJson)}</button>
@@ -854,9 +847,16 @@ export function initDetector(urls: DetectorUrls): void {
                 ${urls.wrongResultUrl ? `<a role="menuitem" href="${escapeHtml(urls.wrongResultUrl)}" rel="noopener">${escapeHtml(s.reportWrongResult)}</a>` : ""}
                 ${queueItem ? `<button type="button" role="menuitem" data-remove-result="${escapeHtml(item.queueId ?? "")}">${escapeHtml(s.remove)}</button>` : ""}
               </span>
-            </span>
+            </span>`;
+      return `
+      <article class="card result-card${item.thumbnail ? "" : " card-no-thumb"}" data-result-for="${index}" data-queue-id="${escapeHtml(item.queueId ?? "")}" data-decision="${decision.kind}" data-class-key="${decision.classKey}" data-has-thumbnail="${String(Boolean(item.thumbnail))}" tabindex="-1" aria-label="${escapeHtml(decision.tag)}: ${escapeHtml(item.file)}">
+        ${item.thumbnail ? `<span class="card-media"><img src="${item.thumbnail}" alt="" class="result-thumb" />${decisionTag(decision, "card-media-tag")}</span>` : ""}
+        <span class="card-body">
+          ${item.thumbnail ? "" : `<span class="result-tag-row">${decisionTag(decision, "card-tag-first", true)}${menu}</span>`}
+          <span class="result-head">
+            <h3 class="result-verdict">${bidiText(decision.verdict)}</h3>
           </span>
-          <p class="result-file muted small" title="${escapeHtml(item.file)}">${bidi(item.file)}</p>
+          <p class="result-file-row"><span class="result-file muted small" title="${escapeHtml(item.file)}">${bidi(item.file)}</span>${item.thumbnail ? menu : ""}</p>
           ${item.videoTimestampSec !== undefined ? `<p class="result-video-line"><span class="chip chip-video-time">${bidiText(s.videoAtTime(formatTimestamp(item.videoTimestampSec)))}</span>${item.videoGroupName ? `<span class="muted small">${bidi(item.videoGroupName)}</span>` : ""}</p>` : ""}
           <span class="result-score-row">
             ${scoreRing(decision)}

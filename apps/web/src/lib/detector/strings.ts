@@ -60,6 +60,8 @@ const en = {
   trySample: "Try a sample",
   sampleIntro:
     "Licensed stock photos already used on this site. Illustrative images only; sample results are not accuracy measurements.",
+  sampleNote:
+    "Sample results show real model output, including uncertain ones. They are not accuracy measurements.",
   sample1Alt: "Illustrative image. Honeybee close-up.",
   sample1Caption: "Illustrative image. Honeybee close-up.",
   sample2Alt: "Illustrative image. Varroa mite on a bee.",
@@ -597,6 +599,8 @@ const de: DetectorStrings = {
   trySample: "Beispiel ausprobieren",
   sampleIntro:
     "Lizenzierte Stockfotos, die bereits auf dieser Website verwendet werden. Nur Beispielbilder; Beispielergebnisse sind keine Genauigkeitsmessungen.",
+  sampleNote:
+    "Beispielergebnisse zeigen echte Modellausgaben, auch unsichere. Sie sind keine Genauigkeitsmessungen.",
   sample1Alt: "Beispielbild. Nahaufnahme einer Honigbiene.",
   sample1Caption: "Beispielbild. Nahaufnahme einer Honigbiene.",
   sample2Alt: "Beispielbild. Varroa-Milbe auf einer Biene.",
@@ -1134,6 +1138,8 @@ const ur: DetectorStrings = {
   trySample: "نمونہ آزمائیں",
   sampleIntro:
     "لائسنس یافتہ اسٹاک تصاویر جو پہلے ہی اس سائٹ پر استعمال ہو رہی ہیں۔ صرف مثالی تصاویر؛ نمونے کے نتائج درستگی کی پیمائش نہیں ہیں۔",
+  sampleNote:
+    "نمونے کے نتائج اصل ماڈل آؤٹ پٹ دکھاتے ہیں، غیر یقینی نتائج سمیت۔ یہ درستگی کی پیمائش نہیں ہیں۔",
   sample1Alt: "مثالی تصویر۔ شہد کی مکھی کی قریبی تصویر۔",
   sample1Caption: "مثالی تصویر۔ شہد کی مکھی کی قریبی تصویر۔",
   sample2Alt: "مثالی تصویر۔ مکھی پر وروا مائٹ۔",
