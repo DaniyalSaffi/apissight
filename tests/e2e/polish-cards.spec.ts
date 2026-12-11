@@ -119,8 +119,11 @@ test("seeded thumb + no-thumb cards, history thumbs, reload, pills at 360", asyn
   await expect(noThumb.locator("img")).toHaveCount(0);
   await expect(noThumb.locator(".result-thumb-empty")).toHaveCount(0);
   const firstInBody = noThumb.locator(".card-body > *").first();
-  await expect(firstInBody).toHaveClass(/decision-tag/);
-  await expect(firstInBody).toHaveClass(/card-tag-first/);
+  // Tag row leads the body: decision tag first, ⋯ menu beside it
+  // (never beside the headline, which keeps the full card width).
+  await expect(firstInBody).toHaveClass(/result-tag-row/);
+  await expect(firstInBody.locator(".decision-tag")).toHaveClass(/card-tag-first/);
+  await expect(firstInBody.locator(".result-menu-btn")).toBeVisible();
   await expect(firstInBody.locator(".card-hex-icon")).toBeVisible();
   await expect(firstInBody).toContainText("Possible disease");
   await expect(noThumb.locator(".result-title")).toHaveCount(0);
