@@ -1813,6 +1813,10 @@ button:disabled:hover, .btn:disabled:hover, [aria-disabled="true"]:hover {
 .flow-arrow { color: var(--muted); }
 [dir="rtl"] .flow-arrow { transform: scaleX(-1); }
 .other-possibilities .conf-bar span { background: var(--muted); }
+.other-possibilities [data-class-key="healthy"] .conf-bar span { background: var(--chart-healthy); }
+.other-possibilities [data-class-key="dwv"] .conf-bar span { background: var(--chart-dwv); }
+.other-possibilities [data-class-key="varroa"] .conf-bar span { background: var(--chart-varroa); }
+.other-possibilities [data-class-key="chalkbrood"] .conf-bar span { background: var(--chart-chalkbrood); }
 .card-skeleton { display: grid; gap: 0.4rem; }
 .skeleton-short { width: 55%; }
 .results-compact .result-card { flex-direction: row; }
