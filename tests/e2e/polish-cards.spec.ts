@@ -47,7 +47,7 @@ const RUN = {
   ],
 };
 
-async function seed(page: Page, path = "/detector/") {
+async function seed(page: Page, path = "/detector/", run: unknown = RUN) {
   await page.goto(path);
   await page.evaluate(async (run) => {
     await new Promise<void>((resolve, reject) => {
@@ -61,7 +61,7 @@ async function seed(page: Page, path = "/detector/") {
       };
       req.onerror = () => reject(req.error);
     });
-  }, RUN);
+  }, run);
   await page.reload();
 }
 async function readRuns(page: Page) {
@@ -306,4 +306,39 @@ test("Delete saved data removes runs incl. thumbnails from IndexedDB", async ({ 
   await page.locator("#detector-tabs-tab-history").click();
   await expect(page.locator(".history-item")).toHaveCount(0);
   await expect(page.locator("#btn-clear-history")).toBeDisabled();
+});
+
+test("Other possibilities bars use class colours EN/DE/UR light/dark", async ({ page }) => {
+  const run = { ...RUN, id: "colour-run", items: [
+    item("a.jpg", [0.3, 0.25, 0.25, 0.2], "2026-12-09 10:01", null),
+    item("b.jpg", [0.25, 0.3, 0.25, 0.2], "2026-12-09 10:02", null),
+  ]};
+  for (const path of ["/detector/", "/de/detector/", "/ur/detector/"]) {
+    for (const theme of ["light", "dark"]) {
+      await page.emulateMedia({ colorScheme: theme as "light" | "dark" });
+      await seed(page, path, run);
+      await page.evaluate((t) => localStorage.setItem("apissight-theme", t), theme);
+      await page.reload();
+      await page.locator("#detector-tabs-tab-history").click();
+      await page.locator("[data-view-run]").first().click();
+      const colours = await page.evaluate(() => {
+        const probe = document.createElement("span");
+        document.body.append(probe);
+        const expected: Record<string, string> = {};
+        for (const key of ["healthy", "dwv", "varroa", "chalkbrood"]) {
+          probe.style.background = `var(--chart-${key})`;
+          expected[key] = getComputedStyle(probe).backgroundColor;
+        }
+        probe.remove();
+        const actual: Record<string, string> = {};
+        document.querySelectorAll(".other-possibilities [data-class-key]").forEach((row) => {
+          const fill = row.querySelector(".conf-bar span");
+          if (fill) actual[row.getAttribute("data-class-key") ?? ""] =
+            getComputedStyle(fill).backgroundColor;
+        });
+        return { expected, actual };
+      });
+      expect(colours.actual, `${path} ${theme}`).toEqual(colours.expected);
+    }
+  }
 });
