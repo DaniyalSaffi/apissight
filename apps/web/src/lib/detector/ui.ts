@@ -36,7 +36,7 @@ import {
   renderVideoStage2Chart,
   setChartExportContext,
 } from "./charts";
-import { decisionCounts, decisionFor, type Decision, type DecisionBucket } from "./decision.ts";
+import { decisionClassKey, decisionCounts, decisionFor, type Decision, type DecisionBucket } from "./decision.ts";
 import { formatCount } from "./plurals.ts";
 import { cancelExit, holdOpenExit } from "../motion.ts";
 import { exportCsv, exportJson, exportPdf, exportXlsx } from "./exports";
@@ -580,8 +580,8 @@ export function initDetector(urls: DetectorUrls): void {
     });
   }
 
-  function scoreRow(label: string, probability: number, badge: string, strength = "possible"): string {
-    return `<li class="score-row" data-score-row>
+  function scoreRow(label: string, probability: number, badge: string, strength = "possible", classKey = "unknown"): string {
+    return `<li class="score-row" data-score-row data-class-key="${classKey}">
       <span class="score-row-main">
         <span class="score-label">${escapeHtml(label)}</span>
         <span class="score-meta"><span class="score-value">${bidi(percent(probability))}</span>${badge ? `<span class="chip chip-strength" data-strength="${strength}">${escapeHtml(badge)}</span>` : ""}</span>
@@ -823,6 +823,7 @@ export function initDetector(urls: DetectorUrls): void {
               <ul class="prob-list">${others.map((entry) => scoreRow(
                 shortStage2Label(entry.label, lang), entry.probability,
                 strengthLabel(entry.probability), strengthFor(entry.probability, threshold) ?? "weak",
+                decisionClassKey(entry.label, settings.healthyKeyword),
               )).join("")}</ul>
             </div>`
           : above.length > 0
